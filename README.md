@@ -8,7 +8,7 @@ An AI-powered SaaS platform for social media creators — caption generation, co
 - 💡 Content ideas engine
 - 🔗 Link-in-bio monetization pages
 - 📊 Creator analytics dashboard
-- 💳 Freemium model with Stripe billing
+- 💳 Preemium model with Stripe billing
 - 🔐 Auth via Supabase
 
 ## Tech Stack (Planned)
