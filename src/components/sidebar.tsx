@@ -5,6 +5,8 @@ import { useSession, signOut } from "next-auth/react";
 import { LayoutDashboard, Sparkles, Lightbulb, Link2, BarChart3, Settings, LogOut, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import Image from "next/image";
+
 const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/captions", label: "Captions", icon: Sparkles },
@@ -13,6 +15,7 @@ const navItems = [
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
+
 export function Sidebar() {
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -36,7 +39,11 @@ export function Sidebar() {
       </nav>
       <div className="px-3 py-4 border-t border-zinc-800">
         <div className="flex items-center gap-3 px-3 py-2 rounded-lg">
-          {session?.user?.image ? <img src={session.user.image} alt="avatar" className="w-8 h-8 rounded-full" /> : <div className="w-8 h-8 rounded-full bg-violet-600 flex items-center justify-center text-sm font-bold text-white">{session?.user?.name?.[0] ?? "U"}</div>}
+          {session?.user?.image ? (
+            <Image src={session.user.image} alt="avatar" width={32} height={32} className="rounded-full" />
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-violet-600 flex items-center justify-center text-sm font-bold text-white">{session?.user?.name?.[0] ?? "U"}</div>
+          )}
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-zinc-100 truncate">{session?.user?.name ?? "User"}</p>
             <p className="text-xs text-zinc-500 truncate">{session?.user?.email}</p>
