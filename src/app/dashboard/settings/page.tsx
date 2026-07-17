@@ -3,7 +3,8 @@ import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { Settings, CreditCard, User, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import Link from "next/link";
 import Image from "next/image";
 
 export default function SettingsPage() {
@@ -55,7 +56,7 @@ export default function SettingsPage() {
           <Badge variant={plan === "FREE" ? "secondary" : plan === "PRO" ? "pro" : "agency"}>{plan}</Badge>
         </div>
         {plan === "FREE" ? (
-          <Button asChild className="w-full"><a href="/pricing">Upgrade to Pro – $19/mo</a></Button>
+          <Link href="/pricing" className={buttonVariants({ className: "w-full" })}>Upgrade to Pro — $19/mo</Link>
         ) : (
           <Button variant="outline" className="w-full" onClick={openPortal} disabled={portalLoading}>
             {portalLoading ? <><RefreshCw size={14} className="animate-spin" />Loading...</> : "Manage Billing"}
