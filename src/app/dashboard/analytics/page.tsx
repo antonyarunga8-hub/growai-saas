@@ -16,8 +16,8 @@ export default async function AnalyticsPage() {
         {[
           { label: "Total Captions", value: captions.length, icon: Sparkles, color: "violet" },
           { label: "Total Idea Batches", value: ideas.length, icon: Lightbulb, color: "amber" },
-          { label: "Platforms Used", value: [...new Set(captions.map(c => c.platform))].length, icon: BarChart3, color: "blue" },
-          { label: "Niches Explored", value: [...new Set(captions.map(c => c.niche))].length, icon: Calendar, color: "emerald" },
+          { label: "Platforms Used", value: Array.from(new Set(captions.map(c => c.platform))).length, icon: BarChart3, color: "blue" },
+          { label: "Niches Explored", value: Array.from(new Set(captions.map(c => c.niche))).length, icon: Calendar, color: "emerald" },
         ].map(({ label, value, icon: Icon, color }) => (
           <div key={label} className="bg-zinc-900/50 border border-zinc-800 rounded-xl p-5">
             <div className={`w-8 h-8 rounded-lg bg-${color}-600/20 flex items-center justify-center mb-3`}><Icon size={16} className={`text-${color}-400`} /></div>
