@@ -1,16 +1,16 @@
 {
   "hosting": {
-    "site": "growai-saas-app",
-    "public": "out",
+    "public": ".next/server/app",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**"
     ],
+    "cleanUrls": true,
     "rewrites": [
       {
         "source": "**",
-        "destination": "/index.html"
+        "destination": "/page.html"
       }
     ]
   }
