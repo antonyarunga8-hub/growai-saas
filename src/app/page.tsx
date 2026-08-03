@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Zap, Sparkles, Lightbulb, Link2, BarChart3, ArrowRight, Check } from "lucide-react";
+import { Zap, Sparkles, Lightbulb, Link2, BarChart3, ArrowRight, Check, TrendingUp, Calendar, MessageSquare } from "lucide-react";
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-zinc-950">
@@ -19,7 +19,7 @@ export default function HomePage() {
         <div className="max-w-4xl mx-auto">
           <div className="inline-flex items-center gap-2 bg-violet-600/10 border border-violet-500/20 rounded-full px-4 py-2 text-sm text-violet-300 mb-8"><Sparkles size={14} />Powered by GPT-4o</div>
           <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">Grow faster with{" "}<span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-pink-400">AI content</span></h1>
-          <p className="text-xl text-zinc-400 mb-10 max-w-2xl mx-auto">Generate viral captions, discover content ideas, and monetize your audience — all in one AI-powered platform built for creators.</p>
+          <p className="text-xl text-zinc-400 mb-10 max-w-2xl mx-auto">Generate viral captions, discover content ideas, plan your growth strategy, schedule posts, and monetize your audience — all in one AI-powered platform built for creators.</p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <Link href="/login" className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-700 text-white px-6 py-3 rounded-lg font-medium transition-colors text-lg">Start for free <ArrowRight size={18} /></Link>
             <Link href="/pricing" className="inline-flex items-center gap-2 border border-zinc-700 hover:border-zinc-500 text-zinc-300 px-6 py-3 rounded-lg font-medium transition-colors text-lg">See pricing</Link>
@@ -34,6 +34,9 @@ export default function HomePage() {
             {[
               { icon: Sparkles, title: "Caption Generator", desc: "AI-powered captions with hooks and hashtags for any niche and platform.", color: "violet" },
               { icon: Lightbulb, title: "Content Ideas", desc: "10 viral content ideas generated for your niche in seconds.", color: "amber" },
+              { icon: TrendingUp, title: "Growth Strategy", desc: "Personalized AI growth plans with milestones, content mix, and weekly schedules.", color: "rose" },
+              { icon: Calendar, title: "Content Scheduler", desc: "Plan and schedule your posts across platforms with a visual calendar.", color: "cyan" },
+              { icon: MessageSquare, title: "Reply Templates", desc: "AI-generated reply templates for every engagement scenario.", color: "pink" },
               { icon: Link2, title: "Bio Link Page", desc: "Customizable link-in-bio page to monetize your audience traffic.", color: "emerald" },
               { icon: BarChart3, title: "Analytics", desc: "Track caption performance and content generation history.", color: "blue" },
             ].map(({ icon: Icon, title, desc, color }) => (
@@ -52,9 +55,9 @@ export default function HomePage() {
           <p className="text-zinc-400 mb-12">Start free. Upgrade when you need more.</p>
           <div className="grid md:grid-cols-3 gap-6">
             {[
-              { name: "Free", price: "$0", features: ["5 captions/day","5 ideas/day","1 bio page"] },
-              { name: "Pro", price: "$19/mo", features: ["Unlimited captions","Unlimited ideas","Full analytics"], highlight: true },
-              { name: "Agency", price: "$49/mo", features: ["5 team seats","White-label pages","API access"] },
+              { name: "Free", price: "$0", features: ["5 captions/day","5 ideas/day","2 growth plans/day","5 scheduled posts","3 reply templates/day","1 bio page"] },
+              { name: "Pro", price: "$19/mo", features: ["Unlimited captions","Unlimited ideas","Unlimited growth plans","Unlimited scheduling","Unlimited reply templates","Full analytics"], highlight: true },
+              { name: "Agency", price: "$49/mo", features: ["Everything in Pro","5 team seats","White-label pages","API access","Priority support"] },
             ].map(({ name, price, features, highlight }) => (
               <div key={name} className={`rounded-xl p-6 border ${highlight ? "border-violet-500 bg-violet-600/10" : "border-zinc-800 bg-zinc-900/50"}`}>
                 <h3 className="font-bold text-white text-lg mb-1">{name}</h3>
@@ -67,7 +70,7 @@ export default function HomePage() {
         </div>
       </section>
       <footer className="border-t border-zinc-800 px-6 py-8 text-center text-zinc-500 text-sm">
-        <p>© 2025 GrowAI. Built by Antony Arunga.</p>
+        <p>&copy; 2026 GrowAI. Built by Antony Arunga.</p>
       </footer>
     </div>
   );

@@ -34,20 +34,23 @@ model Session {
 }
 
 model User {
-  id                   String    @id @default(cuid())
+  id                   String           @id @default(cuid())
   name                 String?
-  email                String?   @unique
+  email                String?          @unique
   emailVerified        DateTime?
   image                String?
-  createdAt            DateTime  @default(now())
-  plan                 Plan      @default(FREE)
-  stripeCustomerId     String?   @unique
-  stripeSubscriptionId String?   @unique
+  createdAt            DateTime         @default(now())
+  plan                 Plan             @default(FREE)
+  stripeCustomerId     String?          @unique
+  stripeSubscriptionId String?          @unique
   accounts             Account[]
   sessions             Session[]
   captions             Caption[]
   ideas                Idea[]
   bio                  BioPage?
+  growthPlans          GrowthPlan[]
+  scheduledPosts       ScheduledPost[]
+  replyTemplates       ReplyTemplate[]
 }
 
 model VerificationToken {
@@ -100,6 +103,40 @@ model Link {
   order     Int     @default(0)
   bioPageId String
   bioPage   BioPage @relation(fields: [bioPageId], references: [id], onDelete: Cascade)
+}
+
+model GrowthPlan {
+  id             String   @id @default(cuid())
+  niche          String
+  platform       String
+  followerCount  String
+  goal           String
+  plan           String   @db.Text
+  userId         String
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ScheduledPost {
+  id          String   @id @default(cuid())
+  content     String   @db.Text
+  platform    String
+  scheduledAt DateTime
+  status      String   @default("scheduled")
+  hashtags    String?  @db.Text
+  userId      String
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ReplyTemplate {
+  id        String   @id @default(cuid())
+  scenario  String
+  platform  String
+  templates String   @db.Text
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 enum Plan {

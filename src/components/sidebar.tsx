@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import { LayoutDashboard, Sparkles, Lightbulb, Link2, BarChart3, Settings, LogOut, Zap } from "lucide-react";
+import { LayoutDashboard, Sparkles, Lightbulb, Link2, BarChart3, Settings, LogOut, Zap, TrendingUp, Calendar, MessageSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
@@ -11,6 +11,9 @@ const navItems = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/captions", label: "Captions", icon: Sparkles },
   { href: "/dashboard/ideas", label: "Ideas", icon: Lightbulb },
+  { href: "/dashboard/growth", label: "Growth Strategy", icon: TrendingUp },
+  { href: "/dashboard/scheduler", label: "Scheduler", icon: Calendar },
+  { href: "/dashboard/replies", label: "Reply Templates", icon: MessageSquare },
   { href: "/dashboard/bio", label: "Bio Page", icon: Link2 },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
