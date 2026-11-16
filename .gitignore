@@ -1,5 +1,38 @@
+# dependencies
 node_modules/
+.pnp
+.pnp.js
+
+# testing
+coverage/
+
+# next.js
 .next/
-.env.local
-.env
+out/
+build/
+
+# production
+*.pem
+
+# misc
 .DS_Store
+*.pem
+*.log
+firebase-debug.log*
+.firebase/
+
+# local env files
+.env*.local
+.env
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+growai_app/build/
+growai_app/.dart_tool/

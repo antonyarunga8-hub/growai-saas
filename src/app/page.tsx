@@ -70,7 +70,13 @@ export default function HomePage() {
         </div>
       </section>
       <footer className="border-t border-zinc-800 px-6 py-8 text-center text-zinc-500 text-sm">
-        <p>&copy; 2026 GrowAI. Built by Antony Arunga.</p>
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p>&copy; 2026 GrowAI. Built by Antony Arunga.</p>
+          <div className="flex items-center gap-6 text-xs text-zinc-400">
+            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+          </div>
+        </div>
       </footer>
     </div>
   );
