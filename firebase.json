@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "growai-saas-app",
     "public": ".next/server/app",
     "ignore": [
       "firebase.json",

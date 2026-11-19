@@ -2,6 +2,7 @@
 
 > An AI-powered SaaS platform & mobile application for content creators — viral caption generation, content ideas, growth strategy planning, post scheduling, reply templates, link-in-bio monetization, and analytics.
 
+[![CI](https://github.com/antonyarunga8-hub/growai-saas/actions/workflows/ci.yml/badge.svg)](https://github.com/antonyarunga8-hub/growai-saas/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-95%25-3178C6?style=flat&logo=typescript&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-14-black?style=flat&logo=next.js&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-3.0+-02569B?style=flat&logo=flutter&logoColor=white)
@@ -44,6 +45,7 @@
 | **Auth** | NextAuth.js + Google OAuth |
 | **AI Integration** | OpenAI GPT-4o |
 | **Payments** | Stripe |
+| **CI/CD** | GitHub Actions (`.github/workflows/ci.yml`) |
 | **Hosting** | Firebase Hosting (`firebase.json`) |
 
 ---
@@ -62,52 +64,43 @@
 
 ```
 growai-saas/
+├── .github/
+│   └── workflows/ci.yml       # GitHub Actions CI workflow (lint, test, build)
 ├── firebase.json              # Firebase Hosting configuration
-├── .firebaserc                # Firebase target project mapping (growai-saas)
+├── .firebaserc                # Firebase target project mapping (growai-saas-app)
+├── DEPLOYMENT.md              # Production deployment guide (Firebase, Docker, Play Store, App Store)
 ├── prisma/
 │   └── schema.prisma          # DB schema: User, Caption, Idea, BioPage, Link, GrowthPlan, ScheduledPost, ReplyTemplate
 ├── growai_app/                # Flutter Mobile Application
+│   ├── README.md              # Mobile documentation
 │   ├── pubspec.yaml
 │   └── lib/
 │       ├── main.dart
 │       ├── theme/             # Dark theme tokens (AppColors & AppTheme)
+│       ├── models/            # Typed Dart models for all tools
 │       ├── services/          # ApiService connecting to Next.js backend
 │       └── screens/           # Mobile screens for all 7 tools
 ├── src/
+│   ├── __tests__/             # Automated unit test suite
+│   │   ├── plan-limits.test.ts
+│   │   ├── pricing.test.ts
+│   │   └── utils.test.ts
 │   ├── app/
 │   │   ├── page.tsx            # Landing page
 │   │   ├── login/              # Google OAuth sign-in
 │   │   ├── pricing/            # Stripe checkout
+│   │   ├── terms/              # Terms of Service compliance page
+│   │   ├── privacy/            # Privacy Policy compliance page
+│   │   ├── not-found.tsx       # Branded 404 page
+│   │   ├── error.tsx           # Client error boundary
+│   │   ├── loading.tsx         # Global loading state
+│   │   ├── robots.ts           # SEO crawler rules
+│   │   ├── sitemap.ts          # Search engine sitemap
 │   │   ├── u/[username]/       # Public bio pages
-│   │   ├── dashboard/
-│   │   │   ├── page.tsx        # Overview & stats
-│   │   │   ├── captions/       # AI caption generator
-│   │   │   ├── ideas/          # Content ideas
-│   │   │   ├── growth/         # AI growth strategy engine
-│   │   │   ├── scheduler/      # Content scheduler
-│   │   │   ├── replies/        # AI reply templates
-│   │   │   ├── bio/            # Bio page editor
-│   │   │   ├── analytics/      # History & usage
-│   │   │   └── settings/       # Account & billing
-│   │   └── api/
-│   │       ├── auth/           # NextAuth handler
-│   │       ├── captions/       # GPT-4o caption endpoint
-│   │       ├── ideas/          # GPT-4o ideas endpoint
-│   │       ├── growth/         # GPT-4o growth strategy endpoint
-│   │       ├── scheduler/      # Scheduled posts endpoint
-│   │       ├── replies/        # GPT-4o reply templates endpoint
-│   │       ├── bio/            # Bio CRUD
-│   │       ├── stripe/         # Checkout & billing portal
-│   │       └── webhooks/stripe # Subscription lifecycle
-│   ├── components/
-│   │   ├── sidebar.tsx
-│   │   ├── upgrade-banner.tsx
-│   │   └── ui/                 # ShadCN UI components
-│   └── lib/
-│       ├── auth.ts
-│       ├── prisma.ts
-│       ├── openai.ts           # OpenAI client + plan limits
-│       └── stripe.ts           # Stripe client + plan config
+│   │   ├── dashboard/          # Creator dashboard (all 7 tools)
+│   │   └── api/                # Next.js API routes (AI, auth, Stripe)
+│   ├── components/             # Reusable UI components & Sidebar
+│   └── lib/                    # Auth, Prisma, Stripe, OpenAI clients
 ├── tailwind.config.ts          # Safelisted dynamic color themes
 └── next.config.mjs
 ```
@@ -153,7 +146,13 @@ STRIPE_AGENCY_PRICE_ID="price_..."
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```
 
-### 3. Run Web App
+### 3. Run Automated Tests
+
+```bash
+npm test
+```
+
+### 4. Run Web App
 
 ```bash
 npx prisma db push
@@ -162,7 +161,7 @@ npm run dev
 
 Visit [http://localhost:3000](http://localhost:3000)
 
-### 4. Run Flutter Mobile App
+### 5. Run Flutter Mobile App
 
 ```bash
 cd growai_app
@@ -172,16 +171,14 @@ flutter run
 
 ---
 
-## 🔥 Deploy to Firebase Hosting
+## 🚀 Production Deployment
 
-To deploy the web app to Firebase Hosting:
-
-```bash
-npm run build
-firebase deploy --only hosting
-```
-
-Your live testing URL: **`https://growai-saas.web.app`** (or `https://growai-saas.firebaseapp.com`)
+See [DEPLOYMENT.md](DEPLOYMENT.md) for full instructions on:
+- Firebase Hosting deployment
+- Database migrations with Prisma
+- Stripe live webhook setup
+- Google OAuth production domains
+- Google Play Store & Apple App Store release builds
 
 ---
 
