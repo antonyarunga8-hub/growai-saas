@@ -1,0 +1,21 @@
+import { prisma, json } from "../prisma";
+import { enqueue } from "../jobs/queue";
+import { matches, type Trigger, type WorkflowCondition } from "./definitions";
+
+/**
+ * Fans an event out to matching workflows. The unique (workflow, eventKey) pair means the same event
+ * delivered twice starts each workflow once.
+ */
+export async function emitEvent(workspaceId: string, trigger: Trigger, eventKey: string, payload: Record<string, unknown>) {
+  const workflows = await prisma.workflow.findMany({ where: { workspaceId, trigger, enabled: true } });
+  for (const w of workflows) {
+    if (!matches(w.conditions as unknown as WorkflowCondition[], payload)) continue;
+    const { count } = await prisma.workflowRun.createMany({
+      data: [{ workspaceId, workflowId: w.id, eventKey, payload: json(payload), status: w.requireApproval ? "awaiting_approval" : "queued" }],
+      skipDuplicates: true,
+    });
+    if (!count) continue;
+    const run = await prisma.workflowRun.findUniqueOrThrow({ where: { workflowId_eventKey: { workflowId: w.id, eventKey } } });
+    if (run.status === "queued") await enqueue("run_workflow", { runId: run.id }, { dedupeKey: `workflow:${run.id}`, maxAttempts: 4 });
+  }
+}

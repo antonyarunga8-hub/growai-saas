@@ -1,14 +1,12 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Prisma } from "@prisma/client";
 
 declare global {
-  // eslint-disable-next-line no-var
   var prisma: PrismaClient | undefined;
 }
 
-export const prisma =
-  global.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === "development" ? ["query"] : [],
-  });
-
+export const prisma = global.prisma ?? new PrismaClient({ log: ["warn", "error"] });
 if (process.env.NODE_ENV !== "production") global.prisma = prisma;
+
+export type Db = PrismaClient | Prisma.TransactionClient;
+export const json = (value: unknown) => JSON.parse(JSON.stringify(value ?? null)) as Prisma.InputJsonValue;
+export const isUniqueViolation = (e: unknown) => (e as { code?: string })?.code === "P2002";

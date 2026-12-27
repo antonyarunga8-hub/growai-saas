@@ -36,3 +36,9 @@ next-env.d.ts
 .packages
 growai_app/build/
 growai_app/.dart_tool/
+
+# Local Postgres data and uploaded media
+.data/
+storage/
+test-results/
+playwright-report/
