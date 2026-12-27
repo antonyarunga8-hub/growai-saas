@@ -24,3 +24,10 @@ export const localParts = (at: Date, timeZone: string) => { const d = new Date(a
 export const startOfWeek = (at = new Date()) => { const d = new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate())); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d; };
 export const utcDay = (at = new Date()) => new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()));
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+/** Value for <input type="datetime-local"> showing the workspace's own clock, and back again. */
+export const toZonedInput = (at: Date | string, timeZone: string) => { const d = new Date(at); return new Date(d.getTime() + offsetMs(d, timeZone)).toISOString().slice(0, 16); };
+export function fromZonedInput(value: string, timeZone: string) {
+  const wall = new Date(`${value.slice(0, 16)}:00Z`);
+  const guess = new Date(wall.getTime() - offsetMs(wall, timeZone));
+  return new Date(wall.getTime() - offsetMs(guess, timeZone));
+}

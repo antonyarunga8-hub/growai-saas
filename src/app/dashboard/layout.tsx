@@ -1,14 +1,9 @@
-import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
-import { authOptions } from "@/lib/auth";
-import { Sidebar } from "@/components/sidebar";
+import type { Metadata } from "next";
+import { pageContext } from "@/lib/page-context";
+import { mePayload } from "@/lib/me";
+import { Shell, type Me } from "@/components/shell";
+
+export const metadata: Metadata = { title: { default: "Dashboard", template: "%s | GrowAI" }, robots: { index: false } };
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const session = await getServerSession(authOptions);
-  if (!session) redirect("/login");
-  return (
-    <div className="flex min-h-screen bg-zinc-950">
-      <Sidebar />
-      <main className="flex-1 ml-64 p-8 overflow-y-auto">{children}</main>
-    </div>
-  );
+  return <Shell me={JSON.parse(JSON.stringify(await mePayload(await pageContext()))) as Me}>{children}</Shell>;
 }

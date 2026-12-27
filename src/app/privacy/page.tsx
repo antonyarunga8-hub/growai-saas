@@ -1,133 +1,22 @@
 import Link from "next/link";
-import { Zap, ArrowLeft } from "lucide-react";
-
-export const metadata = {
-  title: "Privacy Policy – GrowAI",
-  description: "Privacy Policy and Data Protection Notice for GrowAI.",
-};
-
-export default function PrivacyPage() {
+import { LegalPage } from "@/components/site";
+export const metadata = { title: "Privacy notice", description: "What GrowAI collects, why, who receives it and your choices." };
+export default function Page() {
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <nav className="border-b border-zinc-800 px-6 py-4">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center">
-              <Zap size={16} className="text-white" />
-            </div>
-            <span className="font-bold text-lg text-white">GrowAI</span>
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={16} /> Back to Home
-          </Link>
-        </div>
-      </nav>
-
-      <main className="max-w-4xl mx-auto px-6 py-12">
-        <h1 className="text-4xl font-bold text-white mb-2">Privacy Policy</h1>
-        <p className="text-sm text-zinc-400 mb-8">Effective Date: January 1, 2026</p>
-
-        <div className="space-y-8 text-zinc-300 leading-relaxed text-sm md:text-base">
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">1. Introduction</h2>
-            <p>
-              GrowAI (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) is committed to protecting your privacy. This Privacy Policy
-              explains how we collect, use, disclose, and safeguard your information when you visit our website,
-              mobile application, or use our creator growth platform.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">2. Information We Collect</h2>
-            <p>We may collect information about you in a variety of ways:</p>
-            <ul className="list-disc list-inside space-y-1.5 pl-2 text-zinc-400">
-              <li>
-                <strong className="text-zinc-200">Account Information:</strong> When you sign in via Google OAuth,
-                we receive your name, email address, and profile picture.
-              </li>
-              <li>
-                <strong className="text-zinc-200">Content and Input Data:</strong> Prompts, niches, topics, captions,
-                scheduled post details, reply templates, and link-in-bio URLs you submit to our tools.
-              </li>
-              <li>
-                <strong className="text-zinc-200">Payment Information:</strong> Subscriptions are processed via Stripe.
-                We do not store your credit card details on our servers; billing data is securely retained by Stripe.
-              </li>
-              <li>
-                <strong className="text-zinc-200">Usage Data:</strong> Device information, browser type, IP address,
-                and feature usage metrics to optimize platform reliability.
-              </li>
-            </ul>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">3. How We Use Your Information</h2>
-            <p>We use the collected information to:</p>
-            <ul className="list-disc list-inside space-y-1.5 pl-2 text-zinc-400">
-              <li>Provide, maintain, and enhance our AI social media and creator monetization features.</li>
-              <li>Process transactions, subscriptions, and customer service requests.</li>
-              <li>Send technical alerts, updates, security notifications, and billing confirmations.</li>
-              <li>Enforce plan quotas, terms of service, and prevent fraudulent usage.</li>
-            </ul>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">4. Third-Party Service Providers</h2>
-            <p>
-              We share data with trusted third-party providers solely to facilitate our services:
-            </p>
-            <ul className="list-disc list-inside space-y-1.5 pl-2 text-zinc-400">
-              <li>
-                <strong className="text-zinc-200">OpenAI:</strong> Processes generation prompts. Your prompts are not used
-                by OpenAI to train general foundation models under API terms.
-              </li>
-              <li>
-                <strong className="text-zinc-200">Stripe:</strong> Processes recurring payments and manages customer portals.
-              </li>
-              <li>
-                <strong className="text-zinc-200">Supabase / PostgreSQL:</strong> Securely hosts user data, generated content, and bio pages.
-              </li>
-              <li>
-                <strong className="text-zinc-200">Google Cloud & Firebase:</strong> Provides secure authentication and cloud hosting infrastructure.
-              </li>
-            </ul>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">5. Data Retention & Security</h2>
-            <p>
-              We implement industry-standard encryption (TLS/HTTPS) and database access controls to safeguard your
-              personal data. We retain your information for as long as your account remains active or as needed to provide
-              you with services. You can request deletion of your account and associated data at any time.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">6. Your Rights (GDPR & CCPA)</h2>
-            <p>
-              Depending on your location, you may have the right to access, correct, port, or request deletion of your
-              personal information. To exercise any of these rights, please contact our support team.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">7. Contact Us</h2>
-            <p>
-              For privacy-related questions or data deletion requests, contact us at{" "}
-              <a href="mailto:privacy@growai.app" className="text-violet-400 hover:underline">
-                privacy@growai.app
-              </a>.
-            </p>
-          </section>
-        </div>
-      </main>
-
-      <footer className="border-t border-zinc-800 px-6 py-8 text-center text-zinc-500 text-sm mt-16">
-        <p>&copy; 2026 GrowAI. All rights reserved.</p>
-      </footer>
-    </div>
+    <LegalPage title="Privacy notice" updated="27 December 2026">
+      <h2>Who this covers</h2><p>This notice explains how GrowAI uses personal data about people who have an account and people who visit public pages made with GrowAI. For contacts, leads and messages inside a workspace, the workspace owner decides how the data is used and we process it for them.</p>
+      <h2>What we collect</h2>
+      <ul><li><strong>Account:</strong> name, email, profile picture if you use Google, time zone, and a one-way hash of your password.</li><li><strong>Your work:</strong> posts, prompts, generated content, media, contacts, campaigns, notes and settings.</li><li><strong>Connected accounts:</strong> the account name, access tokens (encrypted) and the statistics and comments the platform lets us read.</li><li><strong>Payments:</strong> plan, status, amounts and invoice links. Card details go to Stripe and never reach us.</li><li><strong>Security records:</strong> sign-ins, permission changes and similar events.</li><li><strong>Public page visits:</strong> views and clicks counted with a code derived from the visitor&apos;s network address and browser that changes every day. We do not store the address itself. Forms store what the visitor types and whether they agreed to marketing.</li></ul>
+      <h2>Why we use it</h2><p>To provide the service you asked for (contract), to keep it secure and working (legitimate interests), to meet legal and tax duties (legal obligation), and where you agree, for optional messages (consent). We do not sell personal data or use it for advertising.</p>
+      <h2>Who receives it</h2>
+      <ul><li><strong>OpenAI</strong> receives the prompts, brand details and performance figures needed for AI features you use.</li><li><strong>Stripe</strong> processes payments.</li><li><strong>Google</strong>, if you sign in with it.</li><li><strong>Social platforms</strong> you connect receive the posts and replies you send.</li><li><strong>Hosting, database, file storage and email providers</strong> store or carry data for us.</li></ul>
+      <p>Some of these are outside your country. Where the law requires it, transfers rely on recognised safeguards such as standard contractual clauses.</p>
+      <h2>How long we keep it</h2><p>We keep your data while your account is open. Deleting your account removes it, and the workspaces you own, from the live service straight away; backups expire on their own schedule. Payment processors keep records as tax law requires. Security records may be kept without your identity.</p>
+      <h2>Your rights</h2><p>You can download your data or delete your account yourself in Settings, under Your data. Depending on where you live, including under the GDPR and Kenya&apos;s Data Protection Act, 2019, you may also ask us to correct data, restrict or object to its use, and you may withdraw consent at any time. AI suggestions never make decisions with legal effect about you.</p><p>If you are unhappy with our answer you can complain to your data protection authority. In Kenya that is the Office of the Data Protection Commissioner.</p>
+      <h2>Security</h2><p>Connections use HTTPS, access tokens for social accounts are encrypted, passwords are hashed, and each workspace&apos;s data is kept apart. No system is perfectly secure; we will tell you and the authorities about a breach when the law requires it.</p>
+      <h2>Children</h2><p>GrowAI is not for people under 18, or under the age at which they can agree to a contract where they live.</p>
+      <h2>Cookies</h2><p>We use only what is needed to run the service. See the <Link href="/cookies">cookie notice</Link>.</p>
+      <h2>Contact</h2><p>Write to <a href="mailto:privacy@growai.app">privacy@growai.app</a>.</p>
+    </LegalPage>
   );
 }

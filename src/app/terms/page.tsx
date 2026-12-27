@@ -1,137 +1,22 @@
-import Link from "next/link";
-import { Zap, ArrowLeft } from "lucide-react";
-
-export const metadata = {
-  title: "Terms of Service – GrowAI",
-  description: "Terms of Service and User Agreement for GrowAI.",
-};
-
-export default function TermsPage() {
+import { LegalPage } from "@/components/site";
+export const metadata = { title: "Terms of service", description: "The agreement for using GrowAI." };
+export default function Page() {
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <nav className="border-b border-zinc-800 px-6 py-4">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-violet-600 flex items-center justify-center">
-              <Zap size={16} className="text-white" />
-            </div>
-            <span className="font-bold text-lg text-white">GrowAI</span>
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors"
-          >
-            <ArrowLeft size={16} /> Back to Home
-          </Link>
-        </div>
-      </nav>
-
-      <main className="max-w-4xl mx-auto px-6 py-12">
-        <h1 className="text-4xl font-bold text-white mb-2">Terms of Service</h1>
-        <p className="text-sm text-zinc-400 mb-8">Effective Date: January 1, 2026</p>
-
-        <div className="space-y-8 text-zinc-300 leading-relaxed text-sm md:text-base">
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">1. Acceptance of Terms</h2>
-            <p>
-              By accessing or using GrowAI (&quot;the Service&quot;), provided at growai-saas-app.web.app or associated
-              applications, you agree to be bound by these Terms of Service. If you do not agree to these terms,
-              please do not access or use our services.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">2. Description of Services</h2>
-            <p>
-              GrowAI provides artificial intelligence-powered social media creation and monetization tools, including:
-            </p>
-            <ul className="list-disc list-inside space-y-1.5 pl-2 text-zinc-400">
-              <li>AI Caption Generator with custom hooks, tones, and hashtags</li>
-              <li>Content Ideas and Viral Inspiration Generator</li>
-              <li>AI Growth Strategy Engine and weekly execution plans</li>
-              <li>Multi-platform Social Content Scheduler</li>
-              <li>AI Reply and Engagement Templates</li>
-              <li>Link-in-Bio public monetization pages hosted at /u/[username]</li>
-              <li>Creator analytics and performance tracking</li>
-            </ul>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">3. User Accounts and Authentication</h2>
-            <p>
-              You may register for an account using supported authentication providers such as Google OAuth.
-              You are responsible for maintaining the confidentiality of your account credentials and for all activities
-              that occur under your account. You agree to notify us immediately of any unauthorized use.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">4. Subscriptions and Payments</h2>
-            <p>
-              GrowAI offers free and paid subscription plans (&quot;Pro&quot; and &quot;Agency&quot;). Paid plans are billed on a recurring
-              monthly or annual basis through our payment processor, Stripe. You may cancel your subscription at any time
-              through your account billing portal; your access will continue until the end of the current billing cycle.
-              All fees are non-refundable except where required by applicable law.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">5. Acceptable Use and Platform Safety</h2>
-            <p>
-              You agree to use GrowAI in compliance with all applicable laws and social media platform rules
-              (Instagram, TikTok, YouTube, LinkedIn, X, Facebook). You expressly agree NOT to:
-            </p>
-            <ul className="list-disc list-inside space-y-1.5 pl-2 text-zinc-400">
-              <li>Use the Service to generate hate speech, harassment, spam, malware, or deceptive content.</li>
-              <li>Engage in malicious automated botting or artificial manipulation in violation of platform rules.</li>
-              <li>Infringe upon the intellectual property or privacy rights of any third party.</li>
-              <li>Attempt to reverse-engineer, exploit, or disrupt the Service infrastructure.</li>
-            </ul>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">6. AI-Generated Content and Intellectual Property</h2>
-            <p>
-              As between you and GrowAI, you retain ownership of the content you input and the final content you publish.
-              AI outputs are generated via OpenAI models. You acknowledge that AI-generated content should be reviewed
-              before public dissemination and that GrowAI does not guarantee the viral performance, accuracy, or suitability
-              of generated material for any specific audience.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">7. Limitation of Liability</h2>
-            <p>
-              To the fullest extent permitted by law, GrowAI and its operators shall not be liable for any indirect,
-              incidental, special, consequential, or punitive damages, or any loss of profits, data, or audience engagement
-              arising out of or related to your use of the Service.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">8. Changes to Terms</h2>
-            <p>
-              We reserve the right to modify these Terms of Service at any time. We will provide notice of significant
-              changes by updating the effective date on this page. Your continued use of the Service after changes are
-              posted constitutes acceptance of the updated terms.
-            </p>
-          </section>
-
-          <section className="space-y-3">
-            <h2 className="text-xl font-semibold text-white">9. Contact Us</h2>
-            <p>
-              If you have any questions about these Terms, please contact us at{" "}
-              <a href="mailto:support@growai.app" className="text-violet-400 hover:underline">
-                support@growai.app
-              </a>.
-            </p>
-          </section>
-        </div>
-      </main>
-
-      <footer className="border-t border-zinc-800 px-6 py-8 text-center text-zinc-500 text-sm mt-16">
-        <p>&copy; 2026 GrowAI. All rights reserved.</p>
-      </footer>
-    </div>
+    <LegalPage title="Terms of service" updated="27 December 2026">
+      <h2>1. Agreement</h2><p>By using GrowAI on the web or in the mobile app you accept these terms. If you use it for an organisation, you confirm you may accept them on its behalf. If you do not agree, do not use the service.</p>
+      <h2>2. What GrowAI does</h2><p>GrowAI helps you plan, create, schedule, publish and measure social media, manage contacts and campaigns, and sell from public pages. What works on each social platform depends on that platform&apos;s rules and can change without notice.</p>
+      <h2>3. Your account</h2><p>You may register with an email and password or with Google. Give accurate details, keep your credentials private and tell us at once about any unauthorised use. You are responsible for what people you invite to a workspace do there.</p>
+      <h2>4. Plans and payment</h2><p>Paid plans renew monthly through Stripe until you cancel. You can cancel at any time in the billing portal and keep access until the end of the paid period. Fees are not refundable except where the law requires it.</p>
+      <h2>5. Acceptable use</h2><p>Follow the law and the rules of every platform you connect. You must not use GrowAI to:</p>
+      <ul><li>send spam, harass people, or create deceptive, hateful or malicious content;</li><li>buy or simulate followers, views or engagement, or automate interactions in ways a platform forbids;</li><li>upload contacts or send marketing without a lawful basis;</li><li>infringe other people&apos;s intellectual property or privacy;</li><li>probe, overload or disrupt the service.</li></ul>
+      <h2>6. Your content and AI output</h2><p>You keep ownership of what you add and publish, and allow us to process it to run the service. AI output is generated by OpenAI models. It can be wrong, similar to other output, or unsuitable. Review it before you publish; you are responsible for what you publish.</p>
+      <h2>7. No promise of results</h2><p>Scores, estimates, forecasts and recommendations are guidance. We do not guarantee followers, reach, engagement or income.</p>
+      <h2>8. Selling through your pages</h2><p>When someone orders from your bio page, the sale is between you and them. You are responsible for your prices, delivery, taxes, refunds and consumer law obligations.</p>
+      <h2>9. Contacts and personal data you add</h2><p>For contacts, leads and messages you hold in GrowAI, you decide why and how they are used and we process them for you. You must tell those people how you use their data and respect their choices.</p>
+      <h2>10. Suspension and ending</h2><p>We may suspend accounts that break these terms or put others at risk. You may delete your account at any time in Settings, under Your data.</p>
+      <h2>11. Liability</h2><p>To the extent the law allows, GrowAI and its operators are not liable for indirect or consequential loss, or for loss of profit, data or audience arising from use of the service. Nothing here limits rights you have by law that cannot be limited.</p>
+      <h2>12. Changes</h2><p>We will post changes here with a new date, and announce significant changes in the product before they apply.</p>
+      <h2>13. Contact</h2><p>Write to <a href="mailto:support@growai.app">support@growai.app</a>.</p>
+    </LegalPage>
   );
 }

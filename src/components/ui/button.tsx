@@ -5,7 +5,7 @@ const buttonVariants = cva("inline-flex items-center justify-center gap-2 whites
   variants: {
     variant: {
       default: "bg-violet-600 text-white hover:bg-violet-700 shadow-sm",
-      destructive: "bg-red-500 text-white hover:bg-red-600",
+      destructive: "bg-red-600 text-white hover:bg-red-700",
       outline: "border border-zinc-700 bg-transparent hover:bg-zinc-800 text-zinc-200",
       secondary: "bg-zinc-800 text-zinc-100 hover:bg-zinc-700",
       ghost: "hover:bg-zinc-800 text-zinc-300",

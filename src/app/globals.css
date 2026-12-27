@@ -1,10 +1,37 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --z-950: 249 249 251; --z-900: 255 255 255; --z-800: 228 228 233; --z-700: 205 205 213; --z-600: 140 140 152;
+  --z-500: 103 103 115; --z-400: 82 82 92; --z-300: 63 63 72; --z-200: 45 45 53; --z-100: 30 30 36; --z-50: 17 17 22;
+  --violet-300: 91 33 182; --violet-400: 109 40 217; --amber-300: 146 64 14; --amber-400: 161 74 8;
+  --emerald-300: 6 95 70; --emerald-400: 4 108 78; --red-300: 153 27 27; --red-400: 185 28 28;
+  --chart: #6a4ce2; --chart-muted: #c9c9d3; --grid: #e7e7ec; --axis: #c2c2ca;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --z-950: 12 12 15; --z-900: 23 23 27; --z-800: 42 42 49; --z-700: 63 63 72; --z-600: 98 98 110;
+  --z-500: 142 142 154; --z-400: 165 165 176; --z-300: 212 212 219; --z-200: 228 228 233; --z-100: 240 240 244; --z-50: 250 250 252;
+  --violet-300: 196 181 253; --violet-400: 167 139 250; --amber-300: 252 211 77; --amber-400: 251 191 36;
+  --emerald-300: 110 231 183; --emerald-400: 52 211 153; --red-300: 252 165 165; --red-400: 248 113 113;
+  --chart: #9887ef; --chart-muted: #4a4a55; --grid: #2c2c33; --axis: #474750;
+}
 @layer base {
   * { box-sizing: border-box; }
+  html { scroll-padding-top: 5rem; }
   body { @apply bg-zinc-950 text-zinc-100; }
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { @apply bg-zinc-900; }
-  ::-webkit-scrollbar-thumb { @apply bg-zinc-700 rounded-full; }
+  h1, h2 { @apply font-display text-balance; letter-spacing: -0.015em; }
+  :focus-visible { outline: 2px solid rgb(var(--violet-400)); outline-offset: 2px; }
+  ::selection { background: rgb(124 58 237 / 0.3); }
 }
+@layer components {
+  .prose-doc h2 { @apply mt-10 mb-3 text-xl font-semibold text-zinc-50; }
+  .prose-doc p, .prose-doc li { @apply text-zinc-300 leading-relaxed; }
+  .prose-doc p { @apply mb-4; }
+  .prose-doc ul { @apply mb-4 list-disc space-y-2 pl-5; }
+  .prose-doc a { @apply text-violet-400 underline underline-offset-4; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+@media print { .no-print { display: none !important; } body { background: white; } }
