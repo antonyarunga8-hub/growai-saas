@@ -28,7 +28,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 
 ### Partially implemented
 
-- **Phone app.** Rewritten in full: 25 or so screens, 14 tests. It has **not been analysed, compiled or run**, because this machine has no Flutter SDK. Expect some compiler fixes. The requests it sends are verified by `tests/integration/mobile.test.ts`. Some tasks open the web app instead.
+- **Phone app.** Rewritten in full: about 30 screens, 16 tests. It has **not been analysed, compiled or run**, because this machine has no Flutter SDK. Expect some compiler fixes. The requests it sends are verified by `tests/integration/mobile.test.ts`. Some tasks open the web app instead.
 - **Unified inbox.** Comments only, on three platforms. No direct messages.
 - **Social and trend intelligence.** Topic gaps from competitors' public YouTube titles. No trend feed, because no permitted source was available.
 - **Payments for products.** Order requests are captured; payment is recorded by hand. Stripe covers GrowAI plans only.
