@@ -135,3 +135,20 @@ test("old addresses lead to their replacements", async ({ page }) => {
     await expect(page).toHaveURL(new RegExp(`/dashboard/${to}$`));
   }
 });
+
+test("a photo too big for one request uploads in parts and opens again", async ({ page }) => {
+  await register(page, "Large");
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await page.waitForURL("**/dashboard");
+  await page.goto("/dashboard/media");
+  const sizes: number[] = [];
+  page.on("request", (r) => { if (r.url().includes("/media/parts")) sizes.push(Number(new URL(r.url()).searchParams.get("part"))); });
+  const buffer = Buffer.alloc(9 * 1024 * 1024, 7);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]).copy(buffer);
+  await page.locator("input[type=file]").setInputFiles({ name: "large.png", mimeType: "image/png", buffer });
+  await expect(page.getByText("File uploaded")).toBeVisible();
+  expect(sizes).toEqual([0, 1, 2]);
+  const { items } = await call(page, "media");
+  const file = await page.request.get(`/api/v1/media/${items[0].id}`);
+  expect((await file.body()).equals(buffer)).toBe(true);
+});

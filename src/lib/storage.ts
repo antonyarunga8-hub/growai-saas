@@ -29,6 +29,11 @@ export async function getFile(key: string): Promise<Uint8Array> {
   if (!s3Configured()) return readFile(localPath(key));
   return (await s3().send(new GetObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }))).Body!.transformToByteArray();
 }
+/** For sending to a browser. Streamed, because some hosts limit the size of a response held in memory. */
+export async function openFile(key: string): Promise<ReadableStream> {
+  if (!s3Configured()) return new Blob([new Uint8Array(await readFile(localPath(key)))]).stream();
+  return (await s3().send(new GetObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }))).Body!.transformToWebStream();
+}
 export async function deleteFile(key: string) {
   if (s3Configured()) await s3().send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: key }));
   else await rm(localPath(key), { force: true });
@@ -45,7 +50,7 @@ export function sniff(b: Buffer): { mime: string; kind: "image" | "video" | "doc
   if (ascii(b, 0, 5) === "%PDF-") return { mime: "application/pdf", kind: "document", ext: "pdf" };
   return null;
 }
-export const fileResponse = (body: Uint8Array, mime: string, name: string, isPublic: boolean) => new Response(body as BodyInit, { headers: {
+export const fileResponse = (body: ReadableStream, mime: string, name: string, isPublic: boolean) => new Response(body, { headers: {
   "Content-Type": mime, "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; sandbox",
   "Content-Disposition": `${mime === "application/pdf" ? "attachment" : "inline"}; filename*=UTF-8''${encodeURIComponent(name)}`,
   "Cache-Control": isPublic ? "public, max-age=3600" : "private, max-age=300",

@@ -1,4 +1,4 @@
-import { route } from "@/lib/http";
+import { download, route } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "@/lib/errors";
 import { toCsv } from "@/lib/resources/engine";
@@ -13,7 +13,7 @@ export const GET = route({ can: "review" }, async ({ ctx, params, query }) => {
     toCsv(["Metric", "Value", "Previous period"], d.metrics.map((m) => [m.label, m.unit === "money" && m.value !== null ? m.value / 100 : m.value, m.unit === "money" && m.previous != null ? m.previous / 100 : m.previous])),
     ...d.tables.map((t) => `${toCsv([t.title], [])}\r\n${toCsv(t.columns, t.rows)}`),
   ];
-  return new Response(`\uFEFF${sections.join("\r\n\r\n")}`, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${report.type}-report.csv"` } });
+  return download(`\uFEFF${sections.join("\r\n\r\n")}`, "text/csv; charset=utf-8", `${report.type}-report.csv`);
 });
 export const DELETE = route({ can: "write" }, async ({ ctx, params }) => {
   const { count } = await prisma.report.deleteMany({ where: { id: params.id, workspaceId: ctx.workspace.id } });

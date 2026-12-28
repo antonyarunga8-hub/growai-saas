@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
+import { HANDLERS } from "@/lib/jobs/handlers";
 import * as records from "@/app/api/v1/r/[resource]/route";
 import * as record from "@/app/api/v1/r/[resource]/[id]/route";
 import * as content from "@/app/api/v1/content/[id]/route";
@@ -12,6 +13,7 @@ import * as keys from "@/app/api/v1/api-keys/route";
 import * as meRoute from "@/app/api/v1/me/route";
 import * as exportRoute from "@/app/api/v1/me/export/route";
 import * as media from "@/app/api/v1/media/route";
+import * as mediaParts from "@/app/api/v1/media/parts/route";
 import * as mediaItem from "@/app/api/v1/media/[id]/route";
 import * as publicMedia from "@/app/m/[key]/route";
 import * as bio from "@/app/api/v1/bio/route";
@@ -260,6 +262,39 @@ describe("media", () => {
     await call(mediaItem.PATCH, "PATCH", { as: a, params, body: { public: false } });
     expect((await call(publicMedia.GET, "GET", { params: { key } })).status).toBe(404);
     expect((await call(mediaItem.DELETE, "DELETE", { as: a, params })).status).toBe(200);
+  });
+});
+
+describe("large uploads", () => {
+  const PART = 4 * 1024 * 1024;
+  const file = (size: number) => { const b = new Uint8Array(size).fill(7); b.set([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]); return b; };
+  const send = (as: typeof a, uploadId: string, part: number, bytes: Uint8Array<ArrayBuffer>) => call(mediaParts.POST, "POST", { as, query: `?uploadId=${uploadId}&part=${part}`, form: bytes });
+  const finish = (as: typeof a, uploadId: string, parts: number) => { const f = new FormData(); f.set("uploadId", uploadId); f.set("parts", String(parts)); f.set("name", "big.png"); return call(media.POST, "POST", { as, form: f }); };
+
+  it("joins the parts into the original file", async () => {
+    const id = crypto.randomUUID(), whole = file(PART + 1000);
+    expect((await send(a, id, 0, whole.slice(0, PART))).status).toBe(200);
+    expect((await finish(a, id, 2)).status).toBe(400); // second part missing
+    expect((await send(a, id, 1, whole.slice(PART))).status).toBe(200);
+    expect((await finish(b, id, 2)).status).toBe(400); // someone else's upload
+    const done = await finish(a, id, 2);
+    expect(done.data).toMatchObject({ name: "big.png", kind: "image", sizeBytes: PART + 1000 });
+    const { res } = await call(mediaItem.GET, "GET", { as: a, params: { id: done.data.id } });
+    expect(Buffer.from(await res.arrayBuffer()).equals(Buffer.from(whole))).toBe(true);
+    expect((await finish(a, id, 2)).status).toBe(400); // parts are gone
+  });
+  it("refuses bad parts and disguised files, and clears abandoned uploads", async () => {
+    const id = crypto.randomUUID();
+    expect((await send(a, "../../x", 0, file(10))).status).toBe(400);
+    expect((await send(a, id, -1, file(10))).status).toBe(400);
+    expect((await send(a, id, 7, file(10))).status).toBe(413);
+    expect((await send(a, id, 0, file(PART + 1))).status).toBe(413);
+    expect((await send(a, id, 0, new Uint8Array(20))).status).toBe(200);
+    expect((await finish(a, id, 1)).status).toBe(415);
+    const job = await prisma.job.findFirstOrThrow({ where: { type: "clear_upload", dedupeKey: { contains: id } } });
+    expect(job.runAt.getTime()).toBeGreaterThan(Date.now());
+    await HANDLERS.clear_upload(job.payload as never, job);
+    expect((await finish(a, id, 1)).status).toBe(400);
   });
 });
 

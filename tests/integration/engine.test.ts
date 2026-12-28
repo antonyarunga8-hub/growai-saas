@@ -23,7 +23,7 @@ import * as account from "@/app/api/v1/social/[id]/route";
 import * as inbox from "@/app/api/v1/inbox/[id]/route";
 import * as me from "@/app/api/v1/me/route";
 import { POST as webhook } from "@/app/api/webhooks/stripe/route";
-import { POST as cron } from "@/app/api/cron/tick/route";
+import { GET as cronGet, POST as cron } from "@/app/api/cron/tick/route";
 import { call, inHours, json, makeUser, type Actor } from "../helpers";
 
 type Fake = (url: string, init?: RequestInit) => Response | Promise<Response>;
@@ -170,6 +170,9 @@ describe("queue", () => {
     const req = (auth: string) => new NextRequest("http://localhost/api/cron/tick", { method: "POST", headers: { authorization: auth } });
     expect((await cron(req("Bearer wrong"))).status).toBe(401);
     expect((await cron(req("Bearer cron-test"))).status).toBe(200);
+    // Vercel Cron calls with GET.
+    expect((await cronGet(new NextRequest("http://localhost/api/cron/tick"))).status).toBe(401);
+    expect((await cronGet(new NextRequest("http://localhost/api/cron/tick", { headers: { authorization: "Bearer cron-test" } }))).status).toBe(200);
   });
 });
 

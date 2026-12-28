@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -102,13 +103,27 @@ class ApiClient {
     return data;
   }
 
-  Future<dynamic> upload(String path, List<int> bytes, String filename) async => _decode(await _authorized(
-        () => http.MultipartRequest('POST', uri(path))
-          ..headers.addAll(headers)
-          ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename)),
-        const Duration(seconds: 120),
-        true,
-      ));
+  /// The server's PART_BYTES. Some hosts refuse larger requests, so bigger files go in parts.
+  static const partBytes = 4 * 1024 * 1024;
+
+  Future<dynamic> uploadMedia(List<int> bytes, String filename) async {
+    if (bytes.length <= partBytes) {
+      return _upload(() => http.MultipartRequest('POST', uri('media'))..files.add(http.MultipartFile.fromBytes('file', bytes, filename: filename)));
+    }
+    if (bytes.length > 25 * 1024 * 1024) throw const ApiException('Files can be up to 25 MB', status: 413, code: 'too_large');
+    final random = Random.secure();
+    final id = List.generate(32, (_) => random.nextInt(16).toRadixString(16)).join();
+    final parts = (bytes.length / partBytes).ceil();
+    for (var n = 0; n < parts; n++) {
+      final part = bytes.sublist(n * partBytes, min((n + 1) * partBytes, bytes.length));
+      await _upload(() => http.Request('POST', uri('media/parts?uploadId=$id&part=$n'))
+        ..headers['Content-Type'] = 'application/octet-stream'
+        ..bodyBytes = part);
+    }
+    return _upload(() => http.MultipartRequest('POST', uri('media'))..fields.addAll({'uploadId': id, 'parts': '$parts', 'name': filename}));
+  }
+
+  Future<dynamic> _upload(http.BaseRequest Function() build) async => _decode(await _authorized(() => build()..headers.addAll(headers), const Duration(seconds: 120), true));
 
   Future<void> signIn(String email, String password) async {
     final data = await send('POST', 'auth/token', body: {'grant': 'password', 'email': email, 'password': password, 'device': 'GrowAI mobile'}, authenticated: false);

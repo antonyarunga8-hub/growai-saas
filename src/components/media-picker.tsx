@@ -7,10 +7,23 @@ import { Async, BusyButton, Modal, useAction } from "./kit";
 import { Button } from "./ui/button";
 
 export interface Asset { id: string; name: string; kind: "image" | "video" | "document"; mimeType: string; sizeBytes: number; folder: string | null; tags: string[]; altText: string | null; license: string; licenseNotes: string | null; licenseExpiresAt: string | null; campaignId: string | null; publicKey: string | null; createdAt: string }
+const PART = 4 * 1024 * 1024; // PART_BYTES on the server
+async function upload(file: File, folder?: string) {
+  const form = new FormData();
+  if (folder) form.set("folder", folder);
+  if (file.size <= PART) form.set("file", file);
+  else {
+    if (file.size > 25 * 1024 * 1024) throw new Error("Files can be up to 25 MB");
+    const uploadId = crypto.randomUUID(), parts = Math.ceil(file.size / PART);
+    for (let n = 0; n < parts; n++) await api(`media/parts?uploadId=${uploadId}&part=${n}`, "POST", file.slice(n * PART, (n + 1) * PART));
+    form.set("uploadId", uploadId); form.set("parts", String(parts)); form.set("name", file.name);
+  }
+  return api<Asset>("media", "POST", form);
+}
 export function UploadButton({ onUploaded, folder }: { onUploaded: (a: Asset) => void; folder?: string }) {
   const input = useRef<HTMLInputElement>(null);
   const { busy, run } = useAction();
-  const pick = (e: ChangeEvent<HTMLInputElement>) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; void run("up", async () => { for (const file of files) { const form = new FormData(); form.set("file", file); if (folder) form.set("folder", folder); onUploaded(await api<Asset>("media", "POST", form)); } }, files.length > 1 ? `${files.length} files uploaded` : "File uploaded"); };
+  const pick = (e: ChangeEvent<HTMLInputElement>) => { const files = [...(e.target.files ?? [])]; e.target.value = ""; void run("up", async () => { for (const file of files) { onUploaded(await upload(file, folder)); } }, files.length > 1 ? `${files.length} files uploaded` : "File uploaded"); };
   return <><input ref={input} type="file" multiple hidden accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,application/pdf" onChange={pick} /><BusyButton type="button" busy={busy === "up"} onClick={() => input.current?.click()}><ImagePlus size={16} />Upload</BusyButton></>;
 }
 /** Platforms fetch the image from a link, so choosing a private file asks to share it first. */

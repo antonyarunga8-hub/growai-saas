@@ -28,7 +28,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 
 ### Partially implemented
 
-- **Phone app.** Rewritten in full: about 30 screens, 16 tests. It passes `flutter analyze` and its tests in CI. It has **not been built for Android or iOS, or run on a phone**; the platform folders still have to be generated. The requests it sends are verified by `tests/integration/mobile.test.ts`. Some tasks open the web app instead.
+- **Phone app.** Rewritten in full: about 30 screens, 17 tests. It passes `flutter analyze` and its tests in CI. It has **not been built for Android or iOS, or run on a phone**; the platform folders still have to be generated. The requests it sends are verified by `tests/integration/mobile.test.ts`. Some tasks open the web app instead.
 - **Unified inbox.** Comments only, on three platforms. No direct messages.
 - **Social and trend intelligence.** Topic gaps from competitors' public YouTube titles. No trend feed, because no permitted source was available.
 - **Payments for products.** Order requests are captured; payment is recorded by hand. Stripe covers GrowAI plans only.
@@ -65,7 +65,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 
 ## API
 
-55 route files under `/api/v1`, plus Stripe webhook, cron, health and sign-in. Groups: `auth`, `me`, `workspaces`, `members`, `invitations`, `api-keys`, `schema`, `r/[resource]`, `segments`, `content`, `ai/[tool]`, `generations`, `posts`, `social`, `inbox`, `analytics`, `director`, `reports`, `bio`, `public`, `media`, `workflows`, `workflow-runs`, `competitors`, `academy`, `support`, `notifications`, `agency`, `billing`, `admin`.
+56 route files under `/api/v1`, plus Stripe webhook, cron, health and sign-in. Groups: `auth`, `me`, `workspaces`, `members`, `invitations`, `api-keys`, `schema`, `r/[resource]`, `segments`, `content`, `ai/[tool]`, `generations`, `posts`, `social`, `inbox`, `analytics`, `director`, `reports`, `bio`, `public`, `media`, `workflows`, `workflow-runs`, `competitors`, `academy`, `support`, `notifications`, `agency`, `billing`, `admin`.
 
 ## Web routes
 
@@ -81,10 +81,10 @@ Sign in, register and reset; home; calendar, post, post editor; studio, tool, hi
 
 | Check | Result |
 |---|---|
-| Unit and integration (Vitest, real PostgreSQL) | 83 passed |
-| Browser (Playwright, Edge, production build) | 9 passed, including every screen on desktop and at 375 px |
+| Unit and integration (Vitest, real PostgreSQL) | 85 passed |
+| Browser (Playwright, Edge, production build) | 10 passed, including every screen on desktop and at 375 px |
 | Types, lint, production build | Clean |
-| Flutter analyze and 16 tests (CI) | Passed |
+| Flutter analyze and 17 tests (CI) | Passed |
 | Docker image builds (CI) | Both built |
 | The web checks above, repeated on Linux with Chromium (CI) | Passed |
 | Android and iOS builds, running on a phone | **Not run** |
@@ -100,8 +100,7 @@ Every route declares its role and is checked against membership; records of anot
 
 1. Take the old Firebase upload offline or replace it.
 2. Install the Flutter SDK, generate the platform folders and try the app on a phone.
-   Also fix or disconnect the Vercel project: it deploys `main` automatically, and has no worker for scheduled posts.
-3. Choose hosting and create the database and bucket. Back up any existing production database before migrating it.
+3. Hosting is Vercel. Fix the project's failing build, confirm the plan, and follow `DEPLOYMENT.md` section 3a. Create the database and bucket. Back up any existing production database before migrating it.
 4. Create secrets and provider accounts, following `DEPLOYMENT.md`, and check each with a test account.
 5. Start the Meta, Google and TikTok reviews early: they take the longest and need a live privacy page.
 6. Have the legal pages reviewed, and confirm that support@growai.app and privacy@growai.app are yours and receive mail.

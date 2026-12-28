@@ -3,12 +3,12 @@ import { route } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "@/lib/errors";
 import { randomToken } from "@/lib/crypto";
-import { deleteFile, fileResponse, getFile } from "@/lib/storage";
+import { deleteFile, fileResponse, openFile } from "@/lib/storage";
 import type { Ctx } from "@/lib/context";
 
 const find = async (ctx: Ctx, id: string) => (await prisma.mediaAsset.findFirst({ where: { id, workspaceId: ctx.workspace.id } })) ?? (() => { throw notFound("File"); })();
 /** The file itself, for members of its workspace. */
-export const GET = route({ can: "read" }, async ({ ctx, params }) => { const a = await find(ctx, params.id); return fileResponse(await getFile(a.storageKey), a.mimeType, a.name, false); });
+export const GET = route({ can: "read" }, async ({ ctx, params }) => { const a = await find(ctx, params.id); return fileResponse(await openFile(a.storageKey), a.mimeType, a.name, false); });
 export const PATCH = route({ can: "write", body: z.strictObject({
   name: z.string().trim().min(1).max(200).optional(), folder: z.string().trim().max(80).nullable().optional(), tags: z.array(z.string().trim().min(1).max(60)).max(30).optional(), altText: z.string().trim().max(500).nullable().optional(),
   license: z.enum(["owned", "licensed", "creative_commons", "client_supplied", "unknown"]).optional(), licenseNotes: z.string().trim().max(1000).nullable().optional(), licenseExpiresAt: z.iso.date().transform((v) => new Date(v)).nullable().optional(), campaignId: z.string().nullable().optional(), public: z.boolean().optional(),

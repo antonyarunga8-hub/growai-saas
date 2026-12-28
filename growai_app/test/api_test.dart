@@ -81,4 +81,15 @@ void main() {
     final api = await signedIn(MockClient((_) async => reply({'error': 'Your plan includes 5 scheduled posts', 'code': 'plan_limit'}, 402)), MemoryStore(const Tokens('a', 'r')));
     await expectLater(api.post('posts'), throwsA(isA<ApiException>().having((e) => e.message, 'message', 'Your plan includes 5 scheduled posts').having((e) => e.code, 'code', 'plan_limit')));
   });
+
+  test('sends a large file in parts', () async {
+    final sent = <http.Request>[];
+    final api = await signedIn(MockClient((r) async { sent.add(r); return reply({'id': 'm1'}); }), MemoryStore(const Tokens('a', 'r')));
+    expect(await api.uploadMedia(List.filled(ApiClient.partBytes + 5, 1), 'big.jpg'), {'id': 'm1'});
+    expect(sent.map((r) => r.url.path), ['/api/v1/media/parts', '/api/v1/media/parts', '/api/v1/media']);
+    expect(sent.take(2).map((r) => r.bodyBytes.length), [ApiClient.partBytes, 5]);
+    expect(sent.map((r) => r.url.queryParameters['part']), ['0', '1', null]);
+    expect(sent.every((r) => r.headers['Authorization'] == 'Bearer a'), isTrue);
+    expect(sent.last.body, contains(sent.first.url.queryParameters['uploadId']!));
+  });
 }

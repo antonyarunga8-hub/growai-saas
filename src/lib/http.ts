@@ -92,6 +92,9 @@ export function publicRoute<B extends z.ZodType | undefined = undefined>(options
   };
 }
 
+/** A text file to save. Streamed, because some hosts limit the size of a response held in memory. */
+export const download = (text: string, contentType: string, filename: string) => new Response(new Blob([text]).stream(), { headers: { "Content-Type": contentType, "Content-Disposition": `attachment; filename="${filename}"` } });
+
 export const pageArgs = (query: URLSearchParams, max = 100) => {
   const take = Math.min(max, Math.max(1, Number(query.get("limit")) || 25));
   const page = Math.max(1, Number(query.get("page")) || 1);

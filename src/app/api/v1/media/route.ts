@@ -3,8 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors";
 import { randomToken } from "@/lib/crypto";
 import { putFile, sniff } from "@/lib/storage";
+import { clearUpload, joinParts, MAX_FILE_BYTES, requireSpace, tooLarge } from "@/lib/uploads";
 
-const MAX = 25 * 1024 * 1024;
 export const GET = route({ can: "read" }, async ({ ctx, query }) => {
   const workspaceId = ctx.workspace.id;
   const { page, ...args } = pageArgs(query);
@@ -17,19 +17,30 @@ export const GET = route({ can: "read" }, async ({ ctx, query }) => {
   ]);
   return { items, total, page, folders: folders.map((f) => f.folder), usedBytes: used._sum.sizeBytes ?? 0, limitBytes: ctx.limits.storageMb * 1048576 };
 });
+/** Takes a `file`, or the `uploadId`, `parts` and `name` of one already sent to `/media/parts`. */
 export const POST = route({ can: "write", rate: [60, 600] }, async ({ ctx, req }) => {
-  if (Number(req.headers.get("content-length") ?? 0) > MAX + 10_000) throw new ApiError(413, "Files can be up to 25 MB", "too_large");
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + 10_000) throw tooLarge();
   const form = await req.formData();
-  const file = form.get("file");
-  if (!(file instanceof File) || !file.size) throw new ApiError(400, "Choose a file to upload", "invalid");
-  if (file.size > MAX) throw new ApiError(413, "Files can be up to 25 MB", "too_large");
-  const bytes = Buffer.from(await file.arrayBuffer());
+  const file = form.get("file"), uploadId = form.get("uploadId");
+  let bytes: Buffer, name: string;
+  if (typeof uploadId === "string") {
+    bytes = await joinParts(ctx, uploadId, Number(form.get("parts")));
+    name = String(form.get("name") ?? "");
+  } else {
+    if (!(file instanceof File) || !file.size) throw new ApiError(400, "Choose a file to upload", "invalid");
+    if (file.size > MAX_FILE_BYTES) throw tooLarge();
+    bytes = Buffer.from(await file.arrayBuffer());
+    name = file.name;
+  }
+  if (bytes.length > MAX_FILE_BYTES) throw tooLarge();
   const type = sniff(bytes);
   if (!type) throw new ApiError(415, "Upload a JPEG, PNG, GIF, WebP, MP4 or PDF", "unsupported_type");
+  await requireSpace(ctx, bytes.length);
   const workspaceId = ctx.workspace.id;
-  const used = (await prisma.mediaAsset.aggregate({ _sum: { sizeBytes: true }, where: { workspaceId } }))._sum.sizeBytes ?? 0;
-  if (used + file.size > ctx.limits.storageMb * 1048576) throw new ApiError(402, "Your media library is full. Delete files or upgrade.", "plan_limit");
   const storageKey = `${workspaceId}/${randomToken(18)}.${type.ext}`;
   await putFile(storageKey, bytes, type.mime);
-  return prisma.mediaAsset.create({ data: { workspaceId, name: file.name.slice(0, 200), kind: type.kind, mimeType: type.mime, sizeBytes: file.size, storageKey, folder: String(form.get("folder") ?? "").trim().slice(0, 80) || null }, omit: { storageKey: true } });
+  const asset = await prisma.mediaAsset.create({ data: { workspaceId, name: name.slice(0, 200) || `Upload.${type.ext}`, kind: type.kind, mimeType: type.mime, sizeBytes: bytes.length, storageKey, folder: String(form.get("folder") ?? "").trim().slice(0, 80) || null }, omit: { storageKey: true } });
+  // The file is safe by now; if this fails, the queued clean-up removes the parts.
+  if (typeof uploadId === "string") await clearUpload(ctx, uploadId).catch(() => {});
+  return asset;
 });

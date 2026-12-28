@@ -19,7 +19,7 @@ export async function join(workspaceId: string, role: WorkspaceRole) {
 }
 
 type Handler = (req: NextRequest, ctx: { params: Promise<Record<string, string>> }) => Promise<Response>;
-interface Call { as?: { token: string; ws?: string }; ws?: string; body?: unknown; params?: Record<string, string>; query?: string; headers?: Record<string, string>; form?: FormData }
+interface Call { as?: { token: string; ws?: string }; ws?: string; body?: unknown; params?: Record<string, string>; query?: string; headers?: Record<string, string>; form?: FormData | Uint8Array<ArrayBuffer> }
 /** Calls a route handler exactly as Next.js does. */
 export async function call(handler: Handler, method: string, { as, ws, body, params = {}, query = "", headers = {}, form }: Call = {}) {
   const h = new Headers({ "user-agent": "Mozilla/5.0 test", ...headers });

@@ -11,6 +11,7 @@ import { syncInbox } from "../inbox";
 import type { Platform } from "../platforms";
 import { utcDay } from "../dates";
 import type { JobType } from "./queue";
+import { clearParts } from "../uploads";
 import { saveReport, type ReportType } from "../reports";
 
 const last = (job: Job) => job.attempts >= job.maxAttempts;
@@ -31,6 +32,7 @@ async function withAccount(accountId: string, work: (a: NonNullable<Awaited<Retu
 export const HANDLERS: Record<JobType, (payload: never, job: Job) => Promise<void>> = {
   publish_post: ({ postId }: { postId: string }, job) => publishPost(postId, last(job)),
   run_workflow: ({ runId }: { runId: string }, job) => executeRun(runId, last(job)),
+  clear_upload: async ({ keys }: { keys: string[] }) => { await clearParts(keys); },
   email: async (payload: Email, job) => { await sendEmail({ ...payload, idempotencyKey: job.id }); },
   generate_report: async (p: { workspaceId: string; type: ReportType }) => { await saveReport(p.workspaceId, p.type); },
   sync_inbox: ({ accountId }: { accountId: string }) => withAccount(accountId, syncInbox),

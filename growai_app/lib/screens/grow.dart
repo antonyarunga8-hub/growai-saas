@@ -296,7 +296,7 @@ class _MediaScreenState extends State<MediaScreen> {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (file == null || !mounted) return;
     setState(() => _busy = true);
-    final ok = await attempt(context, () async => api.upload('media', await file.readAsBytes(), file.name), done: 'Uploaded');
+    final ok = await attempt(context, () async => api.uploadMedia(await file.readAsBytes(), file.name), done: 'Uploaded');
     if (mounted) setState(() => _busy = false);
     if (ok != null) await reload();
   }

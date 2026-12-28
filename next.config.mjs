@@ -7,7 +7,8 @@ const csp = [
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "standalone",
+  // For the Docker image. Vercel packages the app itself.
+  output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,
   agentRules: false,
   serverExternalPackages: ["@prisma/client"],
