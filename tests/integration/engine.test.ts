@@ -105,6 +105,18 @@ describe("publishing", () => {
     const next = await prisma.scheduledPost.findFirstOrThrow({ where: { seriesId: p.seriesId, status: "scheduled" } });
     expect(next.scheduledAt.getTime() - p.scheduledAt.getTime()).toBe(7 * 86_400_000);
   });
+  it("keeps a series going when one post is done early or skipped", async () => {
+    const make = async () => (await call(posts.POST, "POST", { as: u, body: { content: "Weekly", platform: "TikTok", recurrence: "weekly", scheduledAt: inHours(5).toISOString() } })).data;
+    const upcoming = (seriesId: string) => prisma.scheduledPost.count({ where: { seriesId, status: "scheduled" } });
+    const early = await make();
+    expect((await call(post.POST, "POST", { as: u, params: { id: early.id }, body: { action: "mark_published" } })).status).toBe(200);
+    expect(await upcoming(early.id)).toBe(1);
+    const skipped = await make();
+    await call(post.DELETE, "DELETE", { as: u, params: { id: skipped.id } });
+    const next = await prisma.scheduledPost.findFirstOrThrow({ where: { seriesId: skipped.id } });
+    await call(post.DELETE, "DELETE", { as: u, params: { id: next.id }, query: "?series=true" });
+    expect(await prisma.scheduledPost.count({ where: { seriesId: skipped.id } })).toBe(0);
+  });
   it("destroys credentials on disconnect", async () => {
     const acc = await connected(u);
     expect((await prisma.socialAccount.findUniqueOrThrow({ where: { id: acc.id } })).accessTokenEnc).not.toContain("secret-token");

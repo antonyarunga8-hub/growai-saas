@@ -20,6 +20,7 @@ const date = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const shift = (iso: string, days: number) => isoDay(new Date(date(iso).getTime() + days * DAY));
 const monday = (iso: string) => shift(iso, -((date(iso).getUTCDay() + 6) % 7));
 const label = (iso: string, o: Intl.DateTimeFormatOptions) => date(iso).toLocaleDateString(undefined, { ...o, timeZone: "UTC" });
+const shownAt = (p: Post) => p.publishedAt ?? p.scheduledAt;
 const DOT: Record<string, string> = { published: "bg-emerald-500", failed: "bg-red-500", needs_manual: "bg-amber-500", pending_approval: "bg-amber-500", draft: "bg-zinc-500" };
 
 export function CalendarView() {
@@ -63,7 +64,7 @@ export function CalendarView() {
   const newAt = (day: string) => { const d = fromZonedInput(`${day}T09:00`, tz); setCreating({ scheduledAt: (d.getTime() > Date.now() ? d : new Date(Date.now() + 3_600_000)).toISOString() }); };
   const chip = (p: Post) => (
     <li key={p.id}><button draggable={movable(p)} onDragStart={(e) => e.dataTransfer.setData("text/plain", p.id)} onClick={() => show(p.id)} className={cn("flex w-full items-start gap-1.5 rounded-md border border-zinc-800 bg-zinc-950 px-2 py-1.5 text-left text-xs hover:border-zinc-600", movable(p) && "cursor-grab")}>
-      <span aria-hidden className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", DOT[p.status] ?? "bg-violet-500")} /><span className="min-w-0"><span className="block truncate text-zinc-200">{p.title || p.content}</span><span className="text-zinc-500">{toZonedInput(p.scheduledAt, tz).slice(11)} {p.platform}<span className="sr-only">, {humanize(p.status)}</span>{p.recurrence && <Repeat size={10} className="ml-1 inline" aria-label="Repeats" />}</span></span></button></li>
+      <span aria-hidden className={cn("mt-1 h-2 w-2 shrink-0 rounded-full", DOT[p.status] ?? "bg-violet-500")} /><span className="min-w-0"><span className="block truncate text-zinc-200">{p.title || p.content}</span><span className="text-zinc-500">{toZonedInput(shownAt(p), tz).slice(11)} {p.platform}<span className="sr-only">, {humanize(p.status)}</span>{p.recurrence && <Repeat size={10} className="ml-1 inline" aria-label="Repeats" />}</span></span></button></li>
   );
   return (
     <>
@@ -77,7 +78,7 @@ export function CalendarView() {
       </div>
       <Async of={list}>{({ items }) => (
         <div className={cn("grid gap-px overflow-hidden rounded-xl border border-zinc-800 bg-zinc-800", mode !== "day" && "md:grid-cols-7")}>
-          {days.map((d) => { const posts = items.filter((p) => toZonedInput(p.scheduledAt, tz).startsWith(d)); const outside = mode === "month" && d.slice(0, 7) !== at.slice(0, 7); return (
+          {days.map((d) => { const posts = items.filter((p) => toZonedInput(shownAt(p), tz).startsWith(d)); const outside = mode === "month" && d.slice(0, 7) !== at.slice(0, 7); return (
             <section key={d} aria-label={label(d, { weekday: "long", day: "numeric", month: "long" })} onDragOver={(e) => { e.preventDefault(); setOver(d); }} onDragLeave={() => setOver(null)} onDrop={(e) => move(e, d)} className={cn("group p-1.5", mode === "month" ? "md:min-h-28" : "min-h-64", over === d ? "bg-violet-600/15" : outside ? "bg-zinc-950" : "bg-zinc-900", (outside || (!posts.length && mode === "month")) && "hidden md:block")}>
               <div className="mb-1 flex items-center justify-between px-1"><span className={cn("text-xs", d === today ? "rounded-full bg-violet-600 px-2 py-0.5 font-semibold text-white" : outside ? "text-zinc-600" : "text-zinc-400")}>{label(d, { weekday: "short" })} {+d.slice(8)}</span>{me.permissions.write && d >= today && <button aria-label={`New post on ${label(d, { day: "numeric", month: "long" })}`} onClick={() => newAt(d)} className="rounded p-0.5 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-100 focus:opacity-100 md:opacity-0 md:group-hover:opacity-100"><Plus size={14} /></button>}</div>
               <ul className="space-y-1">{posts.map(chip)}</ul>

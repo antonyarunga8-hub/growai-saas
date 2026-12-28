@@ -48,6 +48,6 @@ export const POST = publicRoute({ body, rate: [120, 60] }, async ({ req, params,
   // The price comes from the database, never from the visitor.
   const order = await prisma.order.create({ data: { workspaceId, productId: product.id, contactId: contact.id, quantity: body.quantity, amountCents: product.priceCents * body.quantity, source, notes: body.message } });
   await track("order", product.id);
-  await notifyWorkspace(workspaceId, { category: "crm", title: `Order request: ${product.name}`, body: `${body.name} (${body.email})`, href: "/dashboard/crm/sales" });
+  await notifyWorkspace(workspaceId, { category: "crm", title: `Order request: ${product.name}`, body: `${body.name} (${body.email})`, href: "/dashboard/crm/sales?view=orders" });
   await emitEvent(workspaceId, "order.created", `order:${order.id}`, { orderId: order.id, contactId: contact.id, product: product.name, amount: order.amountCents / 100, source });
 });

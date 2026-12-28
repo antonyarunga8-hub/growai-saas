@@ -9,6 +9,7 @@ const csp = [
 const nextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  agentRules: false,
   serverExternalPackages: ["@prisma/client"],
   images: { unoptimized: true },
   headers: async () => [

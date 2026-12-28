@@ -132,7 +132,7 @@ export const relative = (d: string | Date) => {
   return "just now";
 };
 export function Table({ head, children, label }: { head: (string | null)[]; children: ReactNode; label: string }) {
-  return <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900"><table aria-label={label} className="w-full text-left text-sm"><thead><tr className="border-b border-zinc-800 text-xs text-zinc-400">{head.map((h, i) => <th key={i} scope="col" className="whitespace-nowrap px-4 py-3 font-medium">{h ?? <span className="sr-only">Actions</span>}</th>)}</tr></thead><tbody className="divide-y divide-zinc-800 [&_td]:px-4 [&_td]:py-3">{children}</tbody></table></div>;
+  return <div className="relative overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900"><table aria-label={label} className="w-full text-left text-sm"><thead><tr className="border-b border-zinc-800 text-xs text-zinc-400">{head.map((h, i) => <th key={i} scope="col" className="whitespace-nowrap px-4 py-3 font-medium">{h ?? <span className="sr-only">Actions</span>}</th>)}</tr></thead><tbody className="divide-y divide-zinc-800 [&_td]:px-4 [&_td]:py-3">{children}</tbody></table></div>;
 }
 export function Pager({ page, total, size, onPage }: { page: number; total: number; size: number; onPage: (p: number) => void }) {
   if (total <= size) return null;

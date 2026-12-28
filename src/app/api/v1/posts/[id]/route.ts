@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { postPatch } from "@/lib/post-schema";
 import { can } from "@/lib/permissions";
 import { ApiError, forbidden, notFound } from "@/lib/errors";
-import { markPublished, retryPost, reviewPost, updatePost } from "@/lib/publishing";
+import { markPublished, retryPost, reviewPost, scheduleNext, updatePost } from "@/lib/publishing";
 
 export const GET = route({ can: "review" }, async ({ ctx, params }) => {
   const post = await prisma.scheduledPost.findFirst({ where: { id: params.id, workspaceId: ctx.workspace.id, ...(ctx.role === "CLIENT" && { NOT: { status: "draft" } }) }, include: { results: { orderBy: { createdAt: "desc" } }, metric: true, campaign: { select: { id: true, name: true } }, socialAccount: { select: { id: true, handle: true, status: true } } } });
@@ -17,6 +17,8 @@ export const DELETE = route({ can: "write" }, async ({ ctx, params, query }) => 
   const post = await prisma.scheduledPost.findFirst({ where: { id: params.id, workspaceId } });
   if (!post) throw notFound("Post");
   if (post.status === "publishing") throw new ApiError(409, "This post is being published right now", "invalid_state");
+  // Skipping one post of a series must not end the series. The next one is created first because it reads the series start.
+  if (query.get("series") !== "true" && post.status === "scheduled") await scheduleNext(post);
   await prisma.scheduledPost.delete({ where: { id: post.id } });
   // Ending a series: with no recurrence on the remaining posts, nothing creates another.
   if (query.get("series") === "true" && post.seriesId) {

@@ -1,10 +1,10 @@
 "use client";
-import { useId, useState, type KeyboardEvent } from "react";
+import { useCallback, useId, useState, type KeyboardEvent } from "react";
 import { num } from "./kit";
 
 export interface Point { label: string; value: number }
-const W = 640, H = 200, L = 44, R = 12, T = 14, B = 26;
-const niceMax = (v: number) => { const p = 10 ** Math.floor(Math.log10(Math.max(1, v))); return [1, 2, 2.5, 5, 10].map((m) => m * p).find((x) => x >= v)!; };
+const H = 200, L = 44, R = 12, T = 14, B = 26;
+const niceStep = (v: number) => { const p = 10 ** Math.floor(Math.log10(Math.max(1, v))); return [1, 2, 5, 10].map((m) => m * p).find((x) => x >= v)!; };
 const short = (label: string) => (/^\d{4}-\d{2}-\d{2}$/.test(label) ? new Date(`${label}T00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" }) : label);
 
 /** One series, one axis: a line for stock values over time, columns for counts per period. Always has a table twin. */
@@ -12,16 +12,25 @@ export function Chart({ title, points, kind = "line", unit = "", target, format 
   const [at, setAt] = useState<number | null>(null);
   const [table, setTable] = useState(false);
   const id = useId();
+  // Drawn at its real width, so labels stay 11px on a phone instead of shrinking with the picture.
+  const [W, setWidth] = useState(640);
+  const measure = useCallback((el: HTMLDivElement | null) => {
+    if (!el) return;
+    const watch = new ResizeObserver(([entry]) => setWidth(Math.max(200, Math.round(entry.contentRect.width))));
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
   const values = points.map((p) => p.value);
   const lowest = Math.min(...values), highest = Math.max(...values, target?.value ?? 0, 1);
   // Lines may start above zero because position, not length, carries the value. Columns never do.
-  const min = kind === "line" && lowest > highest * 0.5 ? Math.max(0, lowest - (highest - lowest || highest * 0.1) * 0.6) : 0;
-  const max = min ? highest + (highest - min) * 0.15 : highest <= 4 ? 4 : niceMax(highest);
+  const floor = kind === "line" && lowest > highest * 0.5 ? lowest - (highest - lowest || highest * 0.1) * 0.3 : 0;
+  const step = niceStep((highest - floor) / 3);
+  const min = Math.floor(floor / step) * step, max = Math.max(min + step, Math.ceil(highest / step) * step);
   const y = (v: number) => T + (1 - (v - min) / (max - min)) * (H - T - B);
   const band = (W - L - R) / Math.max(1, points.length);
   const x = (i: number) => (kind === "columns" ? L + band * (i + 0.5) : points.length === 1 ? (L + W - R) / 2 : L + (i / (points.length - 1)) * (W - L - R));
-  const ticks = [0, 0.5, 1].map((t) => min + t * (max - min));
-  const labelEvery = Math.max(1, Math.ceil(points.length / 6));
+  const ticks = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, i) => min + i * step);
+  const labelEvery = Math.max(1, Math.ceil(points.length / Math.max(2, Math.floor((W - L - R) / 64))));
   const move = (clientX: number, box: DOMRect) => {
     const px = ((clientX - box.left) / box.width) * W;
     setAt(Math.min(points.length - 1, Math.max(0, kind === "columns" ? Math.floor((px - L) / band) : Math.round(((px - L) / (W - L - R)) * (points.length - 1)))));
@@ -34,8 +43,8 @@ export function Chart({ title, points, kind = "line", unit = "", target, format 
       {table ? (
         <div className="max-h-56 overflow-auto"><table aria-labelledby={id} className="w-full text-sm tabular-nums"><tbody>{points.map((p, i) => <tr key={i} className="border-b border-zinc-800"><th scope="row" className="py-1.5 text-left font-normal text-zinc-400">{short(p.label)}</th><td className="text-right text-zinc-100">{format(p.value)}{unit}</td></tr>)}</tbody></table></div>
       ) : (
-        <div className="relative">
-          <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={id} tabIndex={0} className="w-full touch-pan-y" onPointerMove={(e) => move(e.clientX, e.currentTarget.getBoundingClientRect())} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={onKey}>
+        <div ref={measure} className="relative">
+          <svg viewBox={`0 0 ${W} ${H}`} height={H} role="img" aria-labelledby={id} tabIndex={0} className="w-full touch-pan-y" onPointerMove={(e) => move(e.clientX, e.currentTarget.getBoundingClientRect())} onPointerLeave={() => setAt(null)} onBlur={() => setAt(null)} onKeyDown={onKey}>
             {ticks.map((t) => <g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke={t === min ? "var(--axis)" : "var(--grid)"} /><text x={L - 8} y={y(t) + 4} textAnchor="end" className="fill-zinc-400 text-[11px] tabular-nums">{format(Math.round(t))}</text></g>)}
             {points.map((p, i) => i % labelEvery === 0 && <text key={i} x={x(i)} y={H - 6} textAnchor={kind === "line" && i === 0 ? "start" : "middle"} className="fill-zinc-400 text-[11px]">{short(p.label)}</text>)}
             {kind === "columns"

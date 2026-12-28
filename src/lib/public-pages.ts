@@ -25,7 +25,7 @@ export async function captureLead(workspaceId: string, lead: { name: string; ema
   } else if (lead.consent && !contact.consentAt) await prisma.contact.update({ where: { id: contact.id }, data: { consentAt: new Date() } });
   if (lead.message) await prisma.activity.create({ data: { workspaceId, contactId: contact.id, type: "message", body: lead.message } });
   if (isNew) {
-    await notifyWorkspace(workspaceId, { category: "crm", title: `New lead: ${lead.name}`, body: `From ${lead.source}`, href: "/dashboard/crm/sales" });
+    await notifyWorkspace(workspaceId, { category: "crm", title: `New lead: ${lead.name}`, body: `From ${lead.source}`, href: "/dashboard/crm/sales?view=leads" });
     await emitEvent(workspaceId, "lead.created", `lead:${contact.id}`, { contactId: contact.id, name: lead.name, email: lead.email, source: lead.source });
   }
   return contact;

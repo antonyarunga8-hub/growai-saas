@@ -41,7 +41,7 @@ export const HANDLERS: Record<JobType, (payload: never, job: Job) => Promise<voi
     } else if (p.kind === "task") {
       const task = await prisma.task.findUnique({ where: { id: p.id } });
       if (!task || task.status === "done") return;
-      const n = { category: "crm" as const, title: `Reminder: ${task.title}`, href: "/dashboard/crm/creator", key: `task:${task.id}:${task.remindAt?.getTime()}`, workspaceId: task.workspaceId };
+      const n = { category: "crm" as const, title: `Reminder: ${task.title}`, href: "/dashboard/crm/creator?view=follow-ups", key: `task:${task.id}:${task.remindAt?.getTime()}`, workspaceId: task.workspaceId };
       await (task.assigneeId ? notifyUser(task.assigneeId, n) : notifyWorkspace(task.workspaceId, n));
     } else {
       const c = await prisma.conversation.findUnique({ where: { id: p.id } });

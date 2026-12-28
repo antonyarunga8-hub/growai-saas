@@ -14,8 +14,8 @@ export const storageConfigured = () => s3Configured() || process.env.NODE_ENV !=
 
 function localPath(key: string) {
   if (!storageConfigured()) throw notConfigured("File storage"); // container disks are wiped on deploy
-  const root = resolve(process.env.STORAGE_DIR || "storage");
-  const path = resolve(root, key);
+  const root = resolve(/* turbopackIgnore: true */ process.env.STORAGE_DIR || "storage");
+  const path = resolve(/* turbopackIgnore: true */ root, key);
   if (!path.startsWith(root + sep)) throw new Error("Invalid storage key");
   return path;
 }

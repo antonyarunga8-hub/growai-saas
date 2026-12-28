@@ -96,12 +96,15 @@ export async function retryPost(ctx: Ctx, id: string) {
 }
 
 export async function markPublished(ctx: Ctx, id: string, externalUrl?: string) {
-  const { count } = await prisma.scheduledPost.updateMany({ where: { id, workspaceId: ctx.workspace.id, status: { in: ["needs_manual", "scheduled", "failed"] } }, data: { status: "published", publishedAt: new Date(), externalUrl, lastError: null } });
+  const post = await prisma.scheduledPost.findFirst({ where: { id, workspaceId: ctx.workspace.id, status: { in: ["needs_manual", "scheduled", "failed"] } } });
+  const { count } = await prisma.scheduledPost.updateMany({ where: { id, workspaceId: ctx.workspace.id, status: post?.status ?? "" }, data: { status: "published", publishedAt: new Date(), externalUrl, lastError: null } });
   if (!count) throw new ApiError(409, "This post cannot be marked as published", "invalid_state");
+  // Posted by hand before its time: the scheduler never reaches it, so the series continues from here.
+  if (post?.status === "scheduled") await scheduleNext(post);
 }
 
 /** Creates the next post in a series. The unique (seriesId, scheduledAt) pair makes repeats harmless. */
-async function scheduleNext(post: ScheduledPost) {
+export async function scheduleNext(post: ScheduledPost) {
   if (!post.recurrence || !post.seriesId) return;
   const { timezone } = await prisma.workspace.findUniqueOrThrow({ where: { id: post.workspaceId } });
   const first = await prisma.scheduledPost.findUnique({ where: { id: post.seriesId } });
