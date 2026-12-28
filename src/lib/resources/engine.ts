@@ -106,8 +106,16 @@ async function afterWrite(def: ResourceDef, ctx: Ctx, row: Row, before?: Row) {
   }
 }
 
+/** Columns that cannot be empty in the database: a cleared field means "now" or no text, not an error. */
+function parseInput(def: ResourceDef, mode: "create" | "update", input: unknown) {
+  const data = resourceSchema(def, mode).parse(input) as Record<string, unknown>;
+  if (def.key === "activities" && data.occurredAt === null) delete data.occurredAt;
+  if ((def.key === "content" || def.key === "landing-pages") && data.body === null) data.body = "";
+  return data;
+}
+
 export async function createRecord(def: ResourceDef, ctx: Ctx, input: unknown) {
-  const data = resourceSchema(def, "create").parse(input) as Record<string, unknown>;
+  const data = parseInput(def, "create", input);
   if (def.key === "contacts" && !withinLimit(ctx.limits.contacts, await prisma.contact.count({ where: { workspaceId: ctx.workspace.id } }))) {
     throw new ApiError(402, `Your plan includes ${ctx.limits.contacts} contacts. Upgrade to add more.`, "plan_limit");
   }
@@ -125,7 +133,7 @@ export async function createRecord(def: ResourceDef, ctx: Ctx, input: unknown) {
 }
 
 export async function updateRecord(def: ResourceDef, ctx: Ctx, id: string, input: unknown) {
-  const data = resourceSchema(def, "update").parse(input) as Record<string, unknown>;
+  const data = parseInput(def, "update", input);
   const before = await getRecord(def, ctx, id);
   check(def, { ...before, ...data });
   derive(def, data, before);
