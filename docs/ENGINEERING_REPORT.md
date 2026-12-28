@@ -1,6 +1,6 @@
 # Engineering report, 28 December 2026
 
-Branch `feat/growai-platform`, starting from `bb9dceb`. Nothing has been pushed, merged or deployed.
+Branch `feat/growai-platform`, starting from `bb9dceb`. Open as [pull request 1](https://github.com/antonyarunga8-hub/growai-saas/pull/1); not merged or deployed.
 
 ## Status
 
@@ -24,11 +24,11 @@ The code exists and is tested against simulated answers. It has never spoken to 
 
 - OpenAI, Stripe subscriptions and webhook, Resend email, S3 storage, Google sign-in
 - Publishing and figures for Instagram, Facebook Pages, Threads, LinkedIn, X and Reddit; figures and comments for YouTube; follower counts for TikTok
-- Docker images, Compose, Cloud Build and CI files: syntax checked and the worker's file set started, but no image was built and CI has not run
+- Docker images: both build in CI, but have not been deployed. Compose and Cloud Build files: syntax checked only
 
 ### Partially implemented
 
-- **Phone app.** Rewritten in full: about 30 screens, 16 tests. It has **not been analysed, compiled or run**, because this machine has no Flutter SDK. Expect some compiler fixes. The requests it sends are verified by `tests/integration/mobile.test.ts`. Some tasks open the web app instead.
+- **Phone app.** Rewritten in full: about 30 screens, 16 tests. It passes `flutter analyze` and its tests in CI. It has **not been built for Android or iOS, or run on a phone**; the platform folders still have to be generated. The requests it sends are verified by `tests/integration/mobile.test.ts`. Some tasks open the web app instead.
 - **Unified inbox.** Comments only, on three platforms. No direct messages.
 - **Social and trend intelligence.** Topic gaps from competitors' public YouTube titles. No trend feed, because no permitted source was available.
 - **Payments for products.** Order requests are captured; payment is recorded by hand. Stripe covers GrowAI plans only.
@@ -43,6 +43,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 - Live provider checks: credentials and, for Meta, TikTok, Google and Threads, their app reviews
 - Phone build: Flutter SDK, then Apple and Google Play accounts
 - Deployment: hosting access and a production database
+- Vercel: a connected project tries to deploy every push and fails. It failed the same way on `main` before this work. The build succeeds from a clean copy without any settings, so the cause is probably in the project's settings; its log needs the owner's sign-in
 
 ## Repaired
 
@@ -83,8 +84,10 @@ Sign in, register and reset; home; calendar, post, post editor; studio, tool, hi
 | Unit and integration (Vitest, real PostgreSQL) | 83 passed |
 | Browser (Playwright, Edge, production build) | 9 passed, including every screen on desktop and at 375 px |
 | Types, lint, production build | Clean |
-| Flutter analyze, test, build | **Not run** |
-| Docker build, CI | **Not run** |
+| Flutter analyze and 16 tests (CI) | Passed |
+| Docker image builds (CI) | Both built |
+| The web checks above, repeated on Linux with Chromium (CI) | Passed |
+| Android and iOS builds, running on a phone | **Not run** |
 | Load, penetration, screen reader | **Not run** |
 
 `npm audit` for production dependencies: 4 high, all in the Prisma command-line tool's configuration loader, which handles no web requests. The fix needs a major Prisma upgrade. Two critical ones are in the test runner only.
@@ -96,7 +99,8 @@ Every route declares its role and is checked against membership; records of anot
 ## What the owner needs to do
 
 1. Take the old Firebase upload offline or replace it.
-2. Allow a Flutter SDK install, or push and let CI run the phone checks.
+2. Install the Flutter SDK, generate the platform folders and try the app on a phone.
+   Also fix or disconnect the Vercel project: it deploys `main` automatically, and has no worker for scheduled posts.
 3. Choose hosting and create the database and bucket. Back up any existing production database before migrating it.
 4. Create secrets and provider accounts, following `DEPLOYMENT.md`, and check each with a test account.
 5. Start the Meta, Google and TikTok reviews early: they take the longest and need a live privacy page.
