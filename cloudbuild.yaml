@@ -1,0 +1,9 @@
+# Builds both images. See DEPLOYMENT.md.
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args: [build, --target, web, --build-arg, "NEXT_PUBLIC_APP_URL=${_APP_URL}", -t, "${_REPO}/web:$BUILD_ID", .]
+  - name: gcr.io/cloud-builders/docker
+    args: [build, --target, worker, -t, "${_REPO}/worker:$BUILD_ID", .]
+images: ["${_REPO}/web:$BUILD_ID", "${_REPO}/worker:$BUILD_ID"]
+substitutions: { _APP_URL: "", _REPO: "" }
+timeout: 1800s

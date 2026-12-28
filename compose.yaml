@@ -1,0 +1,38 @@
+# A complete single-server installation. Put the values from .env.example in .env, plus POSTGRES_PASSWORD.
+# Put a TLS-terminating proxy (Caddy, nginx) in front of port 8080.
+x-app-env: &app-env
+  env_file: .env
+  environment: &env
+    DATABASE_URL: postgresql://growai:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/growai
+    DIRECT_URL: postgresql://growai:${POSTGRES_PASSWORD}@db:5432/growai
+    STORAGE_DIR: /data/media
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_USER: growai, POSTGRES_DB: growai, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U growai"], interval: 5s, retries: 20 }
+    restart: unless-stopped
+  media-permissions:
+    image: postgres:17
+    entrypoint: ["chown", "1000:1000", "/data/media"]
+    volumes: [media:/data/media]
+  migrate:
+    <<: *app-env
+    build: { context: ., target: worker }
+    command: ["npx", "prisma", "migrate", "deploy"]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    <<: *app-env
+    build: { context: ., target: web, args: { NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:?set NEXT_PUBLIC_APP_URL in .env}" } }
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: [media:/data/media]
+    depends_on: { migrate: { condition: service_completed_successfully }, media-permissions: { condition: service_completed_successfully } }
+    restart: unless-stopped
+  worker:
+    <<: *app-env
+    build: { context: ., target: worker }
+    volumes: [media:/data/media]
+    depends_on: { migrate: { condition: service_completed_successfully }, media-permissions: { condition: service_completed_successfully } }
+    restart: unless-stopped
+volumes: { db: {}, media: {} }

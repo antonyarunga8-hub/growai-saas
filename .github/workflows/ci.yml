@@ -2,44 +2,64 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build-and-test:
+  web:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
+    env:
+      # Only read by Prisma while generating its client. Tests start their own disposable database.
+      DATABASE_URL: postgresql://unused:unused@localhost:5432/unused
+      DIRECT_URL: postgresql://unused:unused@localhost:5432/unused
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx prisma validate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
         with:
-          node-version: 22
-          cache: 'npm'
+          name: playwright
+          retention-days: 7
+          path: |
+            playwright-report
+            test-results
 
-      - name: Install dependencies
-        run: npm ci
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target web --build-arg NEXT_PUBLIC_APP_URL=http://localhost:8080 -t growai-web .
+      - run: docker build --target worker -t growai-worker .
 
-      - name: Generate Prisma Client
-        run: npx prisma generate
-        env:
-          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
-
-      - name: Run unit tests
-        run: npm test
-
-      - name: Build Next.js application
-        run: npm run build
-        env:
-          DATABASE_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
-          DIRECT_URL: "postgresql://dummy:dummy@localhost:5432/dummy"
-          NEXTAUTH_URL: "http://localhost:3000"
-          NEXTAUTH_SECRET: "ci-secret-for-testing-only"
-          OPENAI_API_KEY: "dummy-key-for-build"
-          STRIPE_SECRET_KEY: "dummy-stripe-key"
-          STRIPE_PRO_PRICE_ID: "price_dummy_pro"
-          STRIPE_AGENCY_PRICE_ID: "price_dummy_agency"
-          NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run: { working-directory: growai_app }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
