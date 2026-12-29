@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [feat/growai-platform]
-    paths: [docs/system-snapshots/REQUEST, .github/workflows/evidence.yml]
+    paths: [docs/system-snapshots/REQUEST, .github/workflows/evidence.yml, .github/workflows/iphone.yml]
 
 permissions:
   contents: read
@@ -60,30 +60,23 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: android, path: "docs/system-snapshots/**/*.jpg\nsnapshot-android.json" }
 
+  # GitHub drops a job when no Mac is free within 15 minutes. That is tried again on another kind of Mac; a real failure is not.
   ios:
-    runs-on: macos-15
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
-      - run: npm ci && npx prisma generate && npm run build
-      - working-directory: growai_app
-        run: flutter pub get && sh tool/platforms.sh com.example
-      - run: |
-          line=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro \(" | tail -1)
-          id=$(echo "$line" | grep -oE "[0-9A-F-]{36}")
-          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
-          echo "DEVICE=$id" >> "$GITHUB_ENV"
-          echo "DEVICE_NAME=iOS simulator, $(echo "$line" | sed 's/ (.*//; s/^ *//')" >> "$GITHUB_ENV"
-      - run: bash scripts/annotate.sh bash scripts/snapshots.sh ios
-      - uses: actions/upload-artifact@v4
-        with: { name: ios, path: "docs/system-snapshots/**/*.jpg\nsnapshot-ios.json" }
+    uses: ./.github/workflows/iphone.yml
+    with: { runner: macos-15-intel }
+  ios-second-try:
+    needs: ios
+    if: ${{ !cancelled() && needs.ios.result == 'cancelled' }}
+    uses: ./.github/workflows/iphone.yml
+    with: { runner: macos-15 }
+  ios-third-try:
+    needs: ios-second-try
+    if: ${{ !cancelled() && needs.ios-second-try.result == 'cancelled' }}
+    uses: ./.github/workflows/iphone.yml
+    with: { runner: macos-14 }
 
   store:
-    needs: [web, android, ios]
+    needs: [web, android, ios, ios-second-try, ios-third-try]
     # Keeps the pictures of the platforms that worked. A failed platform still shows as failed above.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest

@@ -1,0 +1,41 @@
+name: iPhone
+
+# Called by the Evidence workflow: runs the whole app in the simulator, then compiles it for a real iPhone without signing.
+on:
+  workflow_call:
+    inputs:
+      runner: { type: string, required: true }
+
+permissions:
+  contents: read
+
+env:
+  DATABASE_URL: postgresql://unused:unused@localhost:5432/unused
+  DIRECT_URL: postgresql://unused:unused@localhost:5432/unused
+
+jobs:
+  run:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: npm ci && npx prisma generate && npm run build
+      - working-directory: growai_app
+        run: flutter pub get && sh tool/platforms.sh com.example
+      - run: |
+          line=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro \(" | tail -1)
+          id=$(echo "$line" | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          echo "DEVICE=$id" >> "$GITHUB_ENV"
+          echo "DEVICE_NAME=iOS simulator, $(echo "$line" | sed 's/ (.*//; s/^ *//')" >> "$GITHUB_ENV"
+      - run: bash scripts/annotate.sh bash scripts/snapshots.sh ios
+      - uses: actions/upload-artifact@v4
+        with: { name: ios, path: "docs/system-snapshots/**/*.jpg\nsnapshot-ios.json" }
+      # Cannot be installed: signing needs an Apple Developer membership.
+      - if: ${{ !cancelled() }}
+        working-directory: growai_app
+        run: bash ../scripts/annotate.sh flutter build ios --release --no-codesign --dart-define=API_URL=https://example.com
