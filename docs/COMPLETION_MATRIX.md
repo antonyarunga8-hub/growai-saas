@@ -65,7 +65,7 @@ Commit `5c5d6f0`, 29 December 2026, unless a row says otherwise.
 | Check | Where | Result |
 |---|---|---|
 | Unit and integration, 135 tests, real PostgreSQL | CI | Passed |
-| Browser, 15 tests on the production build, every screen on desktop and at 375 px | CI | **14 of 15 passed** for `ea7b1d0`. The large upload test fails now and then. It probably hands over the file before the page is ready, which a person cannot do; that is not proven. The test was changed, and has no result yet |
+| Browser, 15 tests on the production build, every screen on desktop and at 375 px | CI | Passed for `2c76e31`. The large upload test failed twice before that. The likely cause is that it handed over the file before the page was ready, which a person cannot do. The test now uses the button; the cause is not proven |
 | Types, lint, no high-risk known vulnerability in shipped packages | CI | Passed |
 | Both Docker images built, started and tried | CI | Passed |
 | Flutter analysis and 24 tests, including a small phone with large text and a tablet | CI | Passed |
