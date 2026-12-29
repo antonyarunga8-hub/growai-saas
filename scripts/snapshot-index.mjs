@@ -1,0 +1,31 @@
+// phone <android|ios> <device name>: converts the pictures the app test took and lists them.
+// readme: writes docs/system-snapshots/README.md from the lists of every run.
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import sharp from "sharp";
+const OUT = "docs/system-snapshots", [mode, platform, device] = process.argv.slice(2);
+const PHONE = { "sign-in": "Sign-in", dashboard: "Home", navigation: "Navigation", plan: "90-day plan", "plan-reviews": "Weekly review", "ai-team": "AI marketing team", "crm-overview": "CRM overview", "crm-contacts": "Contacts", campaigns: "Campaigns", "cms-content": "Content library", calendar: "Calendar", analytics: "Analytics", automations: "Automations", media: "Media library", "empty-state": "An empty list says so", tutorials: "Guided tours", security: "Two-step sign-in", settings: "Settings", "contact-form": "Adding a contact", "tutorial-step": "A step of a tour", "dashboard-dark": "Home, dark appearance" };
+if (mode === "phone") {
+  mkdirSync(`${OUT}/10-mobile`, { recursive: true });
+  const list = [];
+  for (const f of readdirSync("growai_app/build/shots").filter((x) => x.endsWith(".png"))) {
+    const name = f.slice(0, -4), file = `10-mobile/${platform}-${name}.jpg`;
+    const { width, height } = await sharp(`growai_app/build/shots/${f}`).metadata();
+    await sharp(`growai_app/build/shots/${f}`).resize({ width: Math.min(width, 720) }).jpeg({ quality: 82 }).toFile(`${OUT}/${file}`);
+    list.push({ file, about: PHONE[name] ?? name, screen: "Flutter app", size: `${width} × ${height} px`, device, date: new Date().toISOString().slice(0, 10) });
+  }
+  writeFileSync(`snapshot-${platform}.json`, JSON.stringify(list));
+} else {
+  const lists = ["web", "android", "ios"].flatMap((p) => (existsSync(`snapshot-${p}.json`) ? JSON.parse(readFileSync(`snapshot-${p}.json`, "utf8")) : []));
+  const old = existsSync(`${OUT}/index.json`) ? JSON.parse(readFileSync(`${OUT}/index.json`, "utf8")) : [];
+  // A platform that did not run this time keeps its earlier pictures and dates.
+  const all = [...old.filter((o) => !lists.some((n) => n.file === o.file) && existsSync(`${OUT}/${o.file}`)), ...lists].sort((a, b) => a.file.localeCompare(b.file, "en", { numeric: true }));
+  writeFileSync(`${OUT}/index.json`, JSON.stringify(all, null, 1) + "\n");
+  const TITLES = { "01": "Platform overview", "02": "Dashboard and guided tours", "03": "AI marketing team", "04": "90-day plan and calendar", "05": "Campaigns", "06": "CRM", "07": "Content and media", "08": "Automation", "09": "Analytics", 10: "Android and iOS apps", 11: "Security and administration" };
+  const folders = [...new Set(all.map((x) => x.file.split("/")[0]))];
+  const md = [`# System pictures`, ``, `Every picture is a photograph of the running software, taken by [the Evidence workflow](../../.github/workflows/evidence.yml). None is a design or an edited image.`, ``,
+    `- The records are test entries, named "Example". They are not customers, followers or results.`, `- Text written by "the AI" comes from a stand-in used in tests, which answers with words such as "Test title". No AI provider was called.`, `- No social network, payment or email service was connected. Screens for them show that.`, `- The web pictures show the production build. The phone pictures show a debug build on an emulator or simulator, not a store release and not a physical phone.`, ``,
+    `Status "Working" means that the screen was drawn from the real server while an automated test walked through it. For what is and is not finished, see the [completion matrix](../COMPLETION_MATRIX.md).`,
+    ...folders.flatMap((f) => ["", `## ${TITLES[f.slice(0, 2)] ?? f}`, "", "| Picture | Shows | Screen | Size | Taken with | Date | Status |", "|---|---|---|---|---|---|---|", ...all.filter((x) => x.file.startsWith(`${f}/`)).map((x) => `| [${x.file.split("/")[1]}](${x.file}) | ${x.about} | \`${x.screen}\` | ${x.size} | ${x.device} | ${x.date} | Working |`)]), ""];
+  writeFileSync(`${OUT}/README.md`, md.join("\n"));
+  console.log(`${all.length} pictures listed`);
+}

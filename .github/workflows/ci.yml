@@ -28,10 +28,12 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
       - run: npx prisma validate
-      - run: npm run typecheck
-      - run: npm run lint
+      - run: bash scripts/annotate.sh npm run typecheck
+      - run: bash scripts/annotate.sh npm run lint
       - run: npm test
-      - run: npm run build
+      - run: bash scripts/annotate.sh npm run build
+      # Fails on any known high or critical vulnerability in what is shipped.
+      - run: bash scripts/annotate.sh npm audit --omit=dev --audit-level=high
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
@@ -62,9 +64,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with: { channel: stable, cache: true }
-      - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
-      - run: flutter test
-      # Proves that the app compiles for a phone. The identifier is a placeholder, so nothing here can be released.
-      - run: sh tool/platforms.sh com.example
-      - run: flutter build apk --debug
+      - run: bash ../scripts/annotate.sh flutter pub get
+      - run: bash ../scripts/annotate.sh flutter analyze --no-fatal-infos
+      - run: bash ../scripts/annotate.sh flutter test
+      # The real release builds. The identifier is a placeholder and the key is made here and thrown away, so nothing can be published.
+      - run: bash ../scripts/annotate.sh sh tool/platforms.sh com.example
+      - run: |
+          keytool -genkeypair -keystore android/throwaway.jks -storepass throwaway -keypass throwaway -alias upload -keyalg RSA -keysize 2048 -validity 1 -dname "CN=CI"
+          printf 'storeFile=throwaway.jks\nstorePassword=throwaway\nkeyAlias=upload\nkeyPassword=throwaway\n' > android/key.properties
+      - run: bash ../scripts/annotate.sh flutter build apk --release --dart-define=API_URL=https://example.com
+      - run: bash ../scripts/annotate.sh flutter build appbundle --release --dart-define=API_URL=https://example.com
+      - run: bash ../scripts/annotate.sh bash tool/check-release.sh
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run: { working-directory: growai_app }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: bash ../scripts/annotate.sh flutter pub get
+      - run: bash ../scripts/annotate.sh sh tool/platforms.sh com.example
+      # Compiles for a real device but cannot be installed: signing needs an Apple Developer membership.
+      - run: bash ../scripts/annotate.sh flutter build ios --release --no-codesign --dart-define=API_URL=https://example.com

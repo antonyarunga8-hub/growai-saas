@@ -145,6 +145,15 @@ class RecordScreen extends StatelessWidget {
             Wrap(spacing: 8, children: [
               FilledButton(onPressed: () async { if (await open(context, RecordForm(resource: resource, record: row))) await reload(); }, child: const Text('Edit')),
               if (resource == 'content') ..._review(context, session, row, reload),
+              if (resource == 'templates')
+                OutlinedButton(
+                  onPressed: () async {
+                    final made = await attempt(context, () => session.api.post('r/content', {'title': row['name'], 'body': row['body'], 'platform': row['platform']}));
+                    if (made is Map && context.mounted) await open(context, RecordScreen(resource: 'content', id: made['id'] as String));
+                  },
+                  child: const Text('Start a draft'),
+                ),
+              if (_public(row) != null) OutlinedButton(onPressed: () => openWeb(context, _public(row)!), child: const Text('Open the page')),
               OutlinedButton(
                 onPressed: () async {
                   if (!await confirm(context, 'Delete ${titleOf(resource, def, row)}?', 'This cannot be undone.', 'Delete') || !context.mounted) return;
@@ -155,6 +164,26 @@ class RecordScreen extends StatelessWidget {
             ]),
           const SizedBox(height: 12),
           Panel(children: [for (final f in (def['fields'] as List).cast<Json>()) if (showValue(f, row, session.currency) != '—') Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(f['label'] as String, style: Theme.of(context).textTheme.labelMedium), SelectableText(showValue(f, row, session.currency))]))]),
+          if (resource == 'content') Loader(path: 'content/$id', loading: const SizedBox.shrink(), builder: (context, data, _) {
+            final reviews = ((data as Json)['reviews'] as List).cast<Json>();
+            return reviews.isEmpty ? const SizedBox.shrink() : Panel(title: 'Approval history', children: [for (final r in reviews) ListTile(contentPadding: EdgeInsets.zero, title: Text('${humanize(r['action'] as String)}, version ${r['version']}'), subtitle: Text([r['note'], ago(r['createdAt'] as String)].whereType<String>().join('\n')))]);
+          }),
+          if (data['revisions'] != null)
+            Panel(title: 'Earlier versions', children: [
+              if ((data['revisions'] as List).isEmpty) const Muted('No changes yet.'),
+              for (final r in (data['revisions'] as List).cast<Json>())
+                ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                  title: Text('Until ${ago(r['createdAt'] as String)}'),
+                  subtitle: Text('Changed by ${r['by']}'),
+                  children: [
+                    Text('${(r['data'] as Json)[def['title']] ?? ''}'),
+                    if ((r['data'] as Json)['body'] != null) Text('${(r['data'] as Json)['body']}'),
+                    if (write) TextButton(onPressed: () async { if (await attempt(context, () => session.api.post('r/$resource/$id', {'action': 'restore', 'revisionId': r['id']}), done: 'Restored') != null) await reload(); }, child: const Text('Restore')),
+                  ],
+                ),
+            ]),
           if (link != null)
             Panel(
               title: 'History',
@@ -174,6 +203,10 @@ class RecordScreen extends StatelessWidget {
       },
     );
   }
+
+  String? _public(Json row) => row['published'] != true || row['slug'] == null
+      ? null
+      : switch (resource) { 'landing-pages' => '/c/${row['slug']}', 'knowledge' => '/docs/${row['slug']}', _ => null };
 
   List<Widget> _review(BuildContext context, Session session, Json row, Future<void> Function() reload) {
     Widget step(String action, String label) => OutlinedButton(

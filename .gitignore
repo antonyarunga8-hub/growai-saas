@@ -42,3 +42,9 @@ growai_app/.dart_tool/
 storage/
 test-results/
 playwright-report/
+
+# Made while taking pictures
+snapshot-*.json
+stack.log
+growai_app/android/
+growai_app/ios/

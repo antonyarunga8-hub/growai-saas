@@ -125,8 +125,8 @@ class ApiClient {
 
   Future<dynamic> _upload(http.BaseRequest Function() build) async => _decode(await _authorized(() => build()..headers.addAll(headers), const Duration(seconds: 120), true));
 
-  Future<void> signIn(String email, String password) async {
-    final data = await send('POST', 'auth/token', body: {'grant': 'password', 'email': email, 'password': password, 'device': 'GrowAI mobile'}, authenticated: false);
+  Future<void> signIn(String email, String password, {String? code}) async {
+    final data = await send('POST', 'auth/token', body: {'grant': 'password', 'email': email, 'password': password, 'device': 'GrowAI mobile', if (code != null) 'code': code}, authenticated: false);
     await _save(data as Json);
   }
 

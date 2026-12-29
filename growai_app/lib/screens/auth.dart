@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../api.dart';
 import '../session.dart';
 import '../widgets.dart';
 
@@ -13,9 +14,9 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   final _form = GlobalKey<FormState>();
-  final _name = TextEditingController(), _email = TextEditingController(), _password = TextEditingController();
+  final _name = TextEditingController(), _email = TextEditingController(), _password = TextEditingController(), _code = TextEditingController();
   _Mode _mode = _Mode.signIn;
-  bool _busy = false;
+  bool _busy = false, _needsCode = false;
   String? _message;
 
   @override
@@ -23,6 +24,7 @@ class _SignInScreenState extends State<SignInScreen> {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -40,13 +42,20 @@ class _SignInScreenState extends State<SignInScreen> {
         return;
       }
       if (_mode == _Mode.register) await session.api.send('POST', 'auth/register', body: {'name': _name.text.trim(), 'email': email, 'password': _password.text}, authenticated: false);
-      await session.signIn(email, _password.text);
+      try {
+        await session.signIn(email, _password.text, code: _needsCode ? _code.text.trim() : null);
+      } on ApiException catch (e) {
+        if (e.code != 'mfa_required') rethrow;
+        _needsCode = true;
+        _message = 'Type the code from your authenticator app, or a recovery code.';
+      }
     });
     if (mounted) setState(() => _busy = false);
   }
 
   void _switch(_Mode mode) => setState(() {
         _mode = mode;
+        _needsCode = false;
         _message = null;
       });
 
@@ -86,6 +95,10 @@ class _SignInScreenState extends State<SignInScreen> {
                         validator: (v) => _mode == _Mode.register && (v ?? '').length < 10 ? 'Use at least 10 characters' : needed(v),
                         onFieldSubmitted: (_) => _submit(),
                       ),
+                      const SizedBox(height: 16),
+                    ],
+                    if (_needsCode) ...[
+                      TextFormField(controller: _code, autofocus: true, autocorrect: false, autofillHints: const [AutofillHints.oneTimeCode], decoration: const InputDecoration(labelText: 'Code'), validator: needed, onFieldSubmitted: (_) => _submit()),
                       const SizedBox(height: 16),
                     ],
                     BusyButton(label: action, busy: _busy, onPressed: _submit),

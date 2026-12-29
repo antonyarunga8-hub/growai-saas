@@ -148,3 +148,16 @@ describe("what the mobile app relies on", () => {
     expect((await call(me.GET, "GET", { as: { token: next.accessToken } })).status).toBe(401);
   });
 });
+
+describe("sign-up limit", () => {
+  const signUp = (ip: string) => call(register.POST, "POST", { headers: { "x-forwarded-for": ip }, body: { name: "Limit", email: `limit-${crypto.randomUUID()}@example.test`, password: "correct-horse-battery", timezone: "UTC" } });
+  it("stops one address after ten accounts an hour, without stopping others", async () => {
+    const codes: number[] = [];
+    for (let i = 0; i < 11; i++) codes.push((await signUp("203.0.113.9")).status);
+    expect(codes.slice(0, 10).every((c) => c < 300)).toBe(true);
+    expect(codes[10]).toBe(429);
+    // Only the hop our own proxy added counts, so a made-up first address gets nobody a new allowance.
+    expect((await signUp("198.51.100.1, 203.0.113.9")).status).toBe(429);
+    expect((await signUp("203.0.113.10")).status).toBeLessThan(300);
+  });
+});

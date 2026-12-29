@@ -1,7 +1,7 @@
 name: growai_app
 description: "GrowAI for Android and iOS"
 publish_to: "none"
-version: 2.0.0+2
+version: 2.1.0+3
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -10,16 +10,43 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^19.4.0
   flutter_secure_storage: ^9.2.2
   http: ^1.2.2
   image_picker: ^1.1.2
   shared_preferences: ^2.3.2
+  timezone: ^0.10.0
   url_launcher: ^6.3.0
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.3
+  flutter_lints: ^4.0.0
+  flutter_native_splash: ^2.4.4
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  integration_test:
+    sdk: flutter
 
 flutter:
   uses-material-design: true
+
+# Both are applied by tool/platforms.sh, which creates the android and ios folders.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: brand/icon.png
+  adaptive_icon_background: "#7C3AED"
+  adaptive_icon_foreground: brand/foreground.png
+  adaptive_icon_monochrome: brand/foreground.png
+  remove_alpha_ios: true
+
+flutter_native_splash:
+  color: "#F9F9FB"
+  color_dark: "#0C0C0F"
+  image: brand/splash.png
+  android_12:
+    color: "#F9F9FB"
+    color_dark: "#0C0C0F"
+    image: brand/foreground.png
+    icon_background_color: "#7C3AED"
+

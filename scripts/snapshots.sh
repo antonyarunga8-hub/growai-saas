@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Starts the production build with an empty database and example records, then takes pictures of it.
+#   bash scripts/snapshots.sh web | android | ios      (run `npm run build` first)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+target=$1 port=${E2E_PORT:-3310}
+npx tsx tests/e2e/stack.ts > stack.log 2>&1 & stack=$!
+trap 'kill $stack 2>/dev/null || true' EXIT
+for _ in $(seq 120); do curl -fs "http://localhost:$port/api/health" > /dev/null && break; sleep 2; done
+curl -fs "http://localhost:$port/api/health" > /dev/null || { tail -50 stack.log; echo "Error: the server did not start"; exit 1; }
+npx tsx tests/snapshots/seed.ts > snapshot-accounts.json
+if [ "$target" = web ]; then npx playwright test -c playwright.snapshots.config.ts; exit; fi
+field() { node -p "JSON.parse(require('fs').readFileSync('snapshot-accounts.json')).full.$1"; }
+host=localhost; [ "$target" = android ] && host=10.0.2.2
+device=${DEVICE:-emulator-5554}
+(cd growai_app && flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$device" \
+  --dart-define=API_URL="http://$host:$port" --dart-define=EMAIL="$(field email)" --dart-define=PASSWORD="$(field password)")
+node scripts/snapshot-index.mjs phone "$target" "${DEVICE_NAME:-$target}"

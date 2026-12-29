@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
+import 'reminders.dart';
 
 enum SessionState { loading, signedOut, ready, failed }
 
@@ -9,6 +10,7 @@ enum SessionState { loading, signedOut, ready, failed }
 class Session extends ChangeNotifier {
   Session(this.api) {
     api.onSignedOut = () {
+      Reminders.turnOff().ignore();
       notice = 'Your session ended. Please sign in again.';
       _set(SessionState.signedOut);
     };
@@ -64,13 +66,14 @@ class Session extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> signIn(String email, String password) async {
-    await api.signIn(email, password);
+  Future<void> signIn(String email, String password, {String? code}) async {
+    await api.signIn(email, password, code: code);
     notice = null;
     await load();
   }
 
   Future<void> signOut() async {
+    await Reminders.turnOff();
     await api.signOut();
     await (await SharedPreferences.getInstance()).remove('workspace');
     me = {};

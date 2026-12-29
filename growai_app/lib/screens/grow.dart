@@ -22,6 +22,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final session = SessionScope.of(context);
     return LoadedPage(
       title: 'Analytics',
+      help: 'analytics',
       path: 'analytics?days=$_days',
       fab: session.can('write') ? (context, reload) => FloatingActionButton.extended(onPressed: () async { if (await open(context, const AddNumbersScreen())) await reload(); }, icon: const Icon(Icons.add), label: const Text('Add numbers')) : null,
       children: (context, data, _) {
@@ -306,6 +307,7 @@ class _MediaScreenState extends State<MediaScreen> {
     final session = SessionScope.of(context), write = session.can('write');
     return LoadedPage(
       title: 'Media',
+      help: 'cms',
       path: 'media?limit=60',
       fab: write ? (context, reload) => FloatingActionButton.extended(onPressed: _busy ? null : () => _upload(reload), icon: const Icon(Icons.upload), label: Text(_busy ? 'Uploading…' : 'Upload image')) : null,
       children: (context, data, reload) {
@@ -353,6 +355,7 @@ class SocialScreen extends StatelessWidget {
     final session = SessionScope.of(context);
     return LoadedPage(
       title: 'Social accounts',
+      help: 'accounts',
       path: 'social',
       children: (context, data, reload) {
         final o = data as Json, accounts = (o['accounts'] as List).cast<Json>().where((a) => a['status'] != 'revoked').toList();
@@ -391,6 +394,7 @@ class AutomationsScreen extends StatelessWidget {
     final session = SessionScope.of(context), manage = session.can('manage');
     return LoadedPage(
       title: 'Automations',
+      help: 'automation',
       path: 'workflows',
       children: (context, data, reload) {
         final o = data as Json, items = (o['items'] as List).cast<Json>(), runs = (o['runs'] as List).cast<Json>(), triggers = o['triggers'] as Json;

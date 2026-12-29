@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../format.dart';
+import '../reminders.dart';
 import '../session.dart';
 import '../widgets.dart';
+import 'insight.dart';
 import 'shell.dart';
 
 class NotificationsScreen extends StatelessWidget {
@@ -116,8 +118,11 @@ class SettingsScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text('Plan: ${humanize(session.me['plan'] as String)}'),
           if (session.can('manage')) ListTile(contentPadding: EdgeInsets.zero, title: const Text('Brand and goals'), trailing: const Icon(Icons.chevron_right), onTap: () => open(context, const WorkspaceScreen())),
+          if (session.can('manage')) ListTile(contentPadding: EdgeInsets.zero, title: const Text('Activity log'), trailing: const Icon(Icons.chevron_right), onTap: () => open(context, const ActivityLogScreen())),
           if (session.can('read')) ListTile(contentPadding: EdgeInsets.zero, title: const Text('Team'), trailing: const Icon(Icons.chevron_right), onTap: () => open(context, const TeamScreen())),
         ]),
+        Panel(title: 'Security', children: [ListTile(contentPadding: EdgeInsets.zero, title: const Text('Two-step sign-in'), subtitle: Text(user['mfa'] == true ? 'On' : 'Off'), trailing: const Icon(Icons.chevron_right), onTap: () async { await open(context, const SecurityScreen()); if (context.mounted) await attempt(context, session.refresh); })]),
+        if (session.can('read')) const _ReminderSwitch(),
         Panel(title: 'Email notifications', children: [
           for (final c in (session.me['notificationCategories'] as List).cast<Json>())
             SwitchListTile(
@@ -131,7 +136,7 @@ class SettingsScreen extends StatelessWidget {
               }),
             ),
         ]),
-        Panel(title: 'On the web', children: [web('Password and security', '/dashboard/settings/profile'), web('Plan and billing', '/dashboard/settings/billing'), web('Download your data', '/dashboard/settings/privacy'), web('Privacy notice', '/privacy'), web('Terms', '/terms')]),
+        Panel(title: 'On the web', children: [web('Change your password', '/dashboard/settings/profile'), if (session.can('manage')) web('Webhooks', '/dashboard/settings/webhooks'), web('Plan and billing', '/dashboard/settings/billing'), web('Download your data', '/dashboard/settings/privacy'), web('Privacy notice', '/privacy'), web('Terms', '/terms')]),
         OutlinedButton(onPressed: session.signOut, child: const Text('Sign out')),
         TextButton(
           onPressed: () async {
@@ -145,6 +150,40 @@ class SettingsScreen extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// Reminders the phone shows by itself. Asking for permission happens here, not at first launch.
+class _ReminderSwitch extends StatefulWidget {
+  const _ReminderSwitch();
+  @override
+  State<_ReminderSwitch> createState() => _ReminderSwitchState();
+}
+
+class _ReminderSwitchState extends State<_ReminderSwitch> {
+  bool _on = false;
+  @override
+  void initState() {
+    super.initState();
+    Reminders.enabled().then((v) {
+      if (mounted) setState(() => _on = v);
+    });
+  }
+
+  Future<void> _change(bool on) async {
+    var now = false;
+    if (on) {
+      now = await Reminders.turnOn(SessionScope.read(context).api);
+      if (!now && mounted) say(context, 'Allow notifications for GrowAI in your phone\'s settings first.');
+    } else {
+      await Reminders.turnOff();
+    }
+    if (mounted) setState(() => _on = now);
+  }
+
+  @override
+  Widget build(BuildContext context) => Panel(title: 'On this phone', children: [
+        SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Remind me on this phone'), subtitle: const Text('For posts you publish by hand and tasks that are due. Updated each time you open the app.'), value: _on, onChanged: _change),
+      ]);
 }
 
 class WorkspaceScreen extends StatefulWidget {

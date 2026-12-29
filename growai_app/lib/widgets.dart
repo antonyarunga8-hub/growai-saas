@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'format.dart';
+import 'screens/tours.dart';
 import 'session.dart';
 
 const violet = Color(0xFF6D28D9);
@@ -170,21 +171,31 @@ class _LoaderState extends State<Loader> {
 
 /// A screen that loads one path into a pull-to-refresh list.
 class LoadedPage extends StatelessWidget {
-  const LoadedPage({super.key, required this.title, required this.path, required this.children, this.actions = const [], this.fab});
+  const LoadedPage({super.key, required this.title, required this.path, required this.children, this.actions = const [], this.fab, this.help});
   final String title, path;
   final List<Widget> Function(BuildContext context, dynamic data, Future<void> Function() reload) children;
   final List<Widget> actions;
   final Widget Function(BuildContext context, Future<void> Function() reload)? fab;
+
+  /// The guided tour about this screen, offered in the title bar.
+  final String? help;
   @override
   Widget build(BuildContext context) => Loader(
         path: path,
         frame: (body) => Scaffold(appBar: AppBar(title: Text(title)), body: body),
         builder: (context, data, reload) => Scaffold(
-          appBar: AppBar(title: Text(title), actions: actions),
+          appBar: AppBar(title: Text(title), actions: [if (help != null) HelpAction(help!), ...actions]),
           floatingActionButton: fab?.call(context, reload),
           body: RefreshIndicator(onRefresh: reload, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 8, 16, 96), children: children(context, data, reload))),
         ),
       );
+}
+
+class HelpAction extends StatelessWidget {
+  const HelpAction(this.tour, {super.key});
+  final String tour;
+  @override
+  Widget build(BuildContext context) => IconButton(tooltip: 'Help for this screen', icon: const Icon(Icons.help_outline), onPressed: () => open(context, TourScreen(id: tour)));
 }
 
 class Panel extends StatelessWidget {
@@ -247,7 +258,7 @@ class BusyButton extends StatelessWidget {
       );
 }
 
-const _good = {'published', 'approved', 'won', 'active', 'paid', 'fulfilled', 'connected', 'succeeded', 'done', 'delivered', 'resolved', 'positive'};
+const _good = {'published', 'approved', 'won', 'active', 'paid', 'fulfilled', 'connected', 'succeeded', 'done', 'delivered', 'resolved', 'positive', 'completed'};
 const _bad = {'failed', 'lost', 'error', 'expired', 'revoked', 'cancelled', 'refunded', 'rejected', 'negative'};
 
 /// Always carries its name, so colour is never the only signal.

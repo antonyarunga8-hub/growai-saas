@@ -3,6 +3,8 @@ import { E2E_ORIGIN } from "../env";
 export const PASSWORD = "correct-horse-battery";
 export const unique = (name: string) => `${name}-${Date.now()}-${Math.floor(Math.random() * 1e4)}@example.test`;
 export async function register(page: Page, name: string, email = unique(name.toLowerCase())) {
+  // Each person arrives from their own address, as behind the host's proxy. Sign-up allows ten accounts an hour from one address.
+  await page.setExtraHTTPHeaders({ "X-Forwarded-For": `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join(".")}` });
   await page.goto("/register");
   await page.getByLabel("Name").fill(name);
   await page.getByLabel("Email").fill(email);

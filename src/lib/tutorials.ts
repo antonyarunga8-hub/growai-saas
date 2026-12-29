@@ -1,5 +1,5 @@
 /** Guided tours, shown on the web beside the real screen and in the mobile app as steps with a button that opens it. */
-export interface TourStep { title: string; body: string; /** The screen this step is about. */ href?: string; /** What to outline there, by data-tour name. */ target?: string }
+export interface TourStep { title: string; body: string; /** Said instead of body in the phone app, where the layout differs. */ mobile?: string; /** The screen this step is about. */ href?: string; /** What to outline there, by data-tour name. */ target?: string }
 export type Fact = "brand" | "accounts" | "drafts" | "posts" | "published" | "media" | "contacts" | "deals" | "campaigns" | "plans" | "briefs" | "assignments" | "workflows" | "metrics" | "mfa";
 export interface Tutorial { id: string; title: string; summary: string; href: string; /** Checked against real records, so finishing the tour never pretends the work is done. */ goal?: { fact: Fact; label: string }; note?: string; steps: TourStep[] }
 
@@ -7,10 +7,10 @@ const nav = (href: string) => `nav:${href}`;
 export const TUTORIALS: Tutorial[] = [
   { id: "welcome", title: "Find your way around", summary: "What each area is for, in two minutes.", href: "/dashboard", goal: { fact: "brand", label: "Describe your brand in Settings" }, steps: [
     { title: "Home shows what needs you", body: "Posts ready to publish, follow-ups and objectives. Every number comes from your own records, so a new workspace shows zeros.", href: "/dashboard", target: "page-title" },
-    { title: "The menu follows the work", body: "Create holds writing and media. Grow holds the plan, the AI team and results. Relationships is your CRM.", target: nav("/dashboard/plan") },
-    { title: "Each workspace is separate", body: "Brands and clients get their own workspace, with their own people and data. Switch between them here.", target: "workspace" },
+    { title: "The menu follows the work", body: "Create holds writing and media. Grow holds the plan, the AI team and results. Relationships is your CRM.", mobile: "The bar at the bottom holds what you use daily. More holds the plan, the AI team, your CRM, media and settings.", target: nav("/dashboard/plan") },
+    { title: "Each workspace is separate", body: "Brands and clients get their own workspace, with their own people and data. Switch between them here.", mobile: "Brands and clients get their own workspace, with their own people and data. Switch between them in Settings.", target: "workspace" },
     { title: "Tell GrowAI about your brand", body: "Your niche, audience and voice go into every AI suggestion. It is the most useful thing to fill in first.", href: "/dashboard/settings/workspace", target: "page-tabs" },
-    { title: "Help is on every screen", body: "The question mark opens the tours for the screen you are on. You can stop a tour at any time and continue later.", target: "help" },
+    { title: "Help is on every screen", body: "The question mark opens the tours for the screen you are on. You can stop a tour at any time and continue later.", mobile: "The question mark at the top opens the tour for that screen. You can stop at any time and continue later under More, Guided tours.", target: "help" },
   ] },
   { id: "dashboard", title: "Read your dashboard", summary: "What the figures mean and where they come from.", href: "/dashboard", goal: { fact: "posts", label: "Schedule or publish a post" }, steps: [
     { title: "Four figures for 30 days", body: "Posts, followers, contacts and revenue. A dash means nothing has been measured yet, which is not the same as zero.", href: "/dashboard", target: "page-title" },
@@ -35,7 +35,7 @@ export const TUTORIALS: Tutorial[] = [
   { id: "create", title: "Create and publish content", summary: "Write, review, schedule, publish.", href: "/dashboard/studio", goal: { fact: "drafts", label: "Save your first draft" }, steps: [
     { title: "The studio", body: "Pick a tool, describe what you need and edit the result. Suggestions are drafts, never published by themselves.", href: "/dashboard/studio", target: "page-title" },
     { title: "The content library", body: "Every draft keeps its versions and its approval history.", href: "/dashboard/cms/content", target: "page-title" },
-    { title: "The calendar", body: "Schedule a post for any time. Drag it to another day to move it.", href: "/dashboard/calendar", target: "page-actions" },
+    { title: "The calendar", body: "Schedule a post for any time. Drag it to another day to move it.", mobile: "Schedule a post for any time. Open it to change the day or the text.", href: "/dashboard/calendar", target: "page-actions" },
     { title: "Automatic or by hand", body: "With a connected account that supports it, GrowAI publishes for you. Otherwise you get a reminder with the text ready to copy, and mark it as published yourself.", href: "/dashboard/calendar" },
   ] },
   { id: "accounts", title: "Connect social accounts", summary: "What connecting allows, and what it does not.", href: "/dashboard/social", goal: { fact: "accounts", label: "Connect an account" }, note: "Each network must be set up on this server and has to approve the app first.", steps: [
@@ -52,8 +52,8 @@ export const TUTORIALS: Tutorial[] = [
   { id: "crm", title: "Look after your contacts", summary: "People, deals, follow-ups and segments.", href: "/dashboard/crm", goal: { fact: "contacts", label: "Add or import a contact" }, steps: [
     { title: "One set of records", body: "A person appears once, however many areas show them. Change them in one place and it changes everywhere.", href: "/dashboard/crm", target: "page-title" },
     { title: "Contacts and history", body: "Open a contact to log a call or note and see every past interaction.", href: "/dashboard/crm/creator", target: "page-title" },
-    { title: "Pipelines", body: "Sales, partnerships and influencer deals each have a board. Drag a deal to its next stage.", href: "/dashboard/crm/sales", target: "page-tabs" },
-    { title: "Segments and export", body: "Save a filter as a segment. Any list can be downloaded as a CSV file.", href: "/dashboard/crm/creator", target: "page-tabs" },
+    { title: "Pipelines", body: "Sales, partnerships and influencer deals each have a board. Drag a deal to its next stage.", mobile: "Sales, partnerships and influencer deals each have a list. Edit a deal to move it to its next stage.", href: "/dashboard/crm/sales", target: "page-tabs" },
+    { title: "Segments and export", body: "Save a filter as a segment. Any list can be downloaded as a CSV file.", mobile: "Save a filter as a segment. On the web, any list can be downloaded as a CSV file.", href: "/dashboard/crm/creator", target: "page-tabs" },
   ] },
   { id: "cms", title: "Organise content and media", summary: "Templates, knowledge, files and pages.", href: "/dashboard/cms/content", goal: { fact: "media", label: "Upload a file" }, steps: [
     { title: "Media library", body: "Upload images, video and documents once, tag them and use them in any post.", href: "/dashboard/media", target: "page-title" },
@@ -62,7 +62,7 @@ export const TUTORIALS: Tutorial[] = [
     { title: "Earlier versions", body: "Templates, documents, campaigns and pages keep their earlier versions. Open one to see and restore them.", href: "/dashboard/cms/templates" },
   ] },
   { id: "automation", title: "Automate routine work", summary: "Triggers, steps, waits and webhooks.", href: "/dashboard/automations", goal: { fact: "workflows", label: "Turn on an automation" }, steps: [
-    { title: "When this, do that", body: "Choose what starts it, add conditions, then the steps. Ready-made ones are at the bottom.", href: "/dashboard/automations", target: "page-actions" },
+    { title: "When this, do that", body: "Choose what starts it, add conditions, then the steps. Ready-made ones are at the bottom.", mobile: "Choose from the ready-made ones here. Building your own is easier on the web, where you can add conditions and steps.", href: "/dashboard/automations", target: "page-actions" },
     { title: "Wait between steps", body: "A wait step pauses the run for days, which makes follow-ups possible.", href: "/dashboard/automations" },
     { title: "Ask before running", body: "Turn this on and each run waits for approval.", href: "/dashboard/automations" },
     { title: "Every run is recorded", body: "Failures are tried again, then listed with the reason and a Retry button.", href: "/dashboard/automations" },
