@@ -139,6 +139,27 @@ Status "Working" means that the screen was drawn from the real server while an a
 | [android-sign-in.jpg](10-mobile/android-sign-in.jpg) | Sign-in | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
 | [android-tutorial-step.jpg](10-mobile/android-tutorial-step.jpg) | A step of a tour | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
 | [android-tutorials.jpg](10-mobile/android-tutorials.jpg) | Guided tours | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [ios-ai-team.jpg](10-mobile/ios-ai-team.jpg) | AI marketing team | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-analytics.jpg](10-mobile/ios-analytics.jpg) | Analytics | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-automations.jpg](10-mobile/ios-automations.jpg) | Automations | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-calendar.jpg](10-mobile/ios-calendar.jpg) | Calendar | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-campaigns.jpg](10-mobile/ios-campaigns.jpg) | Campaigns | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-cms-content.jpg](10-mobile/ios-cms-content.jpg) | Content library | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-contact-form.jpg](10-mobile/ios-contact-form.jpg) | Adding a contact | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-crm-contacts.jpg](10-mobile/ios-crm-contacts.jpg) | Contacts | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-crm-overview.jpg](10-mobile/ios-crm-overview.jpg) | CRM overview | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-dashboard-dark.jpg](10-mobile/ios-dashboard-dark.jpg) | Home, dark appearance | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-dashboard.jpg](10-mobile/ios-dashboard.jpg) | Home | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-empty-state.jpg](10-mobile/ios-empty-state.jpg) | An empty list says so | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-media.jpg](10-mobile/ios-media.jpg) | Media library | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-navigation.jpg](10-mobile/ios-navigation.jpg) | Navigation | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-plan-reviews.jpg](10-mobile/ios-plan-reviews.jpg) | Weekly review | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-plan.jpg](10-mobile/ios-plan.jpg) | 90-day plan | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-security.jpg](10-mobile/ios-security.jpg) | Two-step sign-in | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-settings.jpg](10-mobile/ios-settings.jpg) | Settings | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-sign-in.jpg](10-mobile/ios-sign-in.jpg) | Sign-in | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-tutorial-step.jpg](10-mobile/ios-tutorial-step.jpg) | A step of a tour | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
+| [ios-tutorials.jpg](10-mobile/ios-tutorials.jpg) | Guided tours | `Flutter app` | 1206 × 2622 px | iOS simulator, iPhone 16 Pro | 2026-12-29 | Working |
 
 ## Security and administration
 

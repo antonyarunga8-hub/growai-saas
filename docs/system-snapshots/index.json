@@ -648,6 +648,174 @@
   "date": "2026-12-29"
  },
  {
+  "file": "10-mobile/ios-ai-team.jpg",
+  "about": "AI marketing team",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-analytics.jpg",
+  "about": "Analytics",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-automations.jpg",
+  "about": "Automations",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-calendar.jpg",
+  "about": "Calendar",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-campaigns.jpg",
+  "about": "Campaigns",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-cms-content.jpg",
+  "about": "Content library",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-contact-form.jpg",
+  "about": "Adding a contact",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-crm-contacts.jpg",
+  "about": "Contacts",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-crm-overview.jpg",
+  "about": "CRM overview",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-dashboard-dark.jpg",
+  "about": "Home, dark appearance",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-dashboard.jpg",
+  "about": "Home",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-empty-state.jpg",
+  "about": "An empty list says so",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-media.jpg",
+  "about": "Media library",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-navigation.jpg",
+  "about": "Navigation",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-plan-reviews.jpg",
+  "about": "Weekly review",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-plan.jpg",
+  "about": "90-day plan",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-security.jpg",
+  "about": "Two-step sign-in",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-settings.jpg",
+  "about": "Settings",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-sign-in.jpg",
+  "about": "Sign-in",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-tutorial-step.jpg",
+  "about": "A step of a tour",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/ios-tutorials.jpg",
+  "about": "Guided tours",
+  "screen": "Flutter app",
+  "size": "1206 × 2622 px",
+  "device": "iOS simulator, iPhone 16 Pro",
+  "date": "2026-12-29"
+ },
+ {
   "file": "11-admin-security/activity-desktop.jpg",
   "about": "Workspace activity log",
   "screen": "/dashboard/settings/activity",
