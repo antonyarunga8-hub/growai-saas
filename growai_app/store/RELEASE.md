@@ -20,14 +20,16 @@ Store rules were looked up on 29 December 2026. They change often, so open each 
 | Support address, privacy page address, reviewed legal pages | **Owner** |
 | Test on real phones | **Owner** |
 
-## Open points before submission
+## Store rules already handled
 
-| Point | Why | Options |
-|---|---|---|
-| Settings has "Plan and billing", which opens the web page where plans are sold. Some limit messages from the server say "Upgrade" | Google Play does not let apps lead people to another way to pay for digital features, outside its regional programs ([payments policy](https://support.google.com/googleplay/android-developer/answer/9858738), [questions](https://support.google.com/googleplay/android-developer/answer/10281818)). Apple allows a free companion to a paid web tool only without purchases or calls to purchase inside, guideline 3.1.3(f), with different link rules in the US ([guidelines](https://developer.apple.com/app-store/review/guidelines/)) † | Simplest: remove the link and use neutral messages in the phone app. Otherwise add in-app purchases, or join a regional program |
-| No web page explains account deletion to someone who is not signed in | Play needs a link that works without the app and names the app or developer ([requirement](https://support.google.com/googleplay/android-developer/answer/13327111)) | Add a public page |
-| The app does not say that AI requests go to OpenAI, or ask permission | Apple's guideline 5.1.2(i) asks for clear disclosure and explicit permission before personal data goes to third-party AI ([news, November 2025](https://developer.apple.com/news/?id=ey6d8onl)) †. The privacy page names OpenAI, which may not be enough | Ask once, before the first AI request |
-| No button to report an AI result | Play asks for in-app reporting in the AI apps it covers ([policy](https://support.google.com/googleplay/android-developer/answer/13985936)). A writing tool may not be covered; the owner should decide | Add "Report" to AI results. Support is the only route today |
+| Rule | What the app does |
+|---|---|
+| Play and Apple limit links to outside payment ([Play](https://support.google.com/googleplay/android-developer/answer/9858738), [Apple 3.1.3(f)](https://developer.apple.com/app-store/review/guidelines/)) † | No billing screen, no link to it, and limit messages say nothing about upgrading |
+| Play needs a deletion page that works without the app ([rule](https://support.google.com/googleplay/android-developer/answer/13327111)) | `https://<your-domain>/delete-account` |
+| Apple 5.1.2(i): permission before personal data goes to outside AI ([news](https://developer.apple.com/news/?id=ey6d8onl)) † | The app names OpenAI and asks once, before the first AI request |
+| Play: report AI results from inside the app ([policy](https://support.google.com/googleplay/android-developer/answer/13985936)) | **Report** under Studio results and AI team work opens a support ticket |
+
+The stores decide. These are readings of their rules, not approvals.
 
 ## 1. Identifier
 
@@ -74,7 +76,7 @@ flutter build apk --release --dart-define=API_URL=https://app.example.com       
 
 The files are `build/app/outputs/bundle/release/app-release.aab` and `build/app/outputs/flutter-apk/app-release.apk`. Without an `https://` address the app only shows a message.
 
-`tool/check-release.sh` prints the permissions and target version of the APK. It expects CI's throwaway certificate (`CN=CI`), so with your own key it stops at the first check.
+`tool/check-release.sh` prints the permissions and target version of the APK. It refuses a build signed with the debug key.
 
 ### Play Store checklist
 
@@ -159,7 +161,7 @@ From the code: the app has no analytics, advertising or crash-reporting package.
 
 ## Account deletion
 
-In the app: Settings, Delete account, confirm, type the email. On the web: Settings, Your data. Both act at once. What is removed and what remains is in [SECURITY.md](../../docs/SECURITY.md#export-and-deletion); the Play form asks for this. Apple accepts deletion that starts in the app ([guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)) †.
+In the app: Settings, Delete account, confirm, type the email and password. On the web: Settings, Your data. The public page is `/delete-account`. Both act at once. What is removed and what remains is in [SECURITY.md](../../docs/SECURITY.md#export-and-deletion); the Play form asks for this. Apple accepts deletion that starts in the app ([guidance](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion/)) †.
 
 ## Content rating notes
 

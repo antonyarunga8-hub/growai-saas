@@ -41,7 +41,7 @@ Text can include details of the event, such as `{{name}}`. The form lists the on
 | Content | Content is sent for review, Content is approved, A post is published, Publishing fails, You fall behind your weekly posting target |
 | Other | A negative message arrives, Another app sends a webhook, Every day, Every Monday |
 
-Days start at midnight UTC. "You fall behind" is checked from Friday. "A post is published" covers posts GrowAI published itself, not posts you marked as published. A message only counts as negative after someone asks for a reply suggestion in the inbox, because that is when it is classified.
+Days start at midnight UTC. "You fall behind" is checked from Friday. "A post is published" covers posts GrowAI published itself and posts you marked as published. A message only counts as negative after someone asks for a reply suggestion in the inbox, because that is when it is classified.
 
 **Actions:** Notify the team, Create a task, Email owners and admins, Tag the contact, Generate a report, Draft content ideas with AI, Move the contact to a stage, Add the person as a contact, Wait (1 to 90 days), Assign to the AI team, Send a webhook.
 
@@ -51,7 +51,7 @@ Days start at midnight UTC. "You fall behind" is checked from Friday. "A post is
 2. For a run that awaits approval, select **Approve** or **Reject**.
 3. For a failed run, fix the cause and select **Retry**. It continues after the last step that worked.
 
-Owners and admins can do this. GrowAI does not send a notification when a run is waiting, so check this page.
+Owners and admins can do this, and are notified when a run is waiting.
 
 ## Send events to other software
 
@@ -94,6 +94,7 @@ To save the sender as a contact, use **Add the person as a contact** as the firs
 | "The webhook was removed. Choose another one." | Edit the automation and pick another webhook |
 | "No answer within 10 seconds" or "Could not connect" | Check that the receiving service is up, then retry |
 | "Unknown address" (sent to the other software) | The webhook is off or deleted, or the address is wrong |
+| "Skipped: this server has no email service" | No email was sent. Ask the server operator to set up email |
 | "Skipped: add your niche in workspace settings first" | Fill in **Niche** in **Settings**, **Workspace** |
 
 ## Next

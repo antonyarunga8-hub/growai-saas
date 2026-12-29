@@ -53,7 +53,7 @@ Open a published post in the calendar, fill in what you know under **Results** a
 2. Choose what it is **Measured by**: posts published, followers gained, engagements, leads, orders or revenue.
 3. Set the **Target**, **Starts** and **Ends**, then save.
 
-Progress is counted from your records. The phone app shows objectives inside the 90-day plan, not in Analytics.
+Progress is counted from your records. On the phone, objectives are in the 90-day plan and on their own screen.
 
 ## Create and share a report
 

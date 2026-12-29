@@ -58,6 +58,8 @@ Result: the person appears under **Waiting to join** until they choose **Accept 
 
 The phone shows the team but cannot change it.
 
+To leave a workspace that someone else owns, open **Settings > Team** and choose **Leave**. Clients find **Leave this workspace** on their own Settings page.
+
 ## Change workspace settings
 
 Open **Settings > Workspace** on the web. You can change the name, niche, audience, goals, brand voice, platforms, posts per week, time zone and currency. Turn on **Approve posts before they are scheduled** if Editors' posts should wait for an owner, admin or client.
@@ -81,7 +83,7 @@ Owners and admins can open **Settings > Activity log** to see when something cha
 Open **Settings > Your data** on the web.
 
 - **Download** gives you a JSON file with your account and the workspaces you own.
-- **Delete my account** needs your email typed exactly. It cancels your subscription and deletes the workspaces you own. It cannot be undone.
+- **Delete my account** needs your email typed exactly and, if you have a password, your password. It cancels your subscription and deletes the workspaces you own. It cannot be undone.
 
 The phone can also delete the account. Its download link opens the web.
 
@@ -93,7 +95,7 @@ The phone can also delete the account. Its download link opens the web.
 
 ## If something goes wrong
 
-- "That email and password do not match, or there were too many attempts." After 10 tries, wait 15 minutes.
+- "That email and password do not match, or there were too many attempts." After 10 tries from one place, wait 15 minutes.
 - "That code is not correct. Check that your phone's clock is right." Set the phone's clock to automatic.
 - "Password reset email is not configured on this server yet." Ask the server operator.
 - "This link has expired. Request a new one."

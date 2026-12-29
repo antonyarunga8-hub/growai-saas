@@ -27,7 +27,7 @@ The pictures show example records.
 
 1. Open **Templates** and add one.
 2. Give it a **Name** and **Type**: Caption, Campaign, Framework, Workflow or Reply.
-3. Write the **Body**. Mark the parts that change with double braces, such as `{{product}}`.
+3. Write the **Body**. Mark the parts that change with double braces, such as `{{product}}`. You are asked for them when you start a draft. What you leave empty stays in the text.
 4. Save.
 5. To use it, open it and choose **Start a draft from this** (phone: **Start a draft**).
 
@@ -81,7 +81,6 @@ Content, Campaign pages, Knowledge, Templates and Media are under **More**. You 
 
 - This is not a website builder. Pages have a fixed design, and you cannot use your own domain from here.
 - Documents are plain text you type or paste. You cannot upload a file as a knowledge document.
-- Placeholders in templates are not filled in for you.
 - Deleting a record cannot be undone.
 
 ## If something goes wrong

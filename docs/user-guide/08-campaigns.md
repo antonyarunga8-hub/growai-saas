@@ -71,7 +71,7 @@ Campaigns and Campaign pages are under **More**. You can add, edit, delete, rest
 ## Limits
 
 - GrowAI does not run adverts, and it never spends money.
-- The campaign page in GrowAI does not show progress towards the KPI target. To follow progress, set an objective with the same metric and dates in Analytics. Objectives count the whole workspace, not only this campaign.
+- Progress towards the KPI target is shown on the campaign when GrowAI has the figures for it. Otherwise it says that nothing has been measured.
 - A campaign page has one fixed design.
 
 ## If something goes wrong

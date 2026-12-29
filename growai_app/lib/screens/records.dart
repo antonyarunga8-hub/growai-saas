@@ -148,7 +148,13 @@ class RecordScreen extends StatelessWidget {
               if (resource == 'templates')
                 OutlinedButton(
                   onPressed: () async {
-                    final made = await attempt(context, () => session.api.post('r/content', {'title': row['name'], 'body': row['body'], 'platform': row['platform']}));
+                    final text = row['body'] as String? ?? '', values = <String, String>{};
+                    for (final name in placeholders(text)) {
+                      final value = await askText(context, 'What goes in "$name"? Leave it empty to fill it in later.', action: 'Next', lines: 1);
+                      if (value == null || !context.mounted) return;
+                      values[name] = value;
+                    }
+                    final made = await attempt(context, () => session.api.post('r/content', {'title': row['name'], 'body': fillPlaceholders(text, values), 'platform': row['platform']}));
                     if (made is Map && context.mounted) await open(context, RecordScreen(resource: 'content', id: made['id'] as String));
                   },
                   child: const Text('Start a draft'),

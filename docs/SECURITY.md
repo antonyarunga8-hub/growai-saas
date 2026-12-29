@@ -15,7 +15,7 @@ There is no public security address yet, because no domain or mailbox has been c
 | Control | Detail | Code |
 |---|---|---|
 | Passwords | scrypt with a random salt, at least 10 characters. The same work is done for unknown emails, so timing does not reveal accounts | `src/lib/crypto.ts` |
-| Sign-in limit | 10 tries per email in 15 minutes, web and phone together, codes included | `src/lib/auth.ts` |
+| Sign-in limit | In 15 minutes: 10 tries per account from one address, 100 from one address, 200 per account. Web and phone together, codes included | `src/lib/auth.ts` |
 | Web session | Signed cookie, up to 30 days. A version number on the user is checked on every request, so sessions can be ended at once | `src/lib/auth.ts`, `src/lib/context.ts` |
 | Phone session | One-hour access token and 60-day refresh token, stored only as hashes. A refresh token works once; reuse ends the session and is logged | `src/lib/tokens.ts` |
 | API keys | Stored as hashes, tied to one workspace, refused on account and administration endpoints | `src/lib/http.ts`, `src/app/api/v1/api-keys/route.ts` |
@@ -64,7 +64,7 @@ Sign-ins, security changes, billing, exports, deletions, staff actions and appli
 
 ### Export and deletion
 
-`src/lib/account.ts`. The export leaves out password, token and two-step secrets. Deletion needs the account's email typed again, cancels the Stripe subscription first, then removes files, owned workspaces and the user. What remains:
+`src/lib/account.ts`. The export leaves out password, token and two-step secrets. Deletion needs the account's email typed again, and the password if there is one. Work made in other people's workspaces passes to their owners. It cancels the Stripe subscription first, then removes files, owned workspaces and the user. What remains:
 
 - Posts, AI results and a bio page made in somebody else's workspace. They pass to that workspace's owner.
 - Audit entries, without the workspace link. An invitation entry holds the invited address.
@@ -84,10 +84,8 @@ Sign-ins, security changes, billing, exports, deletions, staff actions and appli
 
 | Limit | What it means |
 |---|---|
-| Request bodies have no size limit before they are read | JSON routes, including public ones, read the whole body into memory. A few very large requests could exhaust a 512 MB server |
-| Sign-in limit is per email | Someone who knows an address can keep it locked by failing on purpose. Tries across many addresses are not limited |
+| Sign-in limits can still be used up | Someone with many network addresses can reach 200 tries on one account and block it for 15 minutes |
 | Email addresses need not be verified | An account can be used before its address is confirmed |
-| Clients can decide on automation runs | `POST /workflow-runs/[id]` asks for `approve`, which the Client role has. They would need the run's id, which they cannot list |
 | Inline scripts are allowed by the content policy | Next.js needs them without per-request rendering |
 | Visitor addresses are stored briefly | Rate limit rows contain the network address until the hourly clean-up |
 | Rate limits behind Render are untested | They trust Cloudflare's header. Do the check in [DEPLOYMENT.md](../DEPLOYMENT.md#3a-render) step 7 |

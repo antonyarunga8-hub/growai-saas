@@ -25,7 +25,7 @@ Each of these needs the owner's approval first. Prices were read on 29 December 
 |---|---|
 | Applying `render.yaml` | About $35 a month, starting at once ([details](HOSTING.md#comparison)) |
 | Larger sizes, more copies, more disk, Render's Pro workspace | More each month |
-| OpenAI | By use. `AI_DAILY_BUDGET_USD` caps the estimated spend of a day for the whole server; a model without a known price is not counted, so set `AI_PRICE_INPUT` and `AI_PRICE_OUTPUT` for it |
+| OpenAI | By use. `AI_DAILY_BUDGET_USD` caps the estimated spend of a day for the whole server; with a budget set, a model without a known price is refused until you set `AI_PRICE_INPUT` and `AI_PRICE_OUTPUT` |
 | X API | By use |
 | Bucket, email, domain | Small or free at first; see each provider |
 | Stripe | A fee on each payment |

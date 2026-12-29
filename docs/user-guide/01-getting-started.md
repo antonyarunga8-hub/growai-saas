@@ -55,7 +55,7 @@ The bar at the bottom has **Home**, **Calendar**, **Studio**, **Inbox** and **Mo
 
 You can create an account on the phone too, but the three setup steps are not shown. Instead, Home shows **Welcome to GrowAI** with **Describe your brand** and **Take the tour**.
 
-An account made on the phone starts with its workspace in the UTC time zone, and the phone cannot change this. Set your time zone on the web, under **Settings > Workspace**.
+An account made on the phone uses the phone's time zone for its workspace. To change it later, open **Settings > Workspace** on the web.
 
 ![Navigation on the phone](../system-snapshots/10-mobile/android-navigation.jpg)
 

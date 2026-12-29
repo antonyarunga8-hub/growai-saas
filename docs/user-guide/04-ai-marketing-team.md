@@ -62,7 +62,7 @@ Approving is not always the last step:
 
 ## On the phone
 
-The phone has one screen with **Latest assignments** and the role cards. You can assign, carry out and decline. There is no **Waiting for you** tab and no **Note** field.
+The phone has one screen with **Latest assignments** and the role cards. You can assign, carry out and decline. There is no **Waiting for you** tab and no **Note** field. Before the first AI request, the app asks whether your text may be sent to OpenAI. Use **Report** under a result to tell support about something harmful or wrong.
 
 ![AI marketing team on the phone](../system-snapshots/10-mobile/android-ai-team.jpg)
 

@@ -12,7 +12,7 @@ Use this guide when something does not work, or when you want a short answer.
 
 | What you see | What to do |
 |---|---|
-| "That email and password do not match, or there were too many attempts." | Check both. After 10 attempts, wait 15 minutes |
+| "That email and password do not match, or there were too many attempts." | Check both. After 10 attempts from one place, wait 15 minutes |
 | "That code is not correct. Codes change every 30 seconds and work once." | Wait for the next code. Check that your phone's clock is right |
 | You lost your authenticator | Type a recovery code instead. Each works once |
 | No email arrives after **Forgot password** | Check spam. If the server cannot send email, no link can arrive. Ask your administrator |

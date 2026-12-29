@@ -10,6 +10,8 @@ import { runAi } from "@/lib/ai/gateway";
 import { checkCode } from "@/lib/mfa";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { z } from "zod";
+import { fillPlaceholders, placeholders } from "@/lib/placeholders";
+import * as contactImport from "@/app/api/v1/crm/import/route";
 import * as me from "@/app/api/v1/me/route";
 import * as posts from "@/app/api/v1/posts/route";
 import * as post from "@/app/api/v1/posts/[id]/route";
@@ -179,4 +181,35 @@ describe("AI budget", () => {
     Object.assign(process.env, { AI_DAILY_BUDGET_USD: "5", OPENAI_MODEL: "unknown-model", OPENAI_API_KEY: "test" });
     await expect(runAi({ user: u.user, workspace: u.workspace, limits: PLAN_LIMITS.PRO }, { feature: "x", quota: "ai", task: "t", input: {}, schema: z.object({ a: z.string() }) })).rejects.toMatchObject({ code: "budget" });
   });
+});
+
+describe("importing contacts", () => {
+  const send = (as: Awaited<ReturnType<typeof makeUser>>, csv: string, dryRun = false) => call(contactImport.POST, "POST", { as, body: { csv, dryRun } });
+  it("checks first, adds the good rows, names the bad ones and leaves known people alone", async () => {
+    const u = await makeUser();
+    await prisma.contact.create({ data: { workspaceId: u.workspace.id, name: "Known", email: "known@example.test", notes: "keep" } });
+    const csv = '\uFEFFFull name;Email;Phone;Stage;Tags;Company;Shoe size\r\n"Ada ""A"" Lovelace";ADA@example.test;\'+254700;Customer;vip, press;New Co;38\r\nChanged;Known@example.test;;;;;\r\n;nobody@example.test;;;;;\r\nBad mail;not-an-address;;;;;\r\nAgain;ada@example.test;;;;;\r\n"Two\nlines";;;;;;\r\n';
+    const checked = await send(u, csv, true);
+    expect(checked.data).toMatchObject({ created: 2, existing: 2, failed: 2, ignored: ["Shoe size"], dryRun: true });
+    expect(checked.data.errors.map((e: { row: number }) => e.row)).toEqual([4, 5]);
+    expect(await prisma.contact.count({ where: { workspaceId: u.workspace.id } })).toBe(1);
+    expect((await send(u, csv)).data.created).toBe(2);
+    expect(await prisma.contact.findFirstOrThrow({ where: { workspaceId: u.workspace.id, email: "ada@example.test" } })).toMatchObject({ name: 'Ada "A" Lovelace', phone: "+254700", stage: "customer", tags: ["vip", "press"], source: "import", notes: "Company: New Co" });
+    expect(await prisma.contact.findFirstOrThrow({ where: { workspaceId: u.workspace.id, email: "known@example.test" } })).toMatchObject({ name: "Known", notes: "keep" });
+    expect((await send(u, csv)).data.created).toBe(1); // only the person without an email cannot be recognised
+  });
+  it("needs consent for subscribers, room in the plan, and a role that may write", async () => {
+    const u = await makeUser("FREE"), viewer = await join(u.workspace.id, "VIEWER");
+    expect((await send(u, "Name,Newsletter\nA,subscribed")).data).toMatchObject({ created: 0, failed: 1 });
+    expect((await send(u, "Name,Newsletter,Marketing consent given\nA,subscribed,2026-01-02")).data).toMatchObject({ created: 1, failed: 0 });
+    expect((await send(u, `Name\n${Array.from({ length: 101 }, (_, i) => `P${i}`).join("\n")}`)).status).toBe(402);
+    expect((await send(u, "Email\na@example.test")).status).toBe(400);
+    expect((await send(viewer, "Name\nA")).status).toBe(403);
+  });
+});
+
+it("fills template placeholders, and keeps those left empty", () => {
+  const text = "Hi {{name}}, {{ offer }} ends {{date}}. {{name}}!";
+  expect(placeholders(text)).toEqual(["name", "offer", "date"]);
+  expect(fillPlaceholders(text, { name: "Ada $&", offer: " 10% " })).toBe("Hi Ada $&, 10% ends {{date}}. Ada $&!");
 });

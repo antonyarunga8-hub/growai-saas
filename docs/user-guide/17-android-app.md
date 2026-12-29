@@ -68,7 +68,7 @@ The bar at the bottom has **Home**, **Calendar**, **Studio**, **Inbox** and **Mo
 |---|---|
 | Post times | Your phone's time, not the workspace's |
 | Calendar | A list by month. No dragging |
-| Image for a post | Paste a public link |
+| Image for a post | Choose from the library, or paste a public link |
 | Media | Upload one image at a time, no video or documents |
 | Pipelines | Lists instead of boards |
 | Automations | Switch on, off, delete, approve. Build them on the web |
@@ -76,6 +76,8 @@ The bar at the bottom has **Home**, **Calendar**, **Studio**, **Inbox** and **Mo
 | Add numbers | One day at a time. No CSV import |
 
 These are on the web only: connecting social accounts, plan and billing, changing your password, inviting people, webhooks, API keys, setting the workspace's time zone and currency, comparing content versions, CSV files, the agency overview and the admin console. The app opens the web page for several of them. You may have to sign in there separately.
+
+The app sells nothing and does not link to the page where plans are sold. Before the first AI request it asks whether your text may be sent to OpenAI.
 
 ## Limits
 

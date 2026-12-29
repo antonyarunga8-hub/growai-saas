@@ -40,6 +40,15 @@ Contacts also arrive by themselves from the forms on your bio page and campaign 
 
 ![Contacts](../system-snapshots/06-crm/contacts-desktop.jpg)
 
+## Import contacts from a file (web)
+
+1. Save your list as a CSV file with a column called **Name**. Other columns are read when they carry a contact field's name, such as **Email**, **Phone**, **Stage**, **Tags** or **Company**.
+2. Open **Contacts** and choose **Import**, then **Choose a file**.
+3. Read the result of the check: how many will be added, and which rows are left out and why. Nothing is saved yet.
+4. Choose **Add**.
+
+People whose email you already have are not changed. A row marked as subscribed needs a date under **Marketing consent given**. A file can have up to 2,000 rows, and your plan needs room for them. Automations do not run for imported people, and they count as new contacts on the day of the import.
+
 ## Log a conversation
 
 1. Open the contact.
@@ -87,7 +96,7 @@ Open **More** and choose **CRM overview** or an area. You get searchable lists i
 
 ## Limits
 
-- There is no contact import. Add contacts by hand or collect them with a form.
+- An import adds people. It does not update or merge those you already have.
 - GrowAI does not take payments. An order is a record you keep.
 - Segments do not send email.
 - Boards show the first 200 records.

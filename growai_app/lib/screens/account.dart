@@ -130,7 +130,7 @@ class SettingsScreen extends StatelessWidget {
               title: Text(humanize(c['key'] as String)),
               // These tell you about a takeover, so the server always sends them.
               subtitle: c['key'] == 'security' ? const Text('Always on') : null,
-              value: c['key'] == 'security' || ((user['notificationPreferences'] as Json?)?[c['key']] as Json?)?['email'] as bool? ?? c['emailDefault'] == true),
+              value: c['key'] == 'security' || ((((user['notificationPreferences'] as Json?)?[c['key']] as Json?)?['email'] as bool?) ?? c['emailDefault'] == true),
               onChanged: c['key'] == 'security' ? null : (v) => attempt(context, () async {
                 final all = (user['notificationPreferences'] as Json?) ?? const <String, dynamic>{};
                 await api.send('PATCH', 'me', body: {'notificationPreferences': {...all, '${c['key']}': {...?(all[c['key']] as Json?), 'email': v}}});

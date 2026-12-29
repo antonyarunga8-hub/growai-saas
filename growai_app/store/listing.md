@@ -80,7 +80,7 @@ GOOD TO KNOW
 | Support address | `https://<your-domain>/<support page>`, to be chosen |
 | Support email | `<support mailbox>`, to be chosen |
 | Privacy notice | `https://<your-domain>/privacy` |
-| Account deletion page (Play) | `https://<your-domain>/<page to be written>`; does not exist yet |
+| Account deletion page (Play) | `https://<your-domain>/delete-account` |
 | Icon, feature graphic | `play-icon.png`, `play-feature.png` |
 | Screenshots | To be taken from the released version |
 

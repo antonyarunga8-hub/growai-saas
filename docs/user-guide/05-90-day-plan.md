@@ -50,9 +50,13 @@ Switch between **All weeks**, **Month**, **Week** and **Day**. A month here mean
 
 Result: the post is in the [content calendar](06-content-calendar.md) as a reminder for you to publish. The brief's stage follows the real draft and post, from Planned to Published.
 
-**Adapt for other networks** makes new briefs for other platforms (**Adapt** on the phone). On the web, **Delete** removes a brief at once, without asking.
+**Adapt for other networks** makes new briefs for other platforms (**Adapt** on the phone). On the web, **Delete** removes a brief after you confirm.
 
 ![A content brief](../system-snapshots/04-content-calendar/brief-desktop.jpg)
+
+## Delete a plan
+
+On the web, choose **Delete plan** and confirm. Its pillars, channels, briefs and reviews go with it. Drafts and posts made from it stay.
 
 ## Follow budget, targets and tasks
 
@@ -77,7 +81,6 @@ The tabs are **Weeks**, **Strategy**, **Targets** and **Reviews**. There is no m
 
 - A plan is always 13 weeks. It is a schedule, not a promise of results.
 - Scheduling from a brief always makes a reminder. To publish automatically, edit the post in the calendar.
-- In time zones west of UTC, a brief added by hand can appear one day earlier than the date you chose. Check it after saving.
 
 ## If something goes wrong
 

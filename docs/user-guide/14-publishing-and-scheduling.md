@@ -36,7 +36,7 @@ If **Approve posts before they are scheduled** is on in **Settings**, **Workspac
 1. Open the post from the notification or the calendar.
 2. Select **Approve**, or write a **Note to the author** and select **Request changes**. The second returns it to draft.
 
-Approve before the planned time. A post approved late goes out at the next check, usually within a minute. Editing an approved post as an editor sends it for approval again.
+Approve before the planned time. A post approved up to an hour late goes out at the next check, usually within a minute. After that it needs a new time first. Editing an approved post as an editor sends it for approval again.
 
 ## Publish a reminder post by hand
 
@@ -63,7 +63,7 @@ On the web, open the post to see **Publishing history**. After a temporary fault
 ## Move, repeat or delete
 
 - **Move:** drag the post to another day, or select **Edit**. Dragging is on the web only.
-- **Repeat:** choose every day, week or month when you create it. The calendar shows only the next post. The one after is added when that one comes due. If posts need approval, only the first in a series waits for it; later ones are scheduled directly.
+- **Repeat:** choose every day, week or month when you create it. The calendar shows only the next post. The one after is added when that one comes due. If posts need approval, approving the first one covers the whole series.
 - **Delete:** removes one post. If it was **Scheduled**, a series continues with the next one. **Delete series**, on the web, removes the upcoming ones. Deleting a published post does not remove it from the network.
 
 ## Limits
@@ -72,7 +72,7 @@ On the web, open the post to see **Publishing history**. After a temporary fault
 - One image per post. Carousels and stories are not published automatically.
 - A post goes to one network. Create one for each.
 - A published post cannot be edited in GrowAI.
-- In the phone app you paste a public image link, because there is no picker. There is also no end date for a repeat.
+- In the phone app there is no end date for a repeat.
 
 ## If something goes wrong
 
@@ -84,6 +84,8 @@ On the web, open the post to see **Publishing history**. After a temporary fault
 | "Your plan includes 5 scheduled posts at a time..." | Wait for one to go out, delete one, or change plan |
 | "We could not confirm whether this was posted. Check the platform before retrying..." | Look on the network first. If it is there, select **Mark as published**. If not, **Try again** |
 | "Instagram could not process the image. Use a JPEG at a public link." | Choose a JPEG |
+| "Your rights to ... end on ..." | Choose another image, or an earlier date |
+| "The planned time has passed..." | Edit the post, choose a new time, then approve |
 | Still **Scheduled** after its time | The worker may be stopped, or automatic publishing paused. Tell your administrator |
 
 ## Next

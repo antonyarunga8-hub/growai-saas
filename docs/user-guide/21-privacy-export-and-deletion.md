@@ -44,16 +44,16 @@ Its posts, contacts, media and connections are removed for everyone. This cannot
 Download your data first if you may need it.
 
 1. On the web, open **Settings**, **Your data**.
-2. Under **Delete your account**, type your email address.
+2. Under **Delete your account**, type your email address and, if you have one, your password.
 3. Select **Delete my account**. You are signed out.
 
-In the phone app, open **More**, **Settings**, select **Delete account**, then **Continue**. Type your email and select **Delete account**.
+In the phone app, open **More**, **Settings**, select **Delete account**, then **Continue**. Type your email and password and select **Delete account**.
 
 This happens at once and cannot be undone:
 
 - Your account, and every workspace you own with its files, is deleted for everyone who uses it.
 - An active subscription is cancelled first. If that fails, nothing is deleted.
-- In workspaces that **other people own**, the scheduled and published posts you created are deleted from GrowAI. So are the studio results you made and the bio page, if you created it. Contacts, campaigns and content items stay. Agree with the owner before you delete.
+- In workspaces that **other people own**, what you made stays: posts, studio results, bio pages, contacts, campaigns and content. It passes to the owner of that workspace.
 
 Posts that are already on a social network stay there. Delete them on that network.
 
@@ -66,7 +66,7 @@ Posts that are already on a social network stay there. Delete them on that netwo
 ## Remove access without deleting everything
 
 - **Social accounts:** disconnect them in **Social accounts**. GrowAI deletes its stored access. Then remove GrowAI in the network's own settings too.
-- **A workspace that someone else owns:** open **Settings**, **Team** and select **Leave**. Your work stays there. Clients cannot open that page, so they ask an owner or admin to remove them.
+- **A workspace that someone else owns:** open **Settings**, **Team** and select **Leave**. Your work stays there. Clients choose **Leave this workspace** on their Settings page.
 
 ## What GrowAI collects
 

@@ -15,7 +15,7 @@ The calendar holds every post, with its time, its status and how it goes out.
 2. Pick a **Platform** and a time.
 3. Write the **Post** and **Hashtags**. The counter shows the platform's limit.
 4. Under **How it goes out**, keep **Remind me and I will post it**, or choose **Publish as** followed by your account.
-5. On the web, use **Add from media library** for an image. On the phone, paste a public **Image link** under **More options**.
+5. For an image, use **Add from media library** (phone: the same choice under **More options**, or paste a public **Image link**).
 6. Choose **Schedule**, or **Save as draft**.
 
 Result: the post appears on its day. The web uses your workspace's time zone. The phone uses the phone's own time.

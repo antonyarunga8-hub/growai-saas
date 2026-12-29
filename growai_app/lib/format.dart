@@ -6,6 +6,15 @@ String humanize(String value) {
   return text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 }
 
+final _placeholder = RegExp(r'\{\{\s*([^{}\n]{1,40}?)\s*\}\}');
+
+/// The names between double braces in a template, each once.
+Set<String> placeholders(String text) => {for (final m in _placeholder.allMatches(text)) m[1]!};
+
+/// Names without a value stay as they are, so nothing goes missing unseen.
+String fillPlaceholders(String text, Map<String, String> values) =>
+    text.replaceAllMapped(_placeholder, (m) => (values[m[1]] ?? '').trim().isEmpty ? m[0]! : values[m[1]]!.trim());
+
 const _statusNames = {'needs_manual': 'Ready to post', 'pending_approval': 'Awaiting approval'};
 String statusName(String value) => _statusNames[value] ?? humanize(value);
 

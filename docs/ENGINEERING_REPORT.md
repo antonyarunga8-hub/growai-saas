@@ -84,7 +84,7 @@ Sign in, register and reset; home; calendar, post, post editor; studio, tool, hi
 
 | Check | Result |
 |---|---|
-| Unit and integration (Vitest, real PostgreSQL) | 114 tests in 9 files; passed locally |
+| Unit and integration (Vitest, real PostgreSQL) | 132 tests in 10 files; passed locally |
 | Browser (Playwright, Edge, production build) | 14 tests; passed locally, including every screen on desktop and at 375 px |
 | Types, lint, production build | Clean |
 | Flutter analyze and tests (CI) | Passed on earlier commits with 17 tests. Now 23; result for e1d5166 not known |

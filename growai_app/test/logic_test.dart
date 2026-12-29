@@ -4,6 +4,11 @@ import 'package:growai_app/forms.dart';
 import 'package:growai_app/screens/studio.dart';
 
 void main() {
+  test('template placeholders are filled in, and empty ones stay', () {
+    const text = 'Hi {{name}}, {{ offer }} ends {{date}}. {{name}}!';
+    expect(placeholders(text), {'name', 'offer', 'date'});
+    expect(fillPlaceholders(text, {'name': r'Ada $1', 'offer': ' 10% ', 'date': ''}), r'Hi Ada $1, 10% ends {{date}}. Ada $1!');
+  });
   test('money survives a round trip through the form', () {
     final field = {'name': 'valueCents', 'type': 'money', 'default': 0};
     expect(fieldInput(field, 125050), '1250.50');

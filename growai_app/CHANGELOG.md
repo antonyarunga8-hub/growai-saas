@@ -14,10 +14,17 @@ Taken from the git history. None of these versions has been released in a store.
 - Optional reminders made on the phone. They never show the text of a post
 - Activity log, earlier versions of records, and approvals
 - App icon and launch screen
+- Choosing a post's image from the media library
+- Objectives, and progress on campaigns
+- Filling in a template's placeholders when starting a draft
+- A question before the first AI request, and **Report** under AI results
 
 ### Changed
 
 - Large files are sent in parts
+- Deleting the account asks for the password
+- A workspace made on the phone uses the phone's time zone
+- The link to plans and prices is gone
 
 ### For developers
 

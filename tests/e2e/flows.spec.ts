@@ -254,3 +254,25 @@ test("a guided tour walks real screens, stops, and continues where it stopped", 
   await page.goto("/dashboard/help");
   await expect(page.getByText("1 of 12")).toBeVisible();
 });
+
+test("contacts are imported from a file after a check, and a template's blanks are filled in", async ({ page }) => {
+  await register(page, "Import");
+  await onboard(page);
+  await page.goto("/dashboard/crm/contacts");
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.locator("input[type=file]").setInputFiles({ name: "people.csv", mimeType: "text/csv", buffer: Buffer.from("Name,Email\nAda,ada@example.test\nBroken,nope\n") });
+  await expect(page.getByText("1 contact will be added")).toBeVisible();
+  await expect(page.getByText("Row 3. Email: is not valid")).toBeVisible();
+  await page.getByRole("button", { name: "Add 1 contact" }).click();
+  await expect(page.getByText("1 contact added")).toBeVisible();
+  await page.getByRole("button", { name: "Close", exact: true }).last().click();
+  await expect(page.getByRole("button", { name: "Ada", exact: true })).toBeVisible();
+
+  const { id } = await call(page, "r/templates", "POST", { name: "Launch", body: "Meet {{product}}, {{offer}}" });
+  await page.goto(`/dashboard/cms/templates?id=${id}`);
+  await page.getByRole("button", { name: "Start a draft from this" }).click();
+  await page.getByLabel("Product").fill("the freezer guide");
+  await page.getByRole("button", { name: "Create the draft" }).click();
+  await page.waitForURL("**/cms/content?id=*");
+  await expect(page.getByText("Meet the freezer guide, {{offer}}").first()).toBeVisible();
+});

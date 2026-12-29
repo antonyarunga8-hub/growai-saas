@@ -1,12 +1,14 @@
 "use client";
 import { useDeferredValue, useState, type DragEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { Columns3, Download, ExternalLink, List, Plus, Search } from "lucide-react";
+import { Columns3, Download, ExternalLink, List, Plus, Search, Upload } from "lucide-react";
 import { api, useApi } from "@/lib/client";
 import { RESOURCES, type Field as FieldDef, type ResourceDef } from "@/lib/resources/definitions";
-import { Async, BusyButton, copy, day, Empty, humanize, Modal, money, Note, num, Pager, relative, Status, Table, useAction, useFeedback } from "./kit";
+import { Async, BusyButton, copy, day, Empty, Field, humanize, Modal, money, Note, num, Pager, relative, Status, Table, useAction, useFeedback } from "./kit";
 import { RecordForm, type Row } from "./record-form";
+import { ContactImport } from "./contact-import";
 import { ContentReview } from "./content-review";
+import { fillPlaceholders, placeholders } from "@/lib/placeholders";
 import { useMe } from "./shell";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -90,14 +92,16 @@ function Details({ def, row, onEdit, onDeleted, onChanged, currency }: { def: Re
   const remove = async () => { if (await confirm({ title: `Delete ${titleOf(def, row)}?`, body: "This cannot be undone. Records linked to it stay, without the link.", action: "Delete" })) { if (await run("delete", () => api(`r/${def.key}/${row.id}`, "DELETE"), `${def.label} deleted`)) onDeleted(); } };
   const share = def.key === "affiliates" ? `/go/${row.code}` : def.key === "landing-pages" && row.published ? `/c/${row.slug}` : def.key === "knowledge" && row.published && row.slug ? `/docs/${row.slug}` : null;
   const router = useRouter();
-  const useTemplate = () => run("use", async () => { const c = await api<Row>("r/content", "POST", { title: row.name, body: row.body, platform: row.platform }); router.push(`/dashboard/cms/content?id=${c.id}`); });
+  const blanks = def.key === "templates" ? placeholders(String(row.body ?? "")) : [], [filling, setFilling] = useState(false), [values, setValues] = useState<Record<string, string>>({});
+  const startDraft = () => run("use", async () => { const c = await api<Row>("r/content", "POST", { title: row.name, body: fillPlaceholders(String(row.body ?? ""), values), platform: row.platform }); router.push(`/dashboard/cms/content?id=${c.id}`); });
   return (
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {permissions.write && <><Button size="sm" onClick={onEdit}>Edit</Button><BusyButton size="sm" variant="outline" busy={busy === "delete"} onClick={remove}>Delete</BusyButton></>}
-        {permissions.write && def.key === "templates" && <BusyButton size="sm" variant="outline" busy={busy === "use"} onClick={useTemplate}>Start a draft from this</BusyButton>}
+        {permissions.write && def.key === "templates" && <BusyButton size="sm" variant="outline" busy={busy === "use"} onClick={() => (blanks.length ? setFilling(true) : startDraft())}>Start a draft from this</BusyButton>}
         {share && <><Button size="sm" variant="outline" onClick={() => copy(window.location.origin + share).then(() => toast("Link copied"))}>Copy link</Button><a href={share} target="_blank" className="inline-flex items-center gap-1.5 px-2 text-xs text-violet-400 hover:underline">Open <ExternalLink size={12} /></a></>}
       </div>
+      {filling && <form className="mb-6 space-y-3 rounded-lg border border-zinc-800 p-4" onSubmit={(e) => { e.preventDefault(); void startDraft(); }}><p className="text-sm text-zinc-400">Fill in what changes. Anything you leave empty stays in the draft for later.</p>{blanks.map((b) => <Field key={b} label={humanize(b)}>{(id) => <Input id={id} maxLength={500} value={values[b] ?? ""} onChange={(e) => setValues({ ...values, [b]: e.target.value })} />}</Field>)}<div className="flex gap-2"><BusyButton type="submit" size="sm" busy={busy === "use"}>Create the draft</BusyButton><Button type="button" size="sm" variant="ghost" onClick={() => setFilling(false)}>Cancel</Button></div></form>}
       <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">{def.fields.map((f) => <div key={f.name} className={f.type === "long" ? "sm:col-span-2" : ""}><dt className="text-xs text-zinc-500">{f.label}</dt><dd className="mt-1 text-sm text-zinc-200 [&_.line-clamp-2]:line-clamp-none"><Cell f={f} row={row} currency={currency} /></dd></div>)}</dl>
       {def.key === "campaigns" && permissions.read && <CampaignProgress id={row.id} updated={row.updatedAt as string} />}
       {def.key === "content" && <ContentReview id={row.id} onChanged={onChanged} />}
@@ -114,6 +118,7 @@ export function ResourceView({ resource, filter, preferBoard, initialId }: { res
   const { run } = useAction();
   const [q, setQ] = useState(""); const search = useDeferredValue(q);
   const [state, setState] = useState(""); const [page, setPage] = useState(1);
+  const [importing, setImporting] = useState(false);
   const [board, setBoard] = useState(Boolean(preferBoard && def.board));
   const [open, setOpen] = useState<{ row: Row; edit: boolean } | "new" | null>(null);
   const statusField = def.fields.find((f) => f.name === def.board);
@@ -136,8 +141,10 @@ export function ResourceView({ resource, filter, preferBoard, initialId }: { res
         <div className="flex-1" />
         {def.board && <Button variant="outline" size="icon" aria-label={board ? "Show as list" : "Show as board"} title={board ? "Show as list" : "Show as board"} onClick={() => { setBoard(!board); setPage(1); setState(""); }}>{board ? <List size={16} /> : <Columns3 size={16} />}</Button>}
         <a href={`/api/v1/r/${resource}?${new URLSearchParams({ ...filter, ...(search && { q: search }), format: "csv" })}`} download aria-label="Download as CSV" title="Download as CSV" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-700 text-zinc-300 hover:bg-zinc-800"><Download size={16} /></a>
+        {resource === "contacts" && permissions.write && <Button variant="outline" onClick={() => setImporting(true)}><Upload size={16} />Import</Button>}
         {permissions.write && <Button onClick={() => setOpen("new")}><Plus size={16} />Add {def.label.toLowerCase()}</Button>}
       </div>
+      {resource === "contacts" && <ContactImport open={importing} onClose={() => setImporting(false)} onDone={refresh} />}
       <Async of={list}>{(d) => d.total === 0 && !board
         ? filtered ? <Empty title="Nothing matches that search" action={<Button variant="outline" onClick={() => { setQ(""); setState(""); }}>Clear filters</Button>} /> : <Empty title={`No ${def.plural.toLowerCase()} yet`} action={permissions.write && <Button onClick={() => setOpen("new")}>Add {def.label.toLowerCase()}</Button>}>{def.empty}</Empty>
         : board ? <><Board def={def} items={d.items} canWrite={permissions.write} currency={workspace.currency} onOpen={(row) => setOpen({ row, edit: false })} onMove={move} />{d.total > d.items.length && <Note className="mt-3">Showing the first {d.items.length} of {d.total}. Switch to the list to see all of them.</Note>}</>

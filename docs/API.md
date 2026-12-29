@@ -66,9 +66,9 @@ Cookie-authenticated writes from another site are refused. There are no CORS hea
 
 ## Rate limits
 
-Signed-in requests share 300 a minute per user, unless the tables below give an endpoint its own limit. Those are counted per user and exact address. Public endpoints count per visitor address. There is no `Retry-After` header; wait for the period to pass.
+Signed-in requests share 300 a minute per user, unless the tables below give an endpoint its own limit. Those are counted per user and exact address. Public endpoints count per visitor address. There is no `Retry-After` header; wait for the period to pass. A JSON body can be at most 2 MB (`too_large`).
 
-Further limits: 10 password sign-ins per email in 15 minutes, 3 reset emails per address an hour, 20 AI runs per user a minute, and the plan's daily AI allowance.
+Further limits: in 15 minutes, 10 password sign-ins per account from one address, 100 from one address and 200 per account, 3 reset emails per address an hour, 20 AI runs per user a minute, and the plan's daily AI allowance.
 
 ## Pages of results
 
@@ -110,7 +110,7 @@ Paths are under `/api/v1`. "Signed in" means any member, but not an API key. A l
 | POST `/auth/verify` | public, 20/h | Confirm an email address |
 | POST, DELETE `/auth/token` | public, 60/h | Phone sign-in and renewal; sign-out |
 | GET, PATCH `/me` | signed in | Profile, workspace, permissions and limits; change name, time zone, notification choices |
-| DELETE `/me` | signed in, 5/h | Delete the account. Body: `confirmEmail` |
+| DELETE `/me` | signed in, 5/h | Delete the account. Body: `confirmEmail`, and `password` when the account has one (`password_required`) |
 | GET `/me/export` | signed in, 5/h | Download your data as JSON |
 | POST `/me/password` | signed in, 5 per 15 min | Change the password and sign out everywhere |
 | GET, POST `/me/mfa` | signed in; POST 20 per 15 min | Two-step sign-in: `start`, `confirm`, `disable` |
@@ -177,6 +177,7 @@ Paths are under `/api/v1`. "Signed in" means any member, but not an API key. A l
 | GET, POST `/analytics` | read; write | Overview for `days` (7 to 365); add figures by hand or from CSV |
 | GET, POST `/reports` | review; write, 30 per 10 min | List; create |
 | GET, DELETE `/reports/[id]` | review; write | Read, or `format=csv`; delete |
+| POST `/crm/import` | write, 20 per 10 min | Add contacts from `csv` text. `dryRun: true` only checks |
 | GET `/crm/overview` | read | Stages, pipelines, top customers |
 | GET `/segments/[id]/contacts` | read | Contacts that match now. Paged |
 | GET, POST `/competitors` | read; write, 30 per 10 min | Comparison; `sync` or `record` |

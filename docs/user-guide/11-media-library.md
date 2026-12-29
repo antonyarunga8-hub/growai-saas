@@ -29,7 +29,7 @@ The pictures show example records. This is the library before the first upload:
 5. If you chose anything but **I made it**, add **Licence details** and the date in **Rights end on**.
 6. Pick a **Campaign** if the file belongs to one, and choose **Save**.
 
-These notes are a record for you and your team. They do not prove that you have the rights.
+These notes are a record for you and your team. They do not prove that you have the rights. If **Rights end on** has a date, the image cannot be scheduled for a time after it.
 
 ## Find a file (web)
 
@@ -42,7 +42,7 @@ Use the search box, or filter by type (**Images**, **Videos**, **Documents**) or
 
 Result: the image is attached to the post, and it gets a public link so that the social network can fetch it. Anyone with that link can open the image.
 
-On the phone, paste the public link of an image into **Image link**, under **More options** in the post editor. You make the link on the web, as below.
+On the phone, open **More options** in the post editor and choose from the library, or paste a public link into **Image link**.
 
 ## Share a file with a public link (web)
 
@@ -68,7 +68,7 @@ Media is under **More**. The phone shows the newest 60 files. **Upload image** t
 
 - Only images can be attached to posts. Post videos on the platform yourself, with a reminder from the [content calendar](06-content-calendar.md).
 - There is no image or video editing.
-- The date in **Rights end on** is only a note. GrowAI does not warn you when it passes.
+- GrowAI does not notify you when the date in **Rights end on** passes. It refuses new posts after that date.
 - GrowAI does not make images.
 
 ## If something goes wrong

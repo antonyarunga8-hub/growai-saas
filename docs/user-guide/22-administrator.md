@@ -63,7 +63,7 @@ See [Deployment](../../DEPLOYMENT.md), [Integrations](../INTEGRATIONS.md) and [O
 3. Set **Plan**, **Platform access** or **Suspended**.
 4. Type a **Reason**. It goes in the audit log. Select **Save**.
 
-A suspended person is signed out everywhere and cannot sign in. In the list they are shown as "Rejected". Posts already scheduled in their workspaces still go out. You cannot change your own access.
+A suspended person is signed out everywhere and cannot sign in. In the list they are shown as "Suspended". Automatic posts in workspaces they own fail instead of going out. You cannot change your own access.
 
 You cannot change the plan of someone with a Stripe subscription. They do that themselves under **Settings**, **Plan and billing**.
 
@@ -74,9 +74,9 @@ You cannot change the plan of someone with a Stripe subscription. They do that t
 
 | Switch | When off |
 |---|---|
-| New registrations | Nobody can register with email and password. New people can still join with Google, if Google sign-in is set up |
+| New registrations | Nobody new can register, by email or with Google |
 | AI generation | All AI requests are refused |
-| Automatic publishing | Automatic posts wait and go out after you turn it on again. Reminders continue. A post for which someone selects **Try again** is still sent |
+| Automatic publishing | Automatic posts wait and go out after you turn it on again. Reminders continue, and **Try again** also waits |
 
 ## Announce something
 
@@ -86,7 +86,7 @@ In **Operations**, **Announcements**, type a title and message, choose 1, 7 or 3
 
 **Operations** also shows:
 
-- **Jobs that gave up:** background work that failed for good, with its error. **Retry** queues it again. This helps for email and syncs. It does not resend a failed post or automation run. Someone in the workspace must use **Try again** on the post, or **Retry** under **Automations**.
+- **Jobs that gave up:** background work that failed for good, with its error. **Retry** queues it again. This works for email, syncs and automation runs. A failed post is refused here: someone in the workspace must check the network and use **Try again** on the post.
 - **Publishing failures:** the last 30 failed posts and why.
 
 ## Answer support messages
