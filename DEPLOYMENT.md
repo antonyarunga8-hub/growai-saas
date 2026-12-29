@@ -49,7 +49,7 @@ Vercel refuses requests over 4.5 MB, so the apps send larger files in 4 MB parts
 ## 3b. Google Cloud Run
 
 ```bash
-gcloud builds submit --config cloudbuild.yaml --substitutions=_APP_URL=https://app.example.com,_REPO=europe-west1-docker.pkg.dev/PROJECT/growai
+gcloud builds submit --config cloudbuild.yaml --substitutions=_APP_URL=https://app.example.com,_SUPPORT_EMAIL=help@example.com,_REPO=europe-west1-docker.pkg.dev/PROJECT/growai
 ```
 
 1. **Migration:** create a Cloud Run job from the `worker` image with the command `npx prisma migrate deploy`. Run it before each release.

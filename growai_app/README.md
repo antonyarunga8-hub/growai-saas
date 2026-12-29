@@ -2,7 +2,7 @@
 
 A Flutter client for the same `/api/v1` the web app uses. Permissions, plan limits and publishing rules are decided by the server.
 
-> `flutter analyze` and the 17 tests pass in CI. The app has not yet been built for Android or iOS, or run on a phone. The API requests it sends are covered by `tests/integration/mobile.test.ts`.
+> `flutter analyze`, the 17 tests and a debug Android build pass in CI. The app has not yet been built for iOS or run on a phone. The API requests it sends are covered by `tests/integration/mobile.test.ts`.
 
 ## Set up
 

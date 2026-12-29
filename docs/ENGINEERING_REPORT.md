@@ -28,7 +28,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 
 ### Partially implemented
 
-- **Phone app.** Rewritten in full: about 30 screens, 17 tests. It passes `flutter analyze` and its tests in CI. It has **not been built for Android or iOS, or run on a phone**; the platform folders still have to be generated. The requests it sends are verified by `tests/integration/mobile.test.ts`. Some tasks open the web app instead.
+- **Phone app.** Rewritten in full: about 30 screens, 17 tests. It passes `flutter analyze` and its tests in CI. CI also compiles it for Android. It has **not been built for iOS or run on a phone**; `growai_app/tool/platforms.sh` adds the platform folders. The requests it sends are verified by `tests/integration/mobile.test.ts`. Some tasks open the web app instead.
 - **Unified inbox.** Comments only, on three platforms. No direct messages.
 - **Social and trend intelligence.** Topic gaps from competitors' public YouTube titles. No trend feed, because no permitted source was available.
 - **Payments for products.** Order requests are captured; payment is recorded by hand. Stripe covers GrowAI plans only.
@@ -87,7 +87,8 @@ Sign in, register and reset; home; calendar, post, post editor; studio, tool, hi
 | Flutter analyze and 17 tests (CI) | Passed |
 | Docker image builds (CI) | Both built |
 | The web checks above, repeated on Linux with Chromium (CI) | Passed |
-| Android and iOS builds, running on a phone | **Not run** |
+| Android debug build (CI) | Passed |
+| iOS build, running on a phone | **Not run** |
 | Load, penetration, screen reader | **Not run** |
 
 `npm audit` for production dependencies: 4 high, all in the Prisma command-line tool's configuration loader, which handles no web requests. The fix needs a major Prisma upgrade. Two critical ones are in the test runner only.

@@ -12,3 +12,5 @@ test-results
 playwright-report
 *.log
 *.md
+playwright.config.ts
+vitest.config.*
