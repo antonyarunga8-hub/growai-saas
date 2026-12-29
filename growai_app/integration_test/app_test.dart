@@ -31,7 +31,8 @@ void main() {
       while (what.evaluate().isEmpty && DateTime.now().isBefore(end)) {
         await tester.pump(const Duration(milliseconds: 200));
       }
-      expect(what, findsWidgets);
+      final seen = find.byType(Text).evaluate().map((e) => (e.widget as Text).data).whereType<String>().join(' | ');
+      expect(what, findsWidgets, reason: 'On the screen: $seen');
     }
 
     Future<void> shot(String name) async {
@@ -47,7 +48,11 @@ void main() {
     await shot('sign-in');
     await tester.enterText(find.widgetWithText(TextFormField, 'Email'), email);
     await tester.enterText(find.widgetWithText(TextFormField, 'Password'), password);
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(seconds: 1));
+    final signIn = find.widgetWithText(FilledButton, 'Sign in');
+    await tester.ensureVisible(signIn);
+    await tester.tap(signIn);
     await waitFor(find.byType(Shell));
     await settle();
     await shot('dashboard');

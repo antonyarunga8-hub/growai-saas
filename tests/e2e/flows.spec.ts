@@ -258,7 +258,7 @@ test("a guided tour walks real screens, stops, and continues where it stopped", 
 test("contacts are imported from a file after a check, and a template's blanks are filled in", async ({ page }) => {
   await register(page, "Import");
   await onboard(page);
-  await page.goto("/dashboard/crm/contacts");
+  await page.goto("/dashboard/crm/creator");
   await page.getByRole("button", { name: "Import", exact: true }).click();
   await page.locator("input[type=file]").setInputFiles({ name: "people.csv", mimeType: "text/csv", buffer: Buffer.from("Name,Email\nAda,ada@example.test\nBroken,nope\n") });
   await expect(page.getByText("1 contact will be added")).toBeVisible();
