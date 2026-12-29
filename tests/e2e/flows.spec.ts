@@ -151,8 +151,13 @@ test("a photo too big for one request uploads in parts and opens again", async (
   page.on("request", (r) => { if (r.url().includes("/media/parts")) sizes.push(Number(new URL(r.url()).searchParams.get("part"))); });
   const buffer = Buffer.alloc(9 * 1024 * 1024, 7);
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]).copy(buffer);
-  await page.locator("input[type=file]").setInputFiles({ name: "large.png", mimeType: "image/png", buffer });
-  await expect(page.getByText("File uploaded")).toBeVisible({ timeout: 30_000 }); // 9 MB on a slow machine
+  // Through the button, as a person does. The hidden input is there before the page listens to it.
+  await expect(page.getByText("Your library is empty")).toBeVisible();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await (await chooser).setFiles({ name: "large.png", mimeType: "image/png", buffer });
+  await expect.poll(() => sizes.length, { timeout: 30_000 }).toBe(3);
+  await expect(page.getByText("File uploaded")).toBeVisible({ timeout: 30_000 });
   expect(sizes).toEqual([0, 1, 2]);
   const { items } = await call(page, "media");
   const file = await page.request.get(`/api/v1/media/${items[0].id}`);
