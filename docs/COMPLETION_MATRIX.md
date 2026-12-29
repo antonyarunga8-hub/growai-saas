@@ -27,7 +27,7 @@ Every module here stores its records in PostgreSQL through migrations, checks th
 |---|---|---|---|---|
 | Accounts, sign-in, recovery | Complete and verified | Register, sign in, reset, two-step, limits, delete | Reset by real email; Google sign-in | Yes, without Google |
 | Workspaces, team, roles | Complete and verified | Invite, accept, seats, limits by role, clients leaving | Ownership cannot be transferred | View only |
-| Onboarding and guided tours | Complete and verified | A tour stopped and continued; progress kept | | Yes, as lists of steps |
+| Onboarding and guided tours | Implemented but not fully verified | A tour stopped and continued; progress kept | The fix for a lost last step awaits its CI result | Yes, as lists of steps |
 | Home | Complete and verified | Figures from records, next steps, empty state | | Shorter version |
 | 90-day plan | Complete and verified | Strategy, 13 weeks, brief, draft, schedule, measure, review | Scheduling from a brief makes a reminder, not automatic publishing | Yes, no month view or tasks tab |
 | Content calendar and approval | Complete and verified | Schedule, drag, approve, send back, repeat, record results | One post goes to one network | Yes, no dragging |
@@ -60,20 +60,20 @@ Direct messages, automatic video publishing, push notifications, advertising pur
 
 ## Evidence
 
-Commit `08f7236`, 29 December 2026.
+Commit `5c5d6f0`, 29 December 2026, unless a row says otherwise.
 
 | Check | Where | Result |
 |---|---|---|
 | Unit and integration, 135 tests, real PostgreSQL | CI | Passed |
-| Browser, 15 tests on the production build, every screen on desktop and at 375 px | CI | Passed |
+| Browser, 15 tests on the production build, every screen on desktop and at 375 px | CI | **14 of 15 passed.** The guided tour test failed: the last step could be lost when someone left the page at once. A fix is written; no CI result for it yet |
 | Types, lint, no high-risk known vulnerability in shipped packages | CI | Passed |
 | Both Docker images built, started and tried | CI | Passed |
 | Flutter analysis and 24 tests, including a small phone with large text and a tablet | CI | Passed |
 | Android release APK and app bundle, signed with a throwaway key, inspected | CI | Passed |
-| Pictures: 65 of the web, 21 of the phone app | CI | Taken and committed |
+| Pictures: 65 of the web, 21 each of the Android and iPhone app | CI | Taken and committed |
 | Android emulator: the whole app against a real server | CI | Passed: sign-in, 15 screens, a new contact, a tour, dark mode, sign-out |
-| iPhone simulator: the same run | CI | Signed in and opened 15 screens (commit `1aaee17`); a mistake in the test, since corrected, then stopped it. Not repeated yet: GitHub had no free Mac |
-| iOS release compiled for a real iPhone, unsigned | CI | No result yet, for the same reason |
+| iPhone simulator: the same run | CI | Passed, the same steps |
+| iOS release compiled for a real iPhone, unsigned | CI | Passed |
 | Physical phones, load, penetration test, screen readers | | **Not done** |
 
 ## Final status
@@ -82,11 +82,11 @@ Commit `08f7236`, 29 December 2026.
 |---|---|---|
 | Android implementation | Implemented but not fully verified | The whole app was run on an emulator. No physical phone has been tried |
 | Android release build | Implemented but not fully verified | Built and inspected in CI with a throwaway key. Needs the owner's identifier, upload key and server address |
-| iOS implementation | Implemented but not fully verified | The same code. Run in the simulator, see above. No physical iPhone has been tried |
-| iOS release build | Blocked by external dependency | No signed iOS build exists. It needs an Apple Developer membership |
+| iOS implementation | Implemented but not fully verified | The same code. The whole app was run in the simulator. No physical iPhone has been tried |
+| iOS release build | Blocked by external dependency | It compiles for a real iPhone in CI, unsigned. No signed build exists: that needs an Apple Developer membership |
 | Backend integration | Complete and verified | The phone app uses the same API and records as the web. Tested against a real server |
 | CRM and CMS on mobile | Implemented but not fully verified | Built on the same records. A contact was created on the running app; the rest rests on layout and API tests |
-| In-app tutorials | Complete and verified | Twelve tours on web and phone. Progress is stored on the server |
+| In-app tutorials | Implemented but not fully verified | Twelve tours on web and phone. Progress is stored on the server |
 | Security tests | Partially implemented | Automated tests for access, isolation, limits, sessions and uploads pass. No outside penetration test |
 | Play Store readiness | Blocked by external dependency | Developer account, identifier, key, live server, reviewed legal texts, tests on real phones |
 | App Store readiness | Blocked by external dependency | The same, with an Apple membership and signing |

@@ -6,11 +6,11 @@ export class RequestError extends Error {
 }
 // Responses are described by each caller; the API is the source of truth for shapes.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function api<T = any>(path: string, method = "GET", body?: unknown): Promise<T> {
+export async function api<T = any>(path: string, method = "GET", body?: unknown, /** Finishes even if the person leaves the page. For small bodies only. */ keepalive = false): Promise<T> {
   let res: Response;
   const raw = body instanceof FormData || body instanceof Blob;
   try {
-    res = await fetch(`/api/v1/${path}`, { method, headers: body === undefined || raw ? undefined : { "Content-Type": "application/json" }, body: raw ? body : body === undefined ? undefined : JSON.stringify(body) });
+    res = await fetch(`/api/v1/${path}`, { method, keepalive, headers: body === undefined || raw ? undefined : { "Content-Type": "application/json" }, body: raw ? body : body === undefined ? undefined : JSON.stringify(body) });
   } catch { throw new RequestError("You appear to be offline. Check your connection and try again.", 0); }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && !path.startsWith("auth/")) window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);

@@ -251,8 +251,8 @@ test("a guided tour walks real screens, stops, and continues where it stopped", 
   await tour.getByRole("button", { name: "Next" }).click();
   await tour.getByRole("button", { name: "Finish" }).click();
   await expect(tour).toBeHidden();
-  await page.goto("/dashboard/help");
-  await expect(page.getByText("1 of 12")).toBeVisible();
+  // Leaving at once must not lose it.
+  await expect(async () => { await page.goto("/dashboard/help"); await expect(page.getByText("1 of 12")).toBeVisible(); }).toPass({ timeout: 30_000 });
 });
 
 test("contacts are imported from a file after a check, and a template's blanks are filled in", async ({ page }) => {

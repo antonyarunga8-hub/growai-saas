@@ -18,7 +18,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const res = useApi<TourData>("tutorials"); const { reload } = res;
   const [at, setAt] = useState<{ tour: Tutorial; step: number } | null>(null);
   const [failed, setFailed] = useState(false);
-  const save = useCallback(async (t: Tutorial, step: number, status: string) => { try { await api("tutorials", "POST", { tutorialId: t.id, step, status }); setFailed(false); } catch { setFailed(true); } }, []);
+  const save = useCallback(async (t: Tutorial, step: number, status: string) => { try { await api("tutorials", "POST", { tutorialId: t.id, step, status }, true); setFailed(false); } catch { setFailed(true); } }, []);
   const go = useCallback((tour: Tutorial, step: number) => {
     setAt({ tour, step }); void save(tour, step, "started");
     const { href } = tour.steps[step];
