@@ -114,6 +114,32 @@ Status "Working" means that the screen was drawn from the real server while an a
 | [overview-tablet.jpg](09-analytics/overview-tablet.jpg) | Analytics from example figures typed in by hand | `/dashboard/analytics` | 820 × 1180 | Chromium, tablet | 2026-12-29 | Working |
 | [reports-desktop.jpg](09-analytics/reports-desktop.jpg) | Reports | `/dashboard/reports` | 1440 × 900 | Chromium, desktop | 2026-12-29 | Working |
 
+## Android and iOS apps
+
+| Picture | Shows | Screen | Size | Taken with | Date | Status |
+|---|---|---|---|---|---|---|
+| [android-ai-team.jpg](10-mobile/android-ai-team.jpg) | AI marketing team | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-analytics.jpg](10-mobile/android-analytics.jpg) | Analytics | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-automations.jpg](10-mobile/android-automations.jpg) | Automations | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-calendar.jpg](10-mobile/android-calendar.jpg) | Calendar | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-campaigns.jpg](10-mobile/android-campaigns.jpg) | Campaigns | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-cms-content.jpg](10-mobile/android-cms-content.jpg) | Content library | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-contact-form.jpg](10-mobile/android-contact-form.jpg) | Adding a contact | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-crm-contacts.jpg](10-mobile/android-crm-contacts.jpg) | Contacts | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-crm-overview.jpg](10-mobile/android-crm-overview.jpg) | CRM overview | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-dashboard-dark.jpg](10-mobile/android-dashboard-dark.jpg) | Home, dark appearance | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-dashboard.jpg](10-mobile/android-dashboard.jpg) | Home | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-empty-state.jpg](10-mobile/android-empty-state.jpg) | An empty list says so | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-media.jpg](10-mobile/android-media.jpg) | Media library | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-navigation.jpg](10-mobile/android-navigation.jpg) | Navigation | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-plan-reviews.jpg](10-mobile/android-plan-reviews.jpg) | Weekly review | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-plan.jpg](10-mobile/android-plan.jpg) | 90-day plan | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-security.jpg](10-mobile/android-security.jpg) | Two-step sign-in | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-settings.jpg](10-mobile/android-settings.jpg) | Settings | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-sign-in.jpg](10-mobile/android-sign-in.jpg) | Sign-in | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-tutorial-step.jpg](10-mobile/android-tutorial-step.jpg) | A step of a tour | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+| [android-tutorials.jpg](10-mobile/android-tutorials.jpg) | Guided tours | `Flutter app` | 1080 × 2400 px | Android 15 emulator, Pixel 7 | 2026-12-29 | Working |
+
 ## Security and administration
 
 | Picture | Shows | Screen | Size | Taken with | Date | Status |

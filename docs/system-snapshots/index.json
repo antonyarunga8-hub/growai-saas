@@ -480,6 +480,174 @@
   "date": "2026-12-29"
  },
  {
+  "file": "10-mobile/android-ai-team.jpg",
+  "about": "AI marketing team",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-analytics.jpg",
+  "about": "Analytics",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-automations.jpg",
+  "about": "Automations",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-calendar.jpg",
+  "about": "Calendar",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-campaigns.jpg",
+  "about": "Campaigns",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-cms-content.jpg",
+  "about": "Content library",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-contact-form.jpg",
+  "about": "Adding a contact",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-crm-contacts.jpg",
+  "about": "Contacts",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-crm-overview.jpg",
+  "about": "CRM overview",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-dashboard-dark.jpg",
+  "about": "Home, dark appearance",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-dashboard.jpg",
+  "about": "Home",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-empty-state.jpg",
+  "about": "An empty list says so",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-media.jpg",
+  "about": "Media library",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-navigation.jpg",
+  "about": "Navigation",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-plan-reviews.jpg",
+  "about": "Weekly review",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-plan.jpg",
+  "about": "90-day plan",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-security.jpg",
+  "about": "Two-step sign-in",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-settings.jpg",
+  "about": "Settings",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-sign-in.jpg",
+  "about": "Sign-in",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-tutorial-step.jpg",
+  "about": "A step of a tour",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
+  "file": "10-mobile/android-tutorials.jpg",
+  "about": "Guided tours",
+  "screen": "Flutter app",
+  "size": "1080 × 2400 px",
+  "device": "Android 15 emulator, Pixel 7",
+  "date": "2026-12-29"
+ },
+ {
   "file": "11-admin-security/activity-desktop.jpg",
   "about": "Workspace activity log",
   "screen": "/dashboard/settings/activity",
