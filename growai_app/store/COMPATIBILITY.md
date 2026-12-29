@@ -9,7 +9,7 @@ What has been tried, as of version 2.1.0 (build 3), 29 December 2026. **No physi
 | `compiled only` | CI builds it and nothing runs it |
 | `not tested` | Nothing |
 
-The status names the check that is set up. The first emulator, simulator and iOS build runs, for commit e1d5166, were still queued when this was written. **Until they pass in GitHub Actions, read those rows as "not tested".**
+The Android rows passed in GitHub Actions for commit `08f7236`. The iPhone simulator run was incomplete and the iOS release build had no result: see the [completion matrix](../../docs/COMPLETION_MATRIX.md#evidence) for the newest state.
 
 | Device or setting | Status | Where |
 |---|---|---|

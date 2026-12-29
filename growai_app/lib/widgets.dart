@@ -14,14 +14,20 @@ const violet = Color(0xFF6D28D9);
 
 ThemeData appTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final scheme = ColorScheme.fromSeed(seedColor: violet, brightness: brightness, surface: dark ? const Color(0xFF17171B) : Colors.white);
+  final soft = dark ? const Color(0xFF4C1D95) : const Color(0xFFEDE9FE), onSoft = dark ? const Color(0xFFEDE9FE) : const Color(0xFF4C1D95);
+  // The same violets as the web app. A scheme made from the seed alone comes out greyish.
+  final scheme = ColorScheme.fromSeed(
+    seedColor: violet, brightness: brightness, surface: dark ? const Color(0xFF17171B) : Colors.white,
+    primary: dark ? const Color(0xFFA78BFA) : violet, onPrimary: dark ? const Color(0xFF1E1033) : Colors.white,
+    primaryContainer: soft, onPrimaryContainer: onSoft, secondaryContainer: soft, onSecondaryContainer: onSoft,
+  );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
     scaffoldBackgroundColor: dark ? const Color(0xFF0C0C0F) : const Color(0xFFF9F9FB),
     appBarTheme: AppBarTheme(backgroundColor: dark ? const Color(0xFF0C0C0F) : const Color(0xFFF9F9FB), centerTitle: false, scrolledUnderElevation: 1),
     inputDecorationTheme: InputDecorationTheme(border: OutlineInputBorder(borderRadius: BorderRadius.circular(8))),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)))),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF7C3AED), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)))),
     outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)))),
   );
 }

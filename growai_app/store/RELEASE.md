@@ -13,7 +13,7 @@ Store rules were looked up on 29 December 2026. They change often, so open each 
 | App code, icons, launch screen | In the repository |
 | Play icon 512 × 512 and feature graphic 1024 × 500 | `store/play-icon.png`, `store/play-feature.png` |
 | Android and iOS project folders | Made by `tool/platforms.sh`; ignored by git |
-| Signed Android build, unsigned iOS build | Set up in CI with a throwaway key and the name `com.example`. Neither can be published. The result for commit e1d5166 was not known when this was written |
+| Signed Android build, unsigned iOS build | Android builds in CI with a throwaway key and the name `com.example`. For iOS see the [completion matrix](../../docs/COMPLETION_MATRIX.md#evidence). Neither can be published |
 | Screenshots | None ready. `docs/system-snapshots` is for evidence: its AI answers come from a stand-in, and the iPhone size is not the one Apple asks for |
 | Production server with HTTPS | **Owner** |
 | Store identifier, upload key, Apple and Google developer accounts | **Owner** |

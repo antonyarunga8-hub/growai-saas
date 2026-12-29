@@ -31,7 +31,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 
 ### Partially implemented
 
-- **Phone app.** Version 2.1.0, covering most of the web app; some tasks open the web instead. It has 23 tests. CI is set up to build a signed Android release and an unsigned iOS release, and a second workflow to run the app on an emulator and a simulator. For commit e1d5166 those runs were still queued on 29 December. It has **not been run on a physical phone**: see [compatibility](../growai_app/store/COMPATIBILITY.md). The requests it sends are verified by `tests/integration/mobile.test.ts`.
+- **Phone app.** Version 2.1.0, covering most of the web app; some tasks open the web instead. It has 24 tests. CI builds an Android release and runs the whole app on an emulator against a real server; the iOS results are in the [completion matrix](COMPLETION_MATRIX.md#evidence). It has **not been run on a physical phone**: see [compatibility](../growai_app/store/COMPATIBILITY.md). The requests it sends are verified by `tests/integration/mobile.test.ts`.
 - **Unified inbox.** Comments only, on three platforms. No direct messages.
 - **Social and trend intelligence.** Topic gaps from competitors' public YouTube titles. No trend feed, because no permitted source was available.
 - **Payments for products.** Order requests are captured; payment is recorded by hand. Stripe covers GrowAI plans only.
@@ -84,18 +84,19 @@ Sign in, register and reset; home; calendar, post, post editor; studio, tool, hi
 
 | Check | Result |
 |---|---|
-| Unit and integration (Vitest, real PostgreSQL) | 132 tests in 10 files; passed locally |
-| Browser (Playwright, Edge, production build) | 14 tests; passed locally, including every screen on desktop and at 375 px |
+| Unit and integration (Vitest, real PostgreSQL) | 135 tests in 10 files; passed in CI |
+| Browser (Playwright, Chromium, production build) | 15 tests; passed in CI, including every screen on desktop and at 375 px |
 | Types, lint, production build | Clean |
-| Flutter analyze and tests (CI) | Passed on earlier commits with 17 tests. Now 23; result for e1d5166 not known |
-| Docker image builds (CI) | Both built on earlier commits |
-| The web checks above, repeated on Linux with Chromium (CI) | Passed on earlier commits; result for e1d5166 not known |
-| Android build (CI) | Debug build passed on earlier commits; signed release build not known |
-| iOS build, Android emulator, iOS simulator (CI) | Set up; result not known |
+| Flutter analyze and tests (CI) | 24 tests; passed |
+| Docker image builds (CI) | Both built, started and tried |
+| The web checks above, repeated on Linux with Chromium (CI) | Passed for 08f7236 |
+| Android build (CI) | Release APK and app bundle built, signed with a throwaway key |
+| Android emulator, whole app against a real server (CI) | Passed for 08f7236 |
+| iOS simulator and iOS release build (CI) | See the [completion matrix](COMPLETION_MATRIX.md#evidence) |
 | Running on a physical phone | **Not run** |
 | Load, penetration, screen reader | **Not run** |
 
-Commit e1d5166 raised the packages with known vulnerabilities, and CI now fails when a shipped package has a high one. Its result for that commit is not known yet.
+CI fails when a shipped package has a known high-risk vulnerability. It has none now.
 
 ## Security
 

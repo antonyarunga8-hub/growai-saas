@@ -127,6 +127,7 @@ void main() {
     expect(((tours['progress'] as List).first as Json)['step'], 1);
     await back();
 
+    await tester.tap(find.text('Home'));
     await session.setTheme(ThemeMode.dark);
     await settle();
     await shot('dashboard-dark');
