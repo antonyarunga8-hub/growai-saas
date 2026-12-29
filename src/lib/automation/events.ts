@@ -11,7 +11,7 @@ export async function emitEvent(workspaceId: string, trigger: Trigger, eventKey:
   for (const w of workflows) {
     if (!matches(w.conditions as unknown as WorkflowCondition[], payload)) continue;
     const { count } = await prisma.workflowRun.createMany({
-      data: [{ workspaceId, workflowId: w.id, eventKey, payload: json(payload), status: w.requireApproval ? "awaiting_approval" : "queued" }],
+      data: [{ workspaceId, workflowId: w.id, eventKey, payload: json(payload), actions: json(w.actions), status: w.requireApproval ? "awaiting_approval" : "queued" }],
       skipDuplicates: true,
     });
     if (!count) continue;

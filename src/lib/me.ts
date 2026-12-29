@@ -14,7 +14,7 @@ export async function mePayload(ctx: Ctx) {
   ]);
   const { id, name, email, image, emailVerified, platformRole, timezone, onboardedAt, notificationPreferences } = ctx.user;
   return {
-    user: { id, name, email, image, emailVerified, platformRole, timezone, onboardedAt, notificationPreferences, hasPassword: Boolean(ctx.user.passwordHash) },
+    user: { id, name, email, image, emailVerified, platformRole, timezone, onboardedAt, notificationPreferences, hasPassword: Boolean(ctx.user.passwordHash), mfa: Boolean(ctx.user.mfaEnabledAt) },
     notificationCategories: NOTIFICATION_CATEGORIES.map((key) => ({ key, emailDefault: DEFAULT_EMAIL[key] })),
     workspace: ctx.workspace, role: ctx.role, plan: ctx.plan, limits: ctx.limits, unread,
     permissions: Object.fromEntries((["review", "read", "write", "approve", "manage", "owner"] as const).map((a) => [a, can(ctx.role, a)])),

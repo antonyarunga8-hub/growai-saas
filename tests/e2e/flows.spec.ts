@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { call, onboard, PASSWORD, register, unique } from "./helpers";
 import { E2E_ORIGIN } from "../env";
+import { totp } from "../../src/lib/mfa";
 
 test("a new creator signs up, generates a caption, schedules it and records that it was posted", async ({ page }) => {
   await register(page, "Amina");
@@ -152,4 +153,98 @@ test("a photo too big for one request uploads in parts and opens again", async (
   const { items } = await call(page, "media");
   const file = await page.request.get(`/api/v1/media/${items[0].id}`);
   expect((await file.body()).equals(buffer)).toBe(true);
+});
+
+test("the AI team's work waits for approval, then is carried out", async ({ page }) => {
+  await register(page, "Team");
+  await onboard(page);
+  await page.goto("/dashboard/team");
+  await page.getByRole("button", { name: "Write copy" }).click();
+  await page.getByLabel("Details").fill("Announce the freezer guide");
+  await page.getByRole("button", { name: "Assign", exact: true }).click();
+  const drawer = page.getByRole("dialog", { name: "Assignment" });
+  await expect(drawer.getByText("Awaiting approval")).toBeVisible({ timeout: 45_000 });
+  expect((await call(page, "r/content")).total).toBe(0);
+  await drawer.getByRole("checkbox").first().uncheck();
+  await drawer.getByRole("button", { name: /^Carry out/ }).click();
+  await expect(drawer.getByText("Completed", { exact: true })).toBeVisible();
+  await expect(drawer.getByText("Declined", { exact: true })).toHaveCount(1);
+  expect((await call(page, "r/content")).total).toBe(2);
+});
+
+test("a 90-day plan goes from strategy to a scheduled post", async ({ page }) => {
+  await register(page, "Plan");
+  await onboard(page);
+  await page.goto("/dashboard/plan");
+  await page.getByRole("button", { name: "Create a 90-day plan" }).click();
+  await page.getByRole("dialog").getByLabel("Name").fill("Spring");
+  await page.getByRole("dialog").getByRole("button", { name: /^Add 90-day plan/ }).click();
+  await expect(page).toHaveURL(/tab=strategy/);
+  await page.getByRole("button", { name: /^Add pillar|^Add content pillar/ }).first().click();
+  await page.getByRole("dialog").getByLabel("Name").fill("Quick meals");
+  await page.getByRole("dialog").getByRole("button", { name: /^Add / }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.getByRole("button", { name: "Channels", exact: true }).click();
+  await page.getByRole("button", { name: "Add channel" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Add channel" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.reload();
+  await page.getByRole("button", { name: "Calendar", exact: true }).click();
+  await page.getByRole("button", { name: "Lay out 13 weeks" }).click();
+  await page.getByRole("button", { name: /Quick meals: idea needed/ }).last().click();
+  const drawer = page.getByRole("dialog", { name: "Content brief" });
+  await drawer.getByRole("button", { name: "Edit" }).click();
+  await drawer.getByLabel("Caption").fill("Cook once, eat three times.");
+  await drawer.getByRole("button", { name: "Save changes" }).click();
+  await drawer.getByRole("button", { name: "Create the draft" }).click();
+  await drawer.getByRole("button", { name: "Schedule", exact: true }).click();
+  await drawer.locator("form").getByRole("button", { name: "Schedule" }).click();
+  await expect(drawer.getByText("Scheduled", { exact: true })).toBeVisible();
+  const { items } = await call(page, "posts");
+  expect(items[0]).toMatchObject({ content: "Cook once, eat three times.", status: "scheduled" });
+});
+
+test("two-step sign-in asks for a code and accepts it", async ({ page }) => {
+  const email = await register(page, "Mfa");
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await page.waitForURL("**/dashboard");
+  await page.goto("/dashboard/settings/security");
+  await page.getByLabel("Your password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Set up" }).click();
+  const secret = await page.locator("code").innerText(), step = Math.floor(Date.now() / 30_000);
+  await page.getByLabel("Code from the app").fill(totp(secret, step - 1));
+  await page.getByRole("button", { name: "Turn on" }).click();
+  await expect(page.getByText("Save these recovery codes")).toBeVisible();
+  await page.getByRole("button", { name: "Sign out" }).first().click();
+  await page.waitForURL(`${E2E_ORIGIN}/`);
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel("Code").fill("000000");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "not correct" })).toBeVisible();
+  await page.getByLabel("Code").fill(totp(secret, Math.floor(Date.now() / 30_000)));
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL("**/dashboard");
+});
+
+test("a guided tour walks real screens, stops, and continues where it stopped", async ({ page }) => {
+  await register(page, "Tour");
+  await onboard(page);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  const tour = page.getByRole("dialog", { name: /^Tour/ });
+  await expect(tour.getByText("step 1 of 5")).toBeVisible();
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("[data-tour-on]")).toHaveText("90-day plan");
+  await tour.getByRole("button", { name: "Next" }).click();
+  await tour.getByRole("button", { name: "Next" }).click();
+  await expect(page).toHaveURL(/settings\/workspace/);
+  await tour.getByRole("button", { name: "Close the tour" }).click();
+  await expect(tour).toBeHidden();
+  await page.goto("/dashboard/help");
+  await page.getByRole("button", { name: "Continue from step 4" }).click();
+  await tour.getByRole("button", { name: "Next" }).click();
+  await tour.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByText("1 of 12")).toBeVisible();
 });

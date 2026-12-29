@@ -9,7 +9,7 @@ import { emitEvent } from "@/lib/automation/events";
 
 export const GET = route({ can: "review" }, async ({ ctx, params }) => {
   const record = await getRecord(getResource("content", ctx, "read"), ctx, params.id);
-  return { record, versions: await prisma.contentVersion.findMany({ where: { contentItemId: record.id }, orderBy: { version: "desc" }, take: 100 }) };
+  return { record, reviews: await prisma.contentReview.findMany({ where: { contentItemId: record.id }, orderBy: { createdAt: "desc" }, take: 100 }), versions: await prisma.contentVersion.findMany({ where: { contentItemId: record.id }, orderBy: { version: "desc" }, take: 100 }) };
 });
 
 const MOVES: Record<string, { from: string[]; to: string; needs: Action }> = {
@@ -41,10 +41,14 @@ export const POST = route({ can: "review", body }, async ({ ctx, params, body })
     data: { status: move.to, reviewNote: body.note ?? null, ...(body.action === "approve" ? { approvedById: ctx.user.id, approvedAt: new Date() } : {}) },
   });
   if (!count) throw new ApiError(409, `Content that is ${String(item.status).replace("_", " ")} cannot do that`, "invalid_state");
+  await prisma.contentReview.create({ data: { contentItemId: item.id, action: body.action, version: item.version as number, note: body.note, createdById: ctx.user.id } });
   const href = `/dashboard/cms/content?id=${item.id}`;
   if (body.action === "submit") {
     await notifyWorkspace(ctx.workspace.id, { category: "publishing", title: `Review requested: ${item.title}`, href }, ["OWNER", "ADMIN", "CLIENT"]);
     await emitEvent(ctx.workspace.id, "content.submitted", `content:${item.id}:${item.version}`, { contentItemId: item.id, title: item.title, platform: item.platform });
-  } else if (move.needs === "approve") await notifyWorkspace(ctx.workspace.id, { category: "publishing", title: `${body.action === "approve" ? "Approved" : "Changes requested"}: ${item.title}`, body: body.note, href }, ["OWNER", "ADMIN", "EDITOR"]);
+  } else if (move.needs === "approve") {
+    if (body.action === "approve") await emitEvent(ctx.workspace.id, "content.approved", `content-approved:${item.id}:${item.version}`, { contentItemId: item.id, title: item.title, platform: item.platform });
+    await notifyWorkspace(ctx.workspace.id, { category: "publishing", title: `${body.action === "approve" ? "Approved" : "Changes requested"}: ${item.title}`, body: body.note, href }, ["OWNER", "ADMIN", "EDITOR"]);
+  }
   return getRecord(def, ctx, item.id);
 });

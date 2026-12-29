@@ -3,7 +3,7 @@ import { E2E_ORIGIN } from "./tests/env";
 
 export default defineConfig({
   testDir: "tests/e2e", testMatch: "*.spec.ts", workers: 1, timeout: 90_000, retries: 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: process.env.CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
   // Locally, use the Edge that Windows ships with; CI installs Chromium.
   use: { ...devices["Desktop Chrome"], baseURL: E2E_ORIGIN, channel: process.env.CI ? undefined : "msedge", trace: "retain-on-failure", timezoneId: "Africa/Nairobi" },
   // Never reuse a running server: it could be another project on the same port.

@@ -1,8 +1,11 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Plus, Trash2 } from "lucide-react";
 import { api, useApi } from "@/lib/client";
 import type { ACTION_LABELS, RECIPES, TRIGGERS, Trigger, WorkflowAction, WorkflowCondition } from "@/lib/automation/definitions";
+import { ROLES } from "@/lib/ai/team";
+import { CONTACT_STAGES } from "@/lib/resources/definitions";
 import { Async, BusyButton, Empty, Field, humanize, Modal, Note, PageHeader, relative, Section, Status, Table, Toggle, useAction, useFeedback } from "../kit";
 import { Requires, useMe } from "../shell";
 import { Button } from "../ui/button";
@@ -12,8 +15,9 @@ import { Textarea } from "../ui/textarea";
 
 interface Flow { id?: string; name: string; trigger: Trigger; conditions: WorkflowCondition[]; actions: WorkflowAction[]; enabled: boolean; requireApproval: boolean; _count?: { runs: number } }
 interface Run { id: string; status: string; error: string | null; createdAt: string; log: unknown; workflow: { name: string } }
-interface Data { items: Flow[]; runs: Run[]; triggers: typeof TRIGGERS; actions: typeof ACTION_LABELS; operators: string[]; recipes: typeof RECIPES }
-const BLANK: Record<WorkflowAction["type"], WorkflowAction> = { notify: { type: "notify", title: "" }, create_task: { type: "create_task", title: "", dueInDays: 2 }, email_team: { type: "email_team", subject: "", body: "" }, tag_contact: { type: "tag_contact", tag: "" }, generate_report: { type: "generate_report", report: "weekly" }, suggest_content: { type: "suggest_content" } };
+interface Data { webhooks: { id: string; name: string }[]; items: Flow[]; runs: Run[]; triggers: typeof TRIGGERS; actions: typeof ACTION_LABELS; operators: string[]; recipes: typeof RECIPES }
+const BLANK: Record<WorkflowAction["type"], WorkflowAction> = { notify: { type: "notify", title: "" }, create_task: { type: "create_task", title: "", dueInDays: 2 }, email_team: { type: "email_team", subject: "", body: "" }, tag_contact: { type: "tag_contact", tag: "" }, generate_report: { type: "generate_report", report: "weekly" }, suggest_content: { type: "suggest_content" }, set_contact_stage: { type: "set_contact_stage", stage: "prospect" }, add_contact: { type: "add_contact", stage: "lead" }, wait: { type: "wait", days: 3 }, ask_team: { type: "ask_team", role: "director", capability: "direct_week" }, webhook: { type: "webhook", endpointId: "" } };
+const SKILLS = ROLES.flatMap((r) => r.capabilities.map((c) => ({ value: `${r.key}:${c.key}`, label: `${r.name}: ${c.label}` })));
 
 export function AutomationsView() {
   const me = useMe();
@@ -55,6 +59,10 @@ function FlowForm({ flow, data: d, onSaved }: { flow: Flow; data: Data; onSaved:
         {a.type === "email_team" && <><Input aria-label="Subject" placeholder="Subject" required value={a.subject} onChange={(e) => action(i, { subject: e.target.value })} /><Textarea aria-label="Message" placeholder="Message" required value={a.body} onChange={(e) => action(i, { body: e.target.value })} /></>}
         {a.type === "tag_contact" && <Input aria-label="Tag" placeholder="Tag" required value={a.tag} onChange={(e) => action(i, { tag: e.target.value })} />}
         {a.type === "generate_report" && <Select aria-label="Report" value={a.report} onChange={(e) => action(i, { report: e.target.value })}>{["weekly", "monthly", "content", "audience", "engagement", "monetization", "crm"].map((r) => <option key={r} value={r}>{humanize(r)}</option>)}</Select>}
+        {(a.type === "set_contact_stage" || a.type === "add_contact") && <Select aria-label="Stage" value={a.stage} onChange={(e) => action(i, { stage: e.target.value })}>{CONTACT_STAGES.map((s) => <option key={s} value={s}>{humanize(s)}</option>)}</Select>}
+        {a.type === "wait" && <Field label="Days" help="The run continues by itself afterwards.">{(id) => <Input id={id} type="number" min={1} max={90} required value={a.days} onChange={(e) => action(i, { days: Number(e.target.value) })} />}</Field>}
+        {a.type === "ask_team" && <><Select aria-label="Role and skill" value={`${a.role}:${a.capability}`} onChange={(e) => { const [role, capability] = e.target.value.split(":"); action(i, { role, capability }); }}>{SKILLS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}</Select><Input aria-label="Assignment details" placeholder="Details (optional)" value={a.assignment ?? ""} onChange={(e) => action(i, { assignment: e.target.value || undefined })} /></>}
+        {a.type === "webhook" && (d.webhooks.length ? <Select aria-label="Webhook" required value={a.endpointId} onChange={(e) => action(i, { endpointId: e.target.value })}><option value="">Choose a webhook</option>{d.webhooks.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</Select> : <Note>Add one under <Link href="/dashboard/settings/webhooks" className="underline">Settings, Webhooks</Link> first.</Note>)}
         {a.type === "suggest_content" && <Input aria-label="Topic" placeholder="Topic (uses your niche if empty)" value={a.topic ?? ""} onChange={(e) => action(i, { topic: e.target.value || undefined })} />}</li>)}</ol>
         <Button type="button" size="sm" variant="ghost" className="mt-2" disabled={f.actions.length >= 10} onClick={() => set({ actions: [...f.actions, { ...BLANK.notify }] })}><Plus size={14} />Add action</Button><p className="mt-2 text-xs text-zinc-500">Text can include {fields.map((x) => `{{${x}}}`).join(", ")}.</p></fieldset>
       <Toggle label="Ask before running" help="Each run waits for an owner, admin or client to approve it." checked={f.requireApproval} onChange={(requireApproval) => set({ requireApproval })} />

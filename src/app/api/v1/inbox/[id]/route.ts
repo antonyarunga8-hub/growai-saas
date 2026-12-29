@@ -4,9 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { ApiError, notFound } from "@/lib/errors";
 import type { Ctx } from "@/lib/context";
 import { ADAPTERS } from "@/lib/social/adapters";
-import { openAccount } from "@/lib/social/accounts";
 import type { Platform } from "@/lib/platforms";
-import { classify } from "@/lib/inbox";
+import { classify, sendReply } from "@/lib/inbox";
 import { createRecord, getResource } from "@/lib/resources/engine";
 
 async function find(ctx: Ctx, id: string) {
@@ -39,17 +38,6 @@ export const POST = route({ can: "write", rate: [60, 600], body: z.discriminated
       return contact;
     }
     // One person, one conversation, one press of Send. There is no bulk path.
-    case "reply": {
-      const reply = ADAPTERS[c.platform as Platform]?.reply;
-      if (!reply || !c.socialAccount) throw new ApiError(400, `Reply on ${c.platform} directly; its API access here is read-only`, "unsupported");
-      let sent;
-      try { sent = await reply(await openAccount(c.socialAccount), c.externalId, body.text); }
-      catch (e) { throw new ApiError(502, `${c.platform} did not confirm the reply: ${(e as Error).message}`, "platform_error"); }
-      const [message] = await prisma.$transaction([
-        prisma.message.create({ data: { conversationId: c.id, direction: "out", author, body: body.text, externalId: sent.externalId, createdById: ctx.user.id } }),
-        prisma.conversation.update({ where: { id: c.id }, data: { status: "pending", lastMessageAt: new Date() } }),
-      ]);
-      return message;
-    }
+    case "reply": return sendReply(ctx, c.id, body.text);
   }
 });

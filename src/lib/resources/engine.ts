@@ -1,4 +1,4 @@
-import { prisma } from "../prisma";
+import { prisma, json } from "../prisma";
 import { ApiError, forbidden, notFound } from "../errors";
 import { can } from "../permissions";
 import type { Ctx } from "../context";
@@ -6,6 +6,8 @@ import { audit } from "../audit";
 import { emitEvent } from "../automation/events";
 import { withinLimit } from "../plans";
 import { randomToken } from "../crypto";
+import { startOfWeek } from "../dates";
+import { withStages } from "../quarter-stage";
 import { RESOURCES, type ResourceDef } from "./definitions";
 import { resourceSchema } from "./schema";
 
@@ -48,12 +50,14 @@ export async function listRecords(def: ResourceDef, ctx: Ctx, query: URLSearchPa
     delegate(def).findMany({ where, include: include(def), orderBy: [{ [sort]: dir }, { id: "asc" }], ...page }),
     delegate(def).count({ where }),
   ]);
+  if (def.key === "briefs") await withStages(items as never);
   return { items, total };
 }
 
 export async function getRecord(def: ResourceDef, ctx: Ctx, id: string) {
   const row = await delegate(def).findFirst({ where: { id, workspaceId: ctx.workspace.id, ...roleScope(def, ctx) }, include: include(def) });
   if (!row) throw notFound(def.label);
+  if (def.key === "briefs") await withStages([row] as never);
   return row;
 }
 
@@ -72,6 +76,7 @@ async function assertRelations(def: ResourceDef, ctx: Ctx, data: Record<string, 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,58}[a-z0-9])$/;
 function check(def: ResourceDef, next: Record<string, unknown>) {
   if (def.key === "landing-pages" && next.slug !== undefined && !SLUG.test(String(next.slug))) throw new ApiError(400, "Address must be 3–60 lowercase letters, numbers or dashes", "invalid");
+  if (def.key === "knowledge" && (next.slug || next.published) && !SLUG.test(String(next.slug ?? ""))) throw new ApiError(400, "Give the page an address of 3–60 lowercase letters, numbers or dashes", "invalid");
   const [start, end] = [next.startsAt, next.endsAt] as (Date | null | undefined)[];
   if (start && end && end < start) throw new ApiError(400, "The end date must be after the start date", "invalid");
 }
@@ -79,6 +84,7 @@ function check(def: ResourceDef, next: Record<string, unknown>) {
 /** Fields the server derives from a change, so clients cannot forget or forge them. */
 function derive(def: ResourceDef, data: Record<string, unknown>, before?: Row) {
   const now = new Date();
+  if (def.key === "quarters" && data.startsAt) data.startsAt = startOfWeek(data.startsAt as Date);
   const changed = (field: string) => data[field] !== undefined && data[field] !== before?.[field];
   if (def.key === "tasks" && changed("status")) data.completedAt = data.status === "done" ? now : null;
   if (def.key === "deals" && changed("stage")) data.closedAt = ["won", "lost"].includes(String(data.stage)) ? now : null;
@@ -93,6 +99,8 @@ async function afterWrite(def: ResourceDef, ctx: Ctx, row: Row, before?: Row) {
   if (def.key === "contacts" && !before && row.stage === "lead") {
     await emitEvent(ws, "lead.created", `lead:${row.id}`, { contactId: row.id, name: row.name, email: row.email, source: row.source });
   }
+  if (def.key === "contacts" && before && before.stage !== row.stage) await emitEvent(ws, "contact.stage_changed", `stage:${row.id}:${row.stage}:${(row.updatedAt as Date).getTime()}`, { contactId: row.id, name: row.name, email: row.email, from: before.stage, to: row.stage });
+  if (def.key === "tasks" && row.status === "done" && before?.status !== "done") await emitEvent(ws, "task.completed", `task-done:${row.id}:${(row.completedAt as Date).getTime()}`, { taskId: row.id, contactId: row.contactId, title: row.title });
   if (def.key === "orders" && !before) await emitEvent(ws, "order.created", `order:${row.id}`, { orderId: row.id, contactId: row.contactId, amount: Number(row.amountCents) / 100, source: row.source });
   if (def.key === "activities" && !before && row.contactId) {
     await prisma.contact.updateMany({ where: { id: String(row.contactId), workspaceId: ws, OR: [{ lastContactedAt: null }, { lastContactedAt: { lt: row.occurredAt as Date } }] }, data: { lastContactedAt: row.occurredAt as Date } });
@@ -139,9 +147,31 @@ export async function updateRecord(def: ResourceDef, ctx: Ctx, id: string, input
   derive(def, data, before);
   await assertRelations(def, ctx, data);
   if (def.key === "content") return updateContent(def, ctx, before, data);
+  if (def.revisions) await saveRevision(def, ctx, before, data);
   const row = await delegate(def).update({ where: { id, workspaceId: ctx.workspace.id }, data, include: include(def) });
   await afterWrite(def, ctx, row, before);
   return row;
+}
+
+const plain = (v: unknown) => JSON.stringify(v instanceof Date ? v.toISOString() : v ?? null);
+async function saveRevision(def: ResourceDef, ctx: Ctx, before: Row, data: Record<string, unknown>) {
+  const changed = Object.keys(data).filter((k) => plain(data[k]) !== plain(before[k]));
+  if (!changed.length) return;
+  const fields = def.fields.filter((f) => !f.readOnly).map((f) => f.name);
+  await prisma.revision.create({ data: { workspaceId: ctx.workspace.id, resource: def.key, recordId: before.id, changed, createdById: ctx.user.id, data: json(Object.fromEntries(fields.map((f) => [f, before[f] ?? null]))) } });
+}
+export async function listRevisions(def: ResourceDef, ctx: Ctx, id: string) {
+  const [items, members] = await Promise.all([
+    prisma.revision.findMany({ where: { workspaceId: ctx.workspace.id, resource: def.key, recordId: id }, orderBy: { createdAt: "desc" }, take: 50 }),
+    prisma.membership.findMany({ where: { workspaceId: ctx.workspace.id }, select: { userId: true, user: { select: { name: true } } } }),
+  ]);
+  return items.map((r) => ({ ...r, by: members.find((m) => m.userId === r.createdById)?.user.name ?? "A former member" }));
+}
+/** Restoring is an ordinary edit, so it is checked, and can itself be undone. */
+export async function restoreRevision(def: ResourceDef, ctx: Ctx, id: string, revisionId: string) {
+  const r = await prisma.revision.findFirst({ where: { id: revisionId, workspaceId: ctx.workspace.id, resource: def.key, recordId: id } });
+  if (!r) throw notFound("Version");
+  return updateRecord(def, ctx, id, Object.fromEntries(Object.entries(r.data as Record<string, unknown>).filter(([k, v]) => v !== null || def.fields.find((f) => f.name === k)?.default === undefined)));
 }
 
 /** Text edits create a version, and withdraw an approval that was given to different words. */

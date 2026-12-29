@@ -23,6 +23,8 @@ export interface ResourceDef {
   board?: string;
   sort?: string;
   clientVisible?: boolean;
+  /** Keeps the previous version of a record on every edit, so it can be restored. */
+  revisions?: boolean;
   empty: string;
 }
 
@@ -41,10 +43,12 @@ const rel = (name: string, label: string, resource: string, labelField: string, 
 const contact = rel("contactId", "Contact", "contacts", "name");
 const company = rel("companyId", "Company", "companies", "name");
 const campaign = rel("campaignId", "Campaign", "campaigns", "name");
+const quarter = rel("quarterId", "Plan", "quarters", "name");
 const deal = rel("dealId", "Deal", "deals", "title");
 
 export const STAGES = ["new", "contacted", "proposal", "negotiation", "won", "lost"] as const;
 export const CONTACT_STAGES = ["lead", "follower", "prospect", "customer", "advocate", "inactive"] as const;
+export const CONTACT_KINDS = ["person", "creator", "influencer", "partner"] as const;
 export const LOYALTY = ["new", "engaged", "loyal", "champion"] as const;
 export const OBJECTIVE_METRICS = ["posts_published", "followers_gained", "engagements", "leads", "orders", "revenue"] as const;
 
@@ -56,7 +60,8 @@ export const RESOURCES: Record<string, ResourceDef> = Object.fromEntries(([
       text("name", "Name", { required: true, list: true }), { name: "email", label: "Email", type: "email", list: true }, text("phone", "Phone"),
       select("stage", "Stage", CONTACT_STAGES, { list: true }), select("loyalty", "Community loyalty", LOYALTY, { list: true }),
       optional("platform", "Main platform", PLATFORMS), text("handle", "Handle"),
-      text("source", "Source", { default: "manual", list: true }), company, tags("tags", "Tags", { list: true }),
+      select("kind", "Type", CONTACT_KINDS), text("source", "Source", { default: "manual", list: true }), company, tags("tags", "Tags", { list: true }),
+      select("subscription", "Newsletter", ["none", "subscribed", "unsubscribed"]), { name: "audienceSize", label: "Audience size", type: "number", min: 0, max: 2_000_000_000, help: "For creators and influencers. Enter the figure they gave you." }, { name: "rateCents", label: "Rate per post", type: "money", default: 0, min: 0, max: 2_000_000_000 },
       date("lastContactedAt", "Last contacted"), date("consentAt", "Marketing consent given", { help: "Record when this person agreed to be contacted." }), long("notes", "Notes"),
     ],
   },
@@ -73,7 +78,7 @@ export const RESOURCES: Record<string, ResourceDef> = Object.fromEntries(([
     key: "deals", model: "deal", label: "Deal", plural: "Deals", title: "title", search: ["title", "terms"], board: "stage",
     empty: "Track an opportunity from first contact to signed.",
     fields: [
-      text("title", "Title", { required: true, list: true }), select("pipeline", "Pipeline", ["SALES", "PARTNERSHIP"]),
+      text("title", "Title", { required: true, list: true }), select("pipeline", "Pipeline", ["SALES", "PARTNERSHIP", "INFLUENCER"]),
       select("stage", "Stage", STAGES, { list: true }), money("valueCents", "Value", { list: true }), date("expectedClose", "Expected close", { list: true }),
       { ...company, list: true }, contact, campaign, rel("productId", "Product", "products", "name"), text("source", "Source"),
       url("contractUrl", "Contract link"), long("terms", "Terms and negotiation notes"), date("closedAt", "Closed", { readOnly: true }),
@@ -106,7 +111,7 @@ export const RESOURCES: Record<string, ResourceDef> = Object.fromEntries(([
     ],
   },
   {
-    key: "campaigns", model: "campaign", label: "Campaign", plural: "Campaigns", title: "name", search: ["name", "objective"], board: "status",
+    key: "campaigns", model: "campaign", label: "Campaign", revisions: true, plural: "Campaigns", title: "name", search: ["name", "objective"], board: "status",
     empty: "A campaign ties posts, deliverables, budget, deals and orders to one objective.",
     fields: [
       text("name", "Name", { required: true, list: true }), select("status", "Status", ["planning", "active", "paused", "completed"], { list: true }),
@@ -168,15 +173,16 @@ export const RESOURCES: Record<string, ResourceDef> = Object.fromEntries(([
     ],
   },
   {
-    key: "knowledge", model: "knowledgeDoc", label: "Document", plural: "Knowledge", title: "title", search: ["title", "body"],
+    key: "knowledge", model: "knowledgeDoc", label: "Document", revisions: true, plural: "Knowledge", title: "title", search: ["title", "body"],
     empty: "Brand voice, rules and strategy. Documents marked for AI use shape everything GrowAI writes for you.",
     fields: [
-      text("title", "Title", { required: true, list: true }), select("kind", "Type", ["guideline", "brand_voice", "preference", "strategy", "instruction"], { list: true }),
+      text("title", "Title", { required: true, list: true }), select("kind", "Type", ["guideline", "brand_voice", "preference", "strategy", "instruction", "help_article"], { list: true }),
+      text("category", "Category", { list: true }), bool("published", "Publish as a help page", { list: true, help: "Anyone with the link can read it at /docs/your-address." }), text("slug", "Page address", { help: "Needed to publish. Lowercase letters, numbers and dashes." }),
       bool("useInAi", "Use in AI generations", { default: true, list: true }), long("body", "Body", { required: true, max: 20000 }),
     ],
   },
   {
-    key: "templates", model: "template", label: "Template", plural: "Templates", title: "name", search: ["name", "body"],
+    key: "templates", model: "template", label: "Template", revisions: true, plural: "Templates", title: "name", search: ["name", "body"],
     empty: "Reusable captions, frameworks and replies. Use {{placeholders}} for the parts that change.",
     fields: [
       text("name", "Name", { required: true, list: true }), select("kind", "Type", ["caption", "campaign", "framework", "workflow", "reply"], { list: true }),
@@ -184,7 +190,7 @@ export const RESOURCES: Record<string, ResourceDef> = Object.fromEntries(([
     ],
   },
   {
-    key: "landing-pages", model: "landingPage", label: "Campaign page", plural: "Campaign pages", title: "headline", search: ["headline", "slug"],
+    key: "landing-pages", model: "landingPage", label: "Campaign page", revisions: true, plural: "Campaign pages", title: "headline", search: ["headline", "slug"],
     empty: "Publish a focused page for a campaign at /c/your-slug, with optional lead capture.",
     fields: [
       text("headline", "Headline", { required: true, list: true }), text("slug", "Address", { required: true, list: true, help: "Lowercase letters, numbers and dashes" }), long("body", "Body"),
@@ -207,6 +213,41 @@ export const RESOURCES: Record<string, ResourceDef> = Object.fromEntries(([
       url("url", "Profile link"), long("positioning", "Positioning", { list: true }), long("notes", "Notes"),
     ],
   },
+  {
+    key: "quarters", model: "marketingQuarter", label: "90-day plan", plural: "90-day plans", title: "name", search: ["name", "goal"], sort: "startsAt",
+    empty: "Thirteen weeks of marketing with a goal, pillars, channels and a brief for every post.",
+    fields: [
+      text("name", "Name", { required: true, list: true }), select("status", "Status", ["draft", "active", "completed", "archived"], { list: true }),
+      date("startsAt", "Starts", { required: true, list: true, help: "Plans start on a Monday. Other days move back to the Monday before." }),
+      long("goal", "What should these 90 days achieve?", { list: true }), long("summary", "Approach"), money("budgetCents", "Budget", { list: true }),
+    ],
+  },
+  {
+    key: "pillars", model: "contentPillar", label: "Content pillar", plural: "Content pillars", title: "name", search: ["name"],
+    empty: "Three to five themes you return to every week.",
+    fields: [
+      text("name", "Pillar", { required: true, list: true }), long("purpose", "What it does for your audience", { list: true }),
+      { name: "weight", label: "Share of posts", type: "number", default: 1, min: 1, max: 10, list: true, help: "Relative: a pillar with 2 gets twice the posts of a pillar with 1." }, { ...quarter, required: true, list: true },
+    ],
+  },
+  {
+    key: "channels", model: "channelStrategy", label: "Channel", plural: "Channel strategies", title: "platform", search: ["platform", "objective"],
+    empty: "Decide what each network is for and how often you can post there.",
+    fields: [
+      select("platform", "Platform", PLATFORMS, { required: true, list: true }), long("objective", "What this channel is for", { list: true }),
+      { name: "postsPerWeek", label: "Posts per week", type: "number", default: 2, min: 1, max: 21, list: true }, tags("formats", "Formats", { list: true }), long("notes", "Notes"), { ...quarter, required: true, list: true },
+    ],
+  },
+  {
+    key: "briefs", model: "contentBrief", label: "Content brief", plural: "Content briefs", title: "title", search: ["title", "brief", "caption"], sort: "plannedFor",
+    empty: "One brief per planned post: what it says, how it looks and what it asks for.",
+    fields: [
+      text("title", "Title", { required: true, list: true }), date("plannedFor", "Planned for", { required: true, list: true }), select("platform", "Platform", PLATFORMS, { list: true }), text("format", "Format", { list: true }),
+      { ...rel("pillarId", "Pillar", "pillars", "name"), list: true }, campaign, rel("segmentId", "Audience", "segments", "name"), rel("assigneeId", "Assigned to", "members", "name"),
+      long("brief", "Brief"), long("caption", "Caption"), long("creativeDirection", "Creative direction"), text("hashtags", "Hashtags", { max: 1000 }), text("callToAction", "Call to action"), quarter,
+      { ...rel("contentItemId", "Draft", "content", "title"), readOnly: true },
+    ],
+  },
 ] satisfies ResourceDef[]).map((r) => [r.key, r]));
 
 export interface ModuleView { label: string; resource: string; filter?: Record<string, string>; preferBoard?: boolean }
@@ -220,12 +261,16 @@ export const CRM_MODULES: ModuleDef[] = [
   { key: "partnerships", title: "Brands & partnerships", summary: "Sponsorships from first pitch to signed deliverable.", views: [view("Pipeline", "deals", { pipeline: "PARTNERSHIP" }, true), view("Brands", "companies", { kind: "BRAND" }), view("Deliverables", "deliverables"), view("History", "activities")] },
   { key: "campaigns", title: "Campaigns", summary: "Briefs, budgets, deadlines and results in one place.", views: [view("Campaigns", "campaigns"), view("Deliverables", "deliverables", undefined, true), view("Tasks", "tasks")] },
   { key: "community", title: "Community", summary: "Support, loyalty and the people who keep showing up.", views: [view("Support", "support-requests", undefined, true), view("Members", "contacts"), view("Segments", "segments")] },
-  { key: "sales", title: "Sales", summary: "Leads, deals, orders and the revenue they produce.", views: [view("Pipeline", "deals", { pipeline: "SALES" }, true), view("Leads", "contacts", { stage: "lead" }), view("Orders", "orders"), view("Products & services", "products")] },
+  { key: "sales", title: "Sales", summary: "Leads, deals, orders and the revenue they produce.", views: [view("Pipeline", "deals", { pipeline: "SALES" }, true), view("Leads", "contacts", { stage: "lead" }), view("Prospects", "contacts", { stage: "prospect" }), view("Orders", "orders"), view("Products & services", "products")] },
+  { key: "customers", title: "Customers & subscribers", summary: "People who bought or asked to hear from you.", views: [view("Customers", "contacts", { stage: "customer" }), view("Subscribers", "contacts", { subscription: "subscribed" }), view("Orders", "orders"), view("Unsubscribed", "contacts", { subscription: "unsubscribed" })] },
+  { key: "influencers", title: "Influencers", summary: "Creators you work with, their rates and what they owe you.", views: [view("Influencers", "contacts", { kind: "influencer" }), view("Outreach", "deals", { pipeline: "INFLUENCER" }, true), view("Creators", "contacts", { kind: "creator" }), view("Deliverables", "deliverables"), view("History", "activities")] },
   { key: "agency", title: "Agency", summary: "Clients, their workspaces and the people assigned to them.", views: [view("Clients", "companies", { kind: "CLIENT" }), view("Deliverables", "deliverables"), view("Tasks", "tasks")] },
 ];
 export const CMS_MODULES: ModuleDef[] = [
   { key: "content", title: "Content", summary: "Drafts, versions and approvals.", views: [view("All content", "content"), view("In review", "content", { status: "in_review" })] },
   { key: "campaign-pages", title: "Campaign pages", summary: "Briefs, deliverables and public landing pages.", views: [view("Landing pages", "landing-pages"), view("Briefs", "campaigns"), view("Deliverables", "deliverables")] },
-  { key: "knowledge", title: "Knowledge", summary: "What the AI should know about your brand.", views: [view("Documents", "knowledge")] },
+  { key: "knowledge", title: "Knowledge", summary: "What the AI should know about your brand.", views: [view("Documents", "knowledge"), view("Help pages", "knowledge", { kind: "help_article" })] },
   { key: "templates", title: "Templates", summary: "Structures worth reusing.", views: [view("Templates", "templates")] },
 ];
+/** The editable parts of a 90-day plan. */
+export const PLAN_MODULE: ModuleDef = { key: "plan", title: "90-day plan", summary: "Pillars, channels and briefs.", views: [view("Briefs", "briefs"), view("Pillars", "pillars"), view("Channels", "channels"), view("Audiences", "segments"), view("Campaigns", "campaigns"), view("Tasks", "tasks"), view("All plans", "quarters")] };

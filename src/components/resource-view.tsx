@@ -1,5 +1,6 @@
 "use client";
 import { useDeferredValue, useState, type DragEvent, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Columns3, Download, ExternalLink, List, Plus, Search } from "lucide-react";
 import { api, useApi } from "@/lib/client";
 import { RESOURCES, type Field as FieldDef, type ResourceDef } from "@/lib/resources/definitions";
@@ -71,21 +72,31 @@ function SegmentMembers({ id }: { id: string }) {
   return <div className="mt-6 border-t border-zinc-800 pt-5"><Async of={res}>{(d) => <><h3 className="mb-3 text-sm font-semibold text-zinc-100">{num(d.total)} matching contacts</h3><ul className="space-y-1.5 text-sm text-zinc-300">{d.items.map((c: Row) => <li key={c.id}>{String(c.name)} <span className="text-zinc-500">{String(c.email ?? "")}</span></li>)}</ul></>}</Async></div>;
 }
 
+interface Revision { id: string; data: Record<string, unknown>; by: string; createdAt: string }
+function Revisions({ def, row, onChanged }: { def: ResourceDef; row: Row; onChanged: () => void }) {
+  const { permissions } = useMe(), { busy, run } = useAction(), res = useApi<{ revisions?: Revision[] }>(`r/${def.key}/${row.id}`);
+  const main = def.fields.find((f) => f.name === "body") ?? def.fields.find((f) => f.type === "long");
+  return <div className="mt-6 border-t border-zinc-800 pt-5"><h3 className="mb-3 text-sm font-semibold text-zinc-100">Earlier versions</h3><Async of={res}>{(d) => d.revisions?.length ? <ul className="space-y-2">{d.revisions.map((r) => <li key={r.id}><details className="rounded-lg border border-zinc-800 px-3 py-2 text-sm"><summary className="cursor-pointer text-zinc-200">Until {relative(r.createdAt)} <span className="text-zinc-500">changed by {r.by}</span></summary><p className="mt-2 font-medium text-zinc-100">{String(r.data[def.title] ?? "")}</p>{main && <p className="mt-1 whitespace-pre-line text-zinc-300">{String(r.data[main.name] ?? "") || "Empty"}</p>}{permissions.write && <BusyButton size="sm" variant="outline" className="mt-3" busy={busy === r.id} onClick={async () => { if (await run(r.id, () => api(`r/${def.key}/${row.id}`, "POST", { action: "restore", revisionId: r.id }), "Restored")) { res.reload(); onChanged(); } }}>Restore</BusyButton>}</details></li>)}</ul> : <p className="text-sm text-zinc-500">No changes yet. Each edit keeps the version before it.</p>}</Async></div>;
+}
 function Details({ def, row, onEdit, onDeleted, onChanged, currency }: { def: ResourceDef; row: Row; onEdit: () => void; onDeleted: () => void; onChanged: () => void; currency: string }) {
   const { permissions } = useMe();
   const { confirm, toast } = useFeedback();
   const { busy, run } = useAction();
   const remove = async () => { if (await confirm({ title: `Delete ${titleOf(def, row)}?`, body: "This cannot be undone. Records linked to it stay, without the link.", action: "Delete" })) { if (await run("delete", () => api(`r/${def.key}/${row.id}`, "DELETE"), `${def.label} deleted`)) onDeleted(); } };
-  const share = def.key === "affiliates" ? `/go/${row.code}` : def.key === "landing-pages" && row.published ? `/c/${row.slug}` : null;
+  const share = def.key === "affiliates" ? `/go/${row.code}` : def.key === "landing-pages" && row.published ? `/c/${row.slug}` : def.key === "knowledge" && row.published && row.slug ? `/docs/${row.slug}` : null;
+  const router = useRouter();
+  const useTemplate = () => run("use", async () => { const c = await api<Row>("r/content", "POST", { title: row.name, body: row.body, platform: row.platform }); router.push(`/dashboard/cms/content?id=${c.id}`); });
   return (
     <>
       <div className="mb-5 flex flex-wrap gap-2">
         {permissions.write && <><Button size="sm" onClick={onEdit}>Edit</Button><BusyButton size="sm" variant="outline" busy={busy === "delete"} onClick={remove}>Delete</BusyButton></>}
+        {permissions.write && def.key === "templates" && <BusyButton size="sm" variant="outline" busy={busy === "use"} onClick={useTemplate}>Start a draft from this</BusyButton>}
         {share && <><Button size="sm" variant="outline" onClick={() => copy(window.location.origin + share).then(() => toast("Link copied"))}>Copy link</Button><a href={share} target="_blank" className="inline-flex items-center gap-1.5 px-2 text-xs text-violet-400 hover:underline">Open <ExternalLink size={12} /></a></>}
       </div>
       <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">{def.fields.map((f) => <div key={f.name} className={f.type === "long" ? "sm:col-span-2" : ""}><dt className="text-xs text-zinc-500">{f.label}</dt><dd className="mt-1 text-sm text-zinc-200 [&_.line-clamp-2]:line-clamp-none"><Cell f={f} row={row} currency={currency} /></dd></div>)}</dl>
       {def.key === "content" && <ContentReview id={row.id} onChanged={onChanged} />}
       {def.key === "segments" && <SegmentMembers id={row.id} />}
+      {def.revisions && permissions.read && <Revisions key={`${row.id}:${row.updatedAt}`} def={def} row={row} onChanged={onChanged} />}
       {ACTIVITY_LINK[def.key] && permissions.read && <History def={def} id={row.id} />}
     </>
   );

@@ -6,6 +6,9 @@ import type { Overview, Recommendation } from "@/lib/analytics";
 import { Async, day, money, Note, num, PageHeader, Section, Status, when } from "../kit";
 import { Chart, Stat } from "../charts";
 import { useMe } from "../shell";
+import { useTours } from "../tour";
+import { api } from "@/lib/client";
+import { Button } from "../ui/button";
 import type { Row } from "../record-form";
 
 const button = "inline-flex h-10 items-center gap-2 rounded-lg bg-violet-600 px-4 text-sm font-medium text-white hover:bg-violet-700";
@@ -16,6 +19,12 @@ function ClientHome() {
   return <><PageHeader title={me.workspace.name} description="Work waiting for your approval." />
     <div className="grid gap-4 lg:grid-cols-2"><Section title="Posts"><Async of={posts}>{(d) => d.items.length ? <ul className="divide-y divide-zinc-800">{d.items.map((p) => <li key={p.id} className="py-3"><Link href={`/dashboard/calendar?post=${p.id}`} className="hover:underline"><p className="line-clamp-2 text-sm text-zinc-200">{String(p.content)}</p></Link><p className="text-xs text-zinc-500">{String(p.platform)}, {when(String(p.scheduledAt), me.workspace.timezone)}</p></li>)}</ul> : <p className="text-sm text-zinc-400">No posts are waiting.</p>}</Async></Section>
       <Section title="Content"><Async of={content}>{(d) => d.items.length ? <ul className="divide-y divide-zinc-800">{d.items.map((c) => <li key={c.id} className="py-3"><Link href={`/dashboard/cms/content?id=${c.id}`} className="text-sm text-zinc-200 hover:underline">{String(c.title)}</Link></li>)}</ul> : <p className="text-sm text-zinc-400">No drafts are waiting.</p>}</Async></Section></div></>;
+}
+/** Offered once. Saying no is remembered, and the tours stay under Help. */
+function TourInvite() {
+  const { data, start, reload } = useTours(), welcome = data?.tutorials[0];
+  if (!data || !welcome || data.progress.length) return null;
+  return <Note className="mb-4" action={<span className="flex gap-2"><Button size="sm" onClick={() => start(welcome)}>Start</Button><Button size="sm" variant="ghost" onClick={async () => { await api("tutorials", "POST", { tutorialId: welcome.id, step: 0, status: "dismissed" }).catch(() => {}); reload(); }}>Not now</Button></span>}>New here? Take a two-minute tour of the main areas.</Note>;
 }
 export function HomeView() {
   const me = useMe();
@@ -34,6 +43,7 @@ function TeamHome() {
   return (
     <>
       <PageHeader title={`Hello${me.user.name ? `, ${me.user.name.split(" ")[0]}` : ""}`} description={today}><Link href="/dashboard/studio" className="inline-flex h-10 items-center rounded-lg border border-zinc-700 px-4 text-sm font-medium text-zinc-200 hover:bg-zinc-800">Write something</Link><Link href="/dashboard/calendar?new=1" className={button}>Schedule a post</Link></PageHeader>
+      <TourInvite />
       {!me.user.onboardedAt && <Note className="mb-4" action={<Link href="/onboarding" className="font-medium text-violet-400 hover:underline">Set up</Link>}>Tell GrowAI about your niche and audience so its suggestions fit you.</Note>}
       {attention.data?.items.length ? <Note tone="warn" className="mb-4" action={<Link href={`/dashboard/calendar?post=${attention.data.items[0].id}`} className="font-medium underline">Open</Link>}>{attention.data.items.length === 1 ? "One post is" : `${attention.data.items.length} posts are`} ready for you to publish by hand.</Note> : null}
       <Async of={analytics}>{(a) => (

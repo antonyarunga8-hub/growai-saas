@@ -6,11 +6,12 @@ import { ACTION_LABELS, OPERATORS, RECIPES, TRIGGERS, workflowSchema } from "@/l
 
 export const GET = route({ can: "read" }, async ({ ctx }) => {
   const workspaceId = ctx.workspace.id;
-  const [items, runs] = await Promise.all([
+  const [items, runs, webhooks] = await Promise.all([
     prisma.workflow.findMany({ where: { workspaceId }, orderBy: { createdAt: "desc" }, include: { _count: { select: { runs: true } } } }),
     prisma.workflowRun.findMany({ where: { workspaceId }, orderBy: { createdAt: "desc" }, take: 50, include: { workflow: { select: { name: true } } } }),
+    prisma.webhookEndpoint.findMany({ where: { workspaceId, direction: "out" }, select: { id: true, name: true } }),
   ]);
-  return { items, runs, triggers: TRIGGERS, actions: ACTION_LABELS, operators: OPERATORS, recipes: RECIPES };
+  return { items, runs, webhooks, triggers: TRIGGERS, actions: ACTION_LABELS, operators: OPERATORS, recipes: RECIPES };
 });
 export const POST = route({ can: "manage", body: workflowSchema }, async ({ ctx, body }) => {
   if (!withinLimit(ctx.limits.workflows, await prisma.workflow.count({ where: { workspaceId: ctx.workspace.id } }))) throw new ApiError(402, `Your plan includes ${ctx.limits.workflows} automations. Upgrade for more.`, "plan_limit");

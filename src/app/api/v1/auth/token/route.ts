@@ -7,13 +7,13 @@ import { prisma } from "@/lib/prisma";
 import { sha256 } from "@/lib/crypto";
 
 const body = z.discriminatedUnion("grant", [
-  z.strictObject({ grant: z.literal("password"), email: z.email(), password: z.string().max(200), device: z.string().max(100).optional() }),
+  z.strictObject({ grant: z.literal("password"), email: z.email(), password: z.string().max(200), device: z.string().max(100).optional(), code: z.string().trim().max(40).optional() }),
   z.strictObject({ grant: z.literal("refresh"), refreshToken: z.string().max(200) }),
 ]);
 /** Mobile sign-in and token refresh. */
 export const POST = publicRoute({ body, rate: [60, 3600] }, async ({ body }) => {
   if (body.grant === "refresh") return rotate(body.refreshToken);
-  const user = await authenticate(body.email, body.password, "mobile");
+  const user = await authenticate(body.email, body.password, "mobile", body.code);
   if (!user) throw new ApiError(401, "That email and password do not match", "invalid_credentials");
   return { ...(await issueTokens(user.id, body.device)), user: { id: user.id, name: user.name, email: user.email } };
 });

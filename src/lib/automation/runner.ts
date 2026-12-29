@@ -1,4 +1,8 @@
+import { z } from "zod";
 import { prisma, json } from "../prisma";
+import { resolveContext } from "../context";
+import { createRecord } from "../resources/engine";
+import { RESOURCES } from "../resources/definitions";
 import { notifyWorkspace } from "../notify";
 import { enqueue, PermanentError } from "../jobs/queue";
 import { appUrl } from "../email";
@@ -7,6 +11,11 @@ import { DAY } from "../dates";
 import { fill, type WorkflowAction } from "./definitions";
 import type { ReportType } from "../reports";
 
+/** Automations act for the workspace's owner, whose plan and limits apply. */
+async function ownerContext(workspaceId: string) {
+  const { owner } = await prisma.workspace.findUniqueOrThrow({ where: { id: workspaceId }, include: { owner: true } });
+  return resolveContext(owner, "cookie", workspaceId, true);
+}
 type Payload = Record<string, unknown>;
 interface Step { at: string; action: string; ok: boolean; detail: string }
 
@@ -31,6 +40,27 @@ async function perform(workspaceId: string, runId: string, index: number, a: Wor
       if (!contact.tags.includes(a.tag)) await prisma.contact.update({ where: { id: contact.id }, data: { tags: { push: a.tag } } });
       return `Tagged ${a.tag}`;
     }
+    case "set_contact_stage": {
+      const { count } = await prisma.contact.updateMany({ where: { id: String(p.contactId ?? ""), workspaceId }, data: { stage: a.stage } });
+      return count ? `Moved to ${a.stage}` : "Skipped: this event has no contact";
+    }
+    case "add_contact": {
+      const email = z.email().safeParse(String(p.email ?? "").trim().toLowerCase()).data, name = String(p.name ?? email ?? "").trim().slice(0, 300);
+      if (!name) return "Skipped: no name or email was sent";
+      let contact = email ? await prisma.contact.findFirst({ where: { workspaceId, email } }) : null;
+      const known = Boolean(contact);
+      contact ??= (await createRecord(RESOURCES.contacts, await ownerContext(workspaceId), { name, email, stage: a.stage, source: "webhook", tags: a.tag ? [a.tag] : [] })) as never;
+      p.contactId = contact!.id;
+      await prisma.workflowRun.update({ where: { id: runId }, data: { payload: json(p) } });
+      return known ? "Already a contact" : "Contact added";
+    }
+    case "ask_team": {
+      const { assign } = await import("../ai/team-work");
+      const t = await assign(await ownerContext(workspaceId), { role: a.role, capability: a.capability, assignment: a.assignment && fill(a.assignment, p) });
+      return `Assigned: ${t.title}`;
+    }
+    case "webhook": return (await import("../webhooks")).deliver(workspaceId, a.endpointId, { id: `${runId}:${index}`, event: "automation.run", data: p });
+    case "wait": throw new Error("wait is handled by the runner");
     case "generate_report": {
       const { saveReport } = await import("../reports");
       return `Saved: ${(await saveReport(workspaceId, a.report as ReportType)).title}`;
@@ -49,21 +79,30 @@ async function perform(workspaceId: string, runId: string, index: number, a: Wor
 /** Resumes at the saved cursor, so a retry continues after the last completed action. */
 export async function executeRun(runId: string, lastAttempt: boolean) {
   const run = await prisma.workflowRun.findUnique({ where: { id: runId }, include: { workflow: true } });
-  if (!run || !["queued", "running"].includes(run.status)) return;
+  if (!run || !["queued", "running", "waiting"].includes(run.status)) return;
   if (!run.workflow.enabled) { await prisma.workflowRun.update({ where: { id: runId }, data: { status: "skipped", error: "The workflow was turned off", finishedAt: new Date() } }); return; }
   await prisma.workflowRun.update({ where: { id: runId }, data: { status: "running" } });
-  const actions = run.workflow.actions as unknown as WorkflowAction[];
+  const actions = (run.actions ?? run.workflow.actions) as unknown as WorkflowAction[];
   const log = [...(run.log as unknown as Step[])];
   for (let i = run.cursor; i < actions.length; i++) {
+    const step = actions[i];
+    if (step.type === "wait") {
+      const until = new Date(Date.now() + step.days * DAY);
+      log.push({ at: new Date().toISOString(), action: "wait", ok: true, detail: `Continues on ${until.toISOString().slice(0, 10)}` });
+      // Queued first: if this stops half way, the later job finds the run and carries on.
+      await enqueue("run_workflow", { runId }, { runAt: until, dedupeKey: `workflow:${runId}:${i + 1}`, maxAttempts: 4 });
+      await prisma.workflowRun.update({ where: { id: runId }, data: { cursor: i + 1, log: json(log), status: "waiting" } });
+      return;
+    }
     try {
       const detail = await perform(run.workspaceId, runId, i, actions[i], run.payload as Payload);
       log.push({ at: new Date().toISOString(), action: actions[i].type, ok: true, detail });
       await prisma.workflowRun.update({ where: { id: runId }, data: { cursor: i + 1, log: json(log) } });
     } catch (e) {
-      const error = (e as Error).message;
+      const error = (e as Error).message, final = lastAttempt || e instanceof PermanentError;
       log.push({ at: new Date().toISOString(), action: actions[i].type, ok: false, detail: error });
-      await prisma.workflowRun.update({ where: { id: runId }, data: { log: json(log), error, status: lastAttempt ? "failed" : "queued", finishedAt: lastAttempt ? new Date() : null } });
-      throw lastAttempt ? new PermanentError(error) : e;
+      await prisma.workflowRun.update({ where: { id: runId }, data: { log: json(log), error, status: final ? "failed" : "queued", finishedAt: final ? new Date() : null } });
+      throw final ? new PermanentError(error) : e;
     }
   }
   await prisma.workflowRun.update({ where: { id: runId }, data: { status: "succeeded", error: null, finishedAt: new Date() } });

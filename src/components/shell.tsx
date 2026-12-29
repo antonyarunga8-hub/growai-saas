@@ -4,14 +4,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { BarChart3, Bell, BookOpen, Building2, CalendarDays, Compass, FileText, FolderOpen, Handshake, Headphones, Home, Images, Inbox, LifeBuoy, Link2, LogOut, Megaphone, Menu, Moon, Share2, Shield, ShoppingBag, Sparkles, Sun, Swords, Users, Workflow, X, Settings, LayoutTemplate, ClipboardList, Lightbulb } from "lucide-react";
+import { BarChart3, Bell, BookOpen, Building2, CalendarDays, Compass, FileText, FolderOpen, Handshake, Headphones, Home, Images, Inbox, LifeBuoy, Link2, LogOut, Megaphone, Menu, Moon, Share2, Shield, ShoppingBag, Sparkles, Sun, Swords, UserRound, UsersRound, CalendarRange, CircleHelp, Star, Users, Workflow, X, Settings, LayoutTemplate, ClipboardList, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { api, useApi } from "@/lib/client";
 import { FeedbackProvider, useAction } from "./kit";
+import { HelpButton, TourProvider } from "./tour";
 import type { PlanId, PlanLimits } from "@/lib/plans";
 
 export interface Me {
-  user: { id: string; name: string | null; email: string | null; emailVerified: string | null; platformRole: string; timezone: string; onboardedAt: string | null; notificationPreferences: Record<string, { inApp?: boolean; email?: boolean }>; hasPassword: boolean };
+  user: { id: string; name: string | null; email: string | null; emailVerified: string | null; platformRole: string; timezone: string; onboardedAt: string | null; notificationPreferences: Record<string, { inApp?: boolean; email?: boolean }>; hasPassword: boolean; mfa: boolean };
   notificationCategories: { key: string; emailDefault: boolean }[];
   workspace: { id: string; name: string; niche: string | null; goals: string | null; audience: string | null; brandVoice: string | null; platforms: string[]; timezone: string; currency: string; weeklyPosts: number; requireApproval: boolean; ownerId: string };
   role: string; plan: PlanId; limits: PlanLimits; permissions: Record<"review" | "read" | "write" | "approve" | "manage" | "owner", boolean>;
@@ -24,10 +25,10 @@ type Item = [href: string, label: string, icon: typeof Home, client?: true];
 const NAV: [string | null, Item[]][] = [
   [null, [["/dashboard", "Home", Home, true], ["/dashboard/calendar", "Calendar", CalendarDays, true], ["/dashboard/inbox", "Inbox", Inbox]]],
   ["Create", [["/dashboard/studio", "Studio", Sparkles], ["/dashboard/cms/content", "Content", FileText, true], ["/dashboard/media", "Media", Images], ["/dashboard/cms/templates", "Templates", LayoutTemplate], ["/dashboard/cms/knowledge", "Knowledge", BookOpen]]],
-  ["Grow", [["/dashboard/analytics", "Analytics", BarChart3], ["/dashboard/director", "Marketing director", Compass], ["/dashboard/competitors", "Competitors", Swords], ["/dashboard/reports", "Reports", ClipboardList, true], ["/dashboard/social", "Social accounts", Share2]]],
-  ["Relationships", [["/dashboard/crm/creator", "Audience", Users], ["/dashboard/crm/partnerships", "Partnerships", Handshake], ["/dashboard/crm/campaigns", "Campaigns", Megaphone], ["/dashboard/crm/community", "Community", Headphones], ["/dashboard/crm/sales", "Sales", ShoppingBag], ["/dashboard/crm/agency", "Agency", Building2]]],
+  ["Grow", [["/dashboard/plan", "90-day plan", CalendarRange], ["/dashboard/team", "AI marketing team", UsersRound], ["/dashboard/analytics", "Analytics", BarChart3], ["/dashboard/director", "Marketing director", Compass], ["/dashboard/competitors", "Competitors", Swords], ["/dashboard/reports", "Reports", ClipboardList, true], ["/dashboard/social", "Social accounts", Share2]]],
+  ["Relationships", [["/dashboard/crm", "Overview", UserRound], ["/dashboard/crm/creator", "Audience", Users], ["/dashboard/crm/partnerships", "Partnerships", Handshake], ["/dashboard/crm/campaigns", "Campaigns", Megaphone], ["/dashboard/crm/community", "Community", Headphones], ["/dashboard/crm/sales", "Sales", ShoppingBag], ["/dashboard/crm/customers", "Customers", Users], ["/dashboard/crm/influencers", "Influencers", Star], ["/dashboard/crm/agency", "Agency", Building2]]],
   ["Earn & automate", [["/dashboard/bio", "Bio page", Link2], ["/dashboard/cms/campaign-pages", "Campaign pages", FolderOpen], ["/dashboard/automations", "Automations", Workflow]]],
-  ["Help", [["/dashboard/academy", "Academy", Lightbulb, true], ["/dashboard/support", "Support", LifeBuoy, true]]],
+  ["Help", [["/dashboard/help", "Guided tours", CircleHelp, true], ["/dashboard/academy", "Academy", Lightbulb, true], ["/dashboard/support", "Support", LifeBuoy, true]]],
 ];
 
 function Navigation({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
@@ -36,14 +37,14 @@ function Navigation({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
   const { busy, run } = useAction();
   const switchTo = (id: string) => run("ws", async () => { await api("workspaces", "PUT", { id }); window.location.assign("/dashboard"); });
   const link = ([href, label, Icon]: Item) => {
-    const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
-    return <li key={href}><Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors", active ? "bg-violet-600/15 font-medium text-violet-300" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100")}><Icon size={17} aria-hidden />{label}</Link></li>;
+    const active = pathname === href || (!["/dashboard", "/dashboard/crm"].includes(href) && pathname.startsWith(`${href}/`));
+    return <li key={href}><Link href={href} data-tour={`nav:${href}`} onClick={onNavigate} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors", active ? "bg-violet-600/15 font-medium text-violet-300" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100")}><Icon size={17} aria-hidden />{label}</Link></li>;
   };
   return (
     <div className="flex h-full flex-col">
       <div className="space-y-3 border-b border-zinc-800 p-4">
         <Link href="/dashboard" onClick={onNavigate} className="block px-1 font-display text-xl font-bold text-zinc-50">GrowAI</Link>
-        <select aria-label="Workspace" value={me.workspace.id} disabled={busy === "ws"} onChange={(e) => (e.target.value === "new" ? router.push("/dashboard/settings/workspace") : switchTo(e.target.value))} className="w-full truncate rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-sm text-zinc-100">
+        <select data-tour="workspace" aria-label="Workspace" value={me.workspace.id} disabled={busy === "ws"} onChange={(e) => (e.target.value === "new" ? router.push("/dashboard/settings/workspace") : switchTo(e.target.value))} className="w-full truncate rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-sm text-zinc-100">
           {me.workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}<option value="new">Manage workspaces…</option>
         </select>
       </div>
@@ -64,23 +65,23 @@ function BellLink() {
   const { data, reload } = useApi<{ unread: number }>("notifications?unread=true");
   useEffect(() => { const t = setInterval(() => document.visibilityState === "visible" && reload(), 60_000); return () => clearInterval(t); }, [reload]);
   const unread = data?.unread ?? 0;
-  return <Link href="/dashboard/notifications" aria-label={unread ? `${unread} unread notifications` : "Notifications"} className="relative rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"><Bell size={18} />{unread > 0 && <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-violet-600 px-1 text-[10px] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}</Link>;
+  return <Link href="/dashboard/notifications" data-tour="bell" aria-label={unread ? `${unread} unread notifications` : "Notifications"} className="relative rounded-lg p-2 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"><Bell size={18} />{unread > 0 && <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-violet-600 px-1 text-[10px] font-semibold text-white">{unread > 9 ? "9+" : unread}</span>}</Link>;
 }
 
 export function Shell({ me, children }: { me: Me; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
-    <MeContext.Provider value={me}><FeedbackProvider>
+    <MeContext.Provider value={me}><FeedbackProvider><TourProvider>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-violet-600 focus:px-4 focus:py-2 focus:text-white">Skip to content</a>
       <aside className="no-print fixed inset-y-0 left-0 hidden w-60 border-r border-zinc-800 bg-zinc-900 lg:block"><Navigation me={me} /></aside>
       <div className="lg:pl-60">
         <div className="no-print sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-zinc-800 bg-zinc-950 px-4 sm:px-6">
           <Dialog.Root open={open} onOpenChange={setOpen}><Dialog.Trigger aria-label="Open menu" className="-ml-2 rounded-lg p-2 text-zinc-300 hover:bg-zinc-800 lg:hidden"><Menu size={20} /></Dialog.Trigger><Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" /><Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-72 border-r border-zinc-800 bg-zinc-900"><Dialog.Title className="sr-only">Menu</Dialog.Title><Dialog.Close aria-label="Close menu" className="absolute right-3 top-3 rounded-md p-2 text-zinc-400"><X size={18} /></Dialog.Close><Navigation me={me} onNavigate={() => setOpen(false)} /></Dialog.Content></Dialog.Portal></Dialog.Root>
-          <span className="truncate font-medium text-zinc-200 lg:hidden">{me.workspace.name}</span><div className="flex-1" /><ThemeButton /><BellLink />
+          <span className="truncate font-medium text-zinc-200 lg:hidden">{me.workspace.name}</span><div className="flex-1" /><HelpButton /><ThemeButton /><BellLink />
         </div>
         <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
       </div>
-    </FeedbackProvider></MeContext.Provider>
+    </TourProvider></FeedbackProvider></MeContext.Provider>
   );
 }
 /** Tells people why an area is empty for their role instead of showing a failed request. */

@@ -8,11 +8,13 @@ import { verifyPassword } from "./crypto";
 import { rateLimit } from "./rate-limit";
 import { ensureWorkspace } from "./workspaces";
 import { audit } from "./audit";
+import { ApiError } from "./errors";
+import { checkSecondFactor } from "./mfa";
 
 export const googleConfigured = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
 /** Shared by web sign-in and the mobile token endpoint. */
-export async function authenticate(email: string, password: string, via: string) {
+export async function authenticate(email: string, password: string, via: string, code?: string) {
   const normalized = email.trim().toLowerCase();
   await rateLimit(`login:${normalized}`, 10, 900);
   const user = await prisma.user.findUnique({ where: { email: normalized } });
@@ -20,6 +22,14 @@ export async function authenticate(email: string, password: string, via: string)
   if (!user || !valid || user.suspendedAt) {
     await audit({ userId: user?.id, category: "auth", action: "login.failed", meta: { via, reason: user?.suspendedAt ? "suspended" : "credentials" } });
     return null;
+  }
+  if (user.mfaEnabledAt) {
+    // Said only to someone who has already given the right password.
+    if (!code) throw new ApiError(401, "Enter the code from your authenticator app", "mfa_required");
+    if (!(await checkSecondFactor(user, code))) {
+      await audit({ userId: user.id, category: "auth", action: "login.failed", meta: { via, reason: "second_factor" } });
+      throw new ApiError(401, "That code is not correct. Codes change every 30 seconds.", "mfa_invalid");
+    }
   }
   await audit({ userId: user.id, category: "auth", action: "login.success", meta: { via } });
   return user;
@@ -33,10 +43,11 @@ export const authOptions: NextAuthOptions = {
       : []),
     CredentialsProvider({
       name: "Email",
-      credentials: { email: { type: "email" }, password: { type: "password" } },
+      credentials: { email: { type: "email" }, password: { type: "password" }, code: { type: "text" } },
       authorize: async (c) => {
         if (!c?.email || !c.password) return null;
-        const user = await authenticate(c.email, c.password, "web");
+        // next-auth passes the message of a thrown error to the sign-in page, so it carries the code.
+        const user = await authenticate(c.email, c.password, "web", c.code || undefined).catch((e) => { throw e instanceof ApiError && e.code?.startsWith("mfa") ? new Error(e.code) : e; });
         return user && { id: user.id, email: user.email, name: user.name, image: user.image };
       },
     }),

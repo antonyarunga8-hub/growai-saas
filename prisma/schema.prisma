@@ -55,6 +55,13 @@ model User {
   /// Stripe event timestamp of the last applied subscription change; guards against out-of-order delivery.
   subscriptionEventAt     DateTime?
   passwordHash            String?
+  /// TOTP secret, AES-256-GCM. Active only once mfaEnabledAt is set.
+  mfaSecretEnc            String?
+  mfaEnabledAt            DateTime?
+  /// Last accepted time step, so one code cannot be used twice.
+  mfaLastStep             Int?
+  /// SHA-256 of unused recovery codes.
+  mfaRecovery             String[]     @default([])
   /// Bumped to invalidate every outstanding session (password change, suspension).
   sessionVersion          Int          @default(0)
   platformRole            PlatformRole @default(USER)
@@ -72,13 +79,15 @@ model User {
   replyTemplates  ReplyTemplate[]
   bioPages        BioPage[]
   memberships     Membership[]
-  ownedWorkspaces Workspace[]      @relation("WorkspaceOwner")
+  ownedWorkspaces Workspace[]        @relation("WorkspaceOwner")
   apiTokens       ApiToken[]
   notifications   Notification[]
   generations     Generation[]
   aiUsage         AiUsage[]
-  assignedTasks   Task[]           @relation("TaskAssignee")
+  assignedTasks   Task[]             @relation("TaskAssignee")
   lessonProgress  LessonProgress[]
+  tutorials       TutorialProgress[]
+  assignedBriefs  ContentBrief[]     @relation("BriefAssignee")
   tickets         SupportTicket[]
   payments        Payment[]
 }
@@ -115,58 +124,68 @@ model ApiToken {
 // ───────────────────────── Tenancy ─────────────────────────
 
 model Workspace {
-  id          String   @id @default(cuid())
-  name        String
-  ownerId     String
-  niche       String?
-  goals       String?  @db.Text
-  audience    String?  @db.Text
-  brandVoice  String?  @db.Text
-  platforms   String[] @default([])
-  timezone    String   @default("UTC")
-  currency    String   @default("USD")
+  id              String   @id @default(cuid())
+  name            String
+  ownerId         String
+  niche           String?
+  goals           String?  @db.Text
+  audience        String?  @db.Text
+  brandVoice      String?  @db.Text
+  platforms       String[] @default([])
+  timezone        String   @default("UTC")
+  currency        String   @default("USD")
   /// Weekly publishing target; drives consistency tracking and automation.
-  weeklyPosts Int      @default(3)
-  requireApproval Boolean @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  weeklyPosts     Int      @default(3)
+  requireApproval Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
-  owner              User                 @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  memberships        Membership[]
-  invitations        Invitation[]
-  socialAccounts     SocialAccount[]
-  generations        Generation[]
-  aiUsage            AiUsage[]
-  posts              ScheduledPost[]
-  bioPage            BioPage?
-  companies          Company[]
-  contacts           Contact[]
-  deals              Deal[]
-  activities         Activity[]
-  tasks              Task[]
-  segments           Segment[]
-  campaigns          Campaign[]
-  deliverables       Deliverable[]
-  supportRequests    SupportRequest[]
-  products           Product[]
-  orders             Order[]
-  affiliateLinks     AffiliateLink[]
-  contentItems       ContentItem[]
-  mediaAssets        MediaAsset[]
-  knowledgeDocs      KnowledgeDoc[]
-  templates          Template[]
-  landingPages       LandingPage[]
-  conversations      Conversation[]
-  metricSnapshots    MetricSnapshot[]
-  objectives         Objective[]
-  competitors        Competitor[]
+  owner               User                 @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  memberships         Membership[]
+  invitations         Invitation[]
+  socialAccounts      SocialAccount[]
+  generations         Generation[]
+  aiUsage             AiUsage[]
+  posts               ScheduledPost[]
+  bioPage             BioPage?
+  companies           Company[]
+  contacts            Contact[]
+  deals               Deal[]
+  activities          Activity[]
+  tasks               Task[]
+  segments            Segment[]
+  campaigns           Campaign[]
+  deliverables        Deliverable[]
+  supportRequests     SupportRequest[]
+  products            Product[]
+  orders              Order[]
+  affiliateLinks      AffiliateLink[]
+  contentItems        ContentItem[]
+  mediaAssets         MediaAsset[]
+  knowledgeDocs       KnowledgeDoc[]
+  templates           Template[]
+  landingPages        LandingPage[]
+  conversations       Conversation[]
+  metricSnapshots     MetricSnapshot[]
+  objectives          Objective[]
+  competitors         Competitor[]
   competitorSnapshots CompetitorSnapshot[]
-  marketingPlans     MarketingPlan[]
-  reports            Report[]
-  workflows          Workflow[]
-  workflowRuns       WorkflowRun[]
-  pageEvents         PageEvent[]
-  auditLogs          AuditLog[]
+  marketingPlans      MarketingPlan[]
+  reports             Report[]
+  workflows           Workflow[]
+  workflowRuns        WorkflowRun[]
+  pageEvents          PageEvent[]
+  auditLogs           AuditLog[]
+  marketingQuarters   MarketingQuarter[]
+  pillars             ContentPillar[]
+  channels            ChannelStrategy[]
+  briefs              ContentBrief[]
+  quarterReviews      QuarterReview[]
+  agentTasks          AgentTask[]
+  agentSettings       AgentSetting[]
+  revisions           Revision[]
+  webhookEndpoints    WebhookEndpoint[]
+  webhookDeliveries   WebhookDelivery[]
 
   @@index([ownerId])
 }
@@ -321,22 +340,22 @@ model SocialAccount {
 
 /// One planned publication on one platform. Existing table, extended.
 model ScheduledPost {
-  id              String    @id @default(cuid())
-  content         String    @db.Text
+  id              String          @id @default(cuid())
+  content         String          @db.Text
   platform        String
   scheduledAt     DateTime
   /// draft | pending_approval | approved | scheduled | publishing | needs_manual | published | failed
-  status          String    @default("scheduled")
-  hashtags        String?   @db.Text
+  status          String          @default("scheduled")
+  hashtags        String?         @db.Text
   userId          String
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @default(now()) @updatedAt
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @default(now()) @updatedAt
   workspaceId     String
   title           String?
   mediaUrl        String?
   linkUrl         String?
   /// auto = publish through the platform API; reminder = notify the user to post by hand.
-  mode            String    @default("reminder")
+  mode            String          @default("reminder")
   recurrence      String? // daily | weekly | monthly
   recurrenceUntil DateTime?
   seriesId        String?
@@ -349,13 +368,13 @@ model ScheduledPost {
   publishedAt     DateTime?
   externalId      String?
   externalUrl     String?
-  attempts        Int       @default(0)
-  lastError       String?   @db.Text
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  socialAccount   SocialAccount? @relation(fields: [socialAccountId], references: [id], onDelete: SetNull)
-  campaign        Campaign?      @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  contentItem     ContentItem?   @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  attempts        Int             @default(0)
+  lastError       String?         @db.Text
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace       Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  socialAccount   SocialAccount?  @relation(fields: [socialAccountId], references: [id], onDelete: SetNull)
+  campaign        Campaign?       @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  contentItem     ContentItem?    @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
   results         PublishResult[]
   metric          PostMetric?
 
@@ -407,25 +426,25 @@ model WorkerHeartbeat {
 // ───────────────────────── CRM ─────────────────────────
 
 model Company {
-  id           String        @id @default(cuid())
-  workspaceId  String
-  kind         String        @default("BRAND") // BRAND | CLIENT | PARTNER | OTHER
-  name         String
-  website      String?
-  industry     String?
-  status       String        @default("prospect") // prospect | active | paused | past
-  tags         String[]      @default([])
-  notes        String?       @db.Text
+  id                String     @id @default(cuid())
+  workspaceId       String
+  kind              String     @default("BRAND") // BRAND | CLIENT | PARTNER | OTHER
+  name              String
+  website           String?
+  industry          String?
+  status            String     @default("prospect") // prospect | active | paused | past
+  tags              String[]   @default([])
+  notes             String?    @db.Text
   /// Agency CRM: the workspace this client's content lives in.
   clientWorkspaceId String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  contacts     Contact[]
-  deals        Deal[]
-  campaigns    Campaign[]
-  activities   Activity[]
-  tasks        Task[]
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  workspace         Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contacts          Contact[]
+  deals             Deal[]
+  campaigns         Campaign[]
+  activities        Activity[]
+  tasks             Task[]
 
   @@index([workspaceId, kind])
 }
@@ -440,6 +459,11 @@ model Contact {
   platform        String?
   stage           String    @default("lead") // follower | lead | prospect | customer | advocate | inactive
   source          String    @default("manual")
+  kind            String    @default("person") // person | creator | influencer | partner
+  /// Whether this person asked for the newsletter or updates.
+  subscription    String    @default("none") // none | subscribed | unsubscribed
+  audienceSize    Int?
+  rateCents       Int?
   tags            String[]  @default([])
   loyalty         String    @default("new") // new | engaged | loyal | champion
   notes           String?   @db.Text
@@ -466,28 +490,28 @@ model Contact {
 }
 
 model Deal {
-  id            String    @id @default(cuid())
+  id            String        @id @default(cuid())
   workspaceId   String
-  pipeline      String    @default("SALES") // SALES | PARTNERSHIP
+  pipeline      String        @default("SALES") // SALES | PARTNERSHIP | INFLUENCER
   title         String
-  stage         String    @default("new") // new | contacted | proposal | negotiation | won | lost
-  valueCents    Int       @default(0)
+  stage         String        @default("new") // new | contacted | proposal | negotiation | won | lost
+  valueCents    Int           @default(0)
   expectedClose DateTime?
   closedAt      DateTime?
   source        String?
   contractUrl   String?
-  terms         String?   @db.Text
+  terms         String?       @db.Text
   contactId     String?
   companyId     String?
   campaignId    String?
   productId     String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  contact       Contact?  @relation(fields: [contactId], references: [id], onDelete: SetNull)
-  company       Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
-  campaign      Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
-  product       Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  workspace     Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  contact       Contact?      @relation(fields: [contactId], references: [id], onDelete: SetNull)
+  company       Company?      @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  campaign      Campaign?     @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  product       Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
   activities    Activity[]
   deliverables  Deliverable[]
   tasks         Task[]
@@ -547,43 +571,44 @@ model Task {
 }
 
 model Segment {
-  id          String    @id @default(cuid())
-  workspaceId String
-  name        String
-  description String?
-  stage       String?
-  loyalty     String?
-  platform    String?
-  source      String?
-  tag         String?
+  id           String         @id @default(cuid())
+  workspaceId  String
+  name         String
+  description  String?
+  stage        String?
+  loyalty      String?
+  platform     String?
+  source       String?
+  tag          String?
   /// Match contacts not touched for at least this many days.
   inactiveDays Int?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  workspace    Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  briefs       ContentBrief[]
 
   @@index([workspaceId])
 }
 
 model Campaign {
-  id            String    @id @default(cuid())
+  id            String          @id @default(cuid())
   workspaceId   String
   name          String
-  status        String    @default("planning") // planning | active | paused | completed
+  status        String          @default("planning") // planning | active | paused | completed
   objective     String?
-  brief         String?   @db.Text
-  budgetCents   Int       @default(0)
-  spentCents    Int       @default(0)
+  brief         String?         @db.Text
+  budgetCents   Int             @default(0)
+  spentCents    Int             @default(0)
   kpiMetric     String?
   kpiTarget     Int?
-  collaborators String[]  @default([])
+  collaborators String[]        @default([])
   startsAt      DateTime?
   endsAt        DateTime?
   companyId     String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  company       Company?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  workspace     Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  company       Company?        @relation(fields: [companyId], references: [id], onDelete: SetNull)
   deals         Deal[]
   deliverables  Deliverable[]
   activities    Activity[]
@@ -593,6 +618,7 @@ model Campaign {
   mediaAssets   MediaAsset[]
   landingPages  LandingPage[]
   orders        Order[]
+  briefs        ContentBrief[]
 
   @@index([workspaceId, status])
 }
@@ -702,28 +728,30 @@ model AffiliateLink {
 // ───────────────────────── CMS ─────────────────────────
 
 model ContentItem {
-  id           String    @id @default(cuid())
+  id           String           @id @default(cuid())
   workspaceId  String
   title        String
-  body         String    @default("") @db.Text
+  body         String           @default("") @db.Text
   platform     String?
   format       String?
   category     String?
-  tags         String[]  @default([])
-  status       String    @default("draft") // draft | in_review | changes_requested | approved | published | archived
-  version      Int       @default(1)
-  reviewNote   String?   @db.Text
+  tags         String[]         @default([])
+  status       String           @default("draft") // draft | in_review | changes_requested | approved | published | archived
+  version      Int              @default(1)
+  reviewNote   String?          @db.Text
   createdById  String?
   approvedById String?
   approvedAt   DateTime?
   campaignId   String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  campaign     Campaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  workspace    Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaign     Campaign?        @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   versions     ContentVersion[]
   posts        ScheduledPost[]
   deliverables Deliverable[]
+  reviews      ContentReview[]
+  brief        ContentBrief?
 
   @@index([workspaceId, status])
   @@index([workspaceId, updatedAt])
@@ -774,6 +802,10 @@ model KnowledgeDoc {
   title       String
   body        String    @db.Text
   useInAi     Boolean   @default(true)
+  category    String?
+  /// Public help article at /docs/{slug} when published.
+  slug        String?   @unique
+  published   Boolean   @default(false)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
@@ -815,23 +847,23 @@ model LandingPage {
 }
 
 model BioPage {
-  id           String     @id @default(cuid())
-  username     String     @unique
+  id           String    @id @default(cuid())
+  username     String    @unique
   name         String?
   bio          String?
   avatar       String?
   userId       String
-  workspaceId  String     @unique
-  theme        String     @default("midnight")
-  accent       String     @default("#7c3aed")
-  published    Boolean    @default(true)
-  leadCapture  Boolean    @default(false)
+  workspaceId  String    @unique
+  theme        String    @default("midnight")
+  accent       String    @default("#7c3aed")
+  published    Boolean   @default(true)
+  leadCapture  Boolean   @default(false)
   leadPrompt   String?
-  showProducts Boolean    @default(true)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @default(now()) @updatedAt
-  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace    Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  showProducts Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) @updatedAt
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   links        Link[]
 
   @@index([userId])
@@ -965,35 +997,35 @@ model Objective {
 }
 
 model Competitor {
-  id          String    @id @default(cuid())
+  id          String               @id @default(cuid())
   workspaceId String
   name        String
   platform    String
   handle      String
   url         String?
-  positioning String?   @db.Text
-  notes       String?   @db.Text
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  positioning String?              @db.Text
+  notes       String?              @db.Text
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   snapshots   CompetitorSnapshot[]
 
   @@unique([workspaceId, platform, handle])
 }
 
 model CompetitorSnapshot {
-  id            String     @id @default(cuid())
-  workspaceId   String
-  competitorId  String
-  date          DateTime   @db.Date
-  followers     Int?
-  posts         Int?
-  views         Int?
-  topContent    Json       @default("[]")
-  source        String
-  createdAt     DateTime   @default(now())
-  workspace     Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  competitor    Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
+  id           String     @id @default(cuid())
+  workspaceId  String
+  competitorId String
+  date         DateTime   @db.Date
+  followers    Int?
+  posts        Int?
+  views        Int?
+  topContent   Json       @default("[]")
+  source       String
+  createdAt    DateTime   @default(now())
+  workspace    Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  competitor   Competitor @relation(fields: [competitorId], references: [id], onDelete: Cascade)
 
   @@unique([competitorId, date])
   @@index([workspaceId])
@@ -1053,10 +1085,12 @@ model WorkflowRun {
   id          String    @id @default(cuid())
   workspaceId String
   workflowId  String
-  status      String    @default("queued") // queued | awaiting_approval | running | succeeded | failed | skipped | rejected
+  status      String    @default("queued") // queued | awaiting_approval | running | waiting | succeeded | failed | skipped | rejected
   /// (workflow, event) pair; makes event delivery idempotent.
   eventKey    String
   payload     Json
+  /// The steps as they were when it started, so later edits do not change a run that is waiting.
+  actions     Json?
   /// Index of the next action to run, so a retry never repeats a completed action.
   cursor      Int       @default(0)
   log         Json      @default("[]")
@@ -1204,4 +1238,241 @@ enum WorkspaceRole {
   EDITOR
   VIEWER
   CLIENT
+}
+
+// ───────────────────────── 90-day marketing plan ─────────────────────────
+
+/// Thirteen weeks of planned marketing. Everything in it is a normal record people can edit.
+model MarketingQuarter {
+  id          String            @id @default(cuid())
+  workspaceId String
+  name        String
+  status      String            @default("draft") // draft | active | completed | archived
+  goal        String?           @db.Text
+  summary     String?           @db.Text
+  budgetCents Int               @default(0)
+  /// Always a Monday; the plan covers the 91 days from here.
+  startsAt    DateTime
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  pillars     ContentPillar[]
+  channels    ChannelStrategy[]
+  briefs      ContentBrief[]
+  reviews     QuarterReview[]
+
+  @@index([workspaceId, status])
+}
+
+model ContentPillar {
+  id          String           @id @default(cuid())
+  workspaceId String
+  quarterId   String
+  name        String
+  purpose     String?          @db.Text
+  /// Relative share of posts.
+  weight      Int              @default(1)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  quarter     MarketingQuarter @relation(fields: [quarterId], references: [id], onDelete: Cascade)
+  briefs      ContentBrief[]
+
+  @@index([workspaceId])
+  @@index([quarterId])
+}
+
+model ChannelStrategy {
+  id           String           @id @default(cuid())
+  workspaceId  String
+  quarterId    String
+  platform     String
+  objective    String?          @db.Text
+  postsPerWeek Int              @default(2)
+  formats      String[]         @default([])
+  notes        String?          @db.Text
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  workspace    Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  quarter      MarketingQuarter @relation(fields: [quarterId], references: [id], onDelete: Cascade)
+
+  @@unique([quarterId, platform])
+  @@index([workspaceId])
+}
+
+/// One planned piece of content. Its progress is read from the linked draft and posts, never typed in.
+model ContentBrief {
+  id                String            @id @default(cuid())
+  workspaceId       String
+  title             String
+  platform          String
+  format            String?
+  plannedFor        DateTime
+  brief             String?           @db.Text
+  caption           String?           @db.Text
+  creativeDirection String?           @db.Text
+  hashtags          String?
+  callToAction      String?
+  quarterId         String?
+  pillarId          String?
+  campaignId        String?
+  segmentId         String?
+  assigneeId        String?
+  contentItemId     String?           @unique
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  workspace         Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  quarter           MarketingQuarter? @relation(fields: [quarterId], references: [id], onDelete: Cascade)
+  pillar            ContentPillar?    @relation(fields: [pillarId], references: [id], onDelete: SetNull)
+  campaign          Campaign?         @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  segment           Segment?          @relation(fields: [segmentId], references: [id], onDelete: SetNull)
+  assignee          User?             @relation("BriefAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  contentItem       ContentItem?      @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, plannedFor])
+  @@index([quarterId, plannedFor])
+}
+
+/// What was measured in one week or month of a plan, and what the team decided about it.
+model QuarterReview {
+  id          String           @id @default(cuid())
+  workspaceId String
+  quarterId   String
+  kind        String // weekly | monthly
+  periodStart DateTime
+  periodEnd   DateTime
+  data        Json
+  learned     String?          @db.Text
+  change      String?          @db.Text
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  workspace   Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  quarter     MarketingQuarter @relation(fields: [quarterId], references: [id], onDelete: Cascade)
+
+  @@unique([quarterId, kind, periodStart])
+  @@index([workspaceId])
+}
+
+// ───────────────────────── AI marketing team ─────────────────────────
+
+/// One assignment to one role. `actions` lists what it proposed and, for each, what really happened.
+model AgentTask {
+  id            String      @id @default(cuid())
+  workspaceId   String
+  role          String
+  capability    String
+  title         String
+  input         Json        @default("{}")
+  status        String      @default("queued") // queued | working | awaiting_approval | applying | completed | rejected | failed
+  /// The figures and records the role was shown.
+  evidence      Json?
+  output        Json?
+  actions       Json        @default("[]")
+  error         String?     @db.Text
+  requestedById String?
+  reviewedById  String?
+  reviewNote    String?     @db.Text
+  parentId      String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  finishedAt    DateTime?
+  workspace     Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent        AgentTask?  @relation("Delegation", fields: [parentId], references: [id], onDelete: SetNull)
+  children      AgentTask[] @relation("Delegation")
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, role, createdAt])
+  @@index([workspaceId, status])
+}
+
+model AgentSetting {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  role         String
+  enabled      Boolean   @default(true)
+  /// ask = every change waits for a person; drafts = may save drafts, consequential changes still wait.
+  autonomy     String    @default("ask")
+  instructions String?   @db.Text
+  updatedAt    DateTime  @updatedAt
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, role])
+}
+
+// ───────────────────────── History, webhooks, learning ─────────────────────────
+
+/// The record as it was before a change, for records that people restore.
+model Revision {
+  id          String    @id @default(cuid())
+  workspaceId String
+  resource    String
+  recordId    String
+  data        Json
+  changed     String[]  @default([])
+  createdById String?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([resource, recordId, createdAt])
+  @@index([workspaceId])
+}
+
+/// Append-only approval history of one piece of content.
+model ContentReview {
+  id            String      @id @default(cuid())
+  contentItemId String
+  action        String // submit | approve | request_changes | archive | reopen
+  version       Int
+  note          String?     @db.Text
+  createdById   String?
+  createdAt     DateTime    @default(now())
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+
+  @@index([contentItemId, createdAt])
+}
+
+model WebhookEndpoint {
+  id          String            @id @default(cuid())
+  workspaceId String
+  name        String
+  /// out = GrowAI calls url; in = other software calls /api/hooks/{token} and starts automations.
+  direction   String            @default("out")
+  url         String?
+  secretEnc   String?           @db.Text
+  tokenHash   String?           @unique
+  enabled     Boolean           @default(true)
+  lastUsedAt  DateTime?
+  createdAt   DateTime          @default(now())
+  workspace   Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  deliveries  WebhookDelivery[]
+
+  @@index([workspaceId])
+}
+
+model WebhookDelivery {
+  id          String          @id @default(cuid())
+  workspaceId String
+  endpointId  String
+  ok          Boolean
+  status      Int?
+  error       String?
+  createdAt   DateTime        @default(now())
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  endpoint    WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@index([endpointId, createdAt])
+  @@index([workspaceId])
+}
+
+model TutorialProgress {
+  id          String    @id @default(cuid())
+  userId      String
+  tutorialId  String
+  step        Int       @default(0)
+  status      String    @default("started") // started | dismissed | completed
+  completedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tutorialId])
 }

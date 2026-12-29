@@ -10,8 +10,8 @@ import { Card } from "./ui/card";
 export function PageHeader({ title, description, children }: { title: string; description?: ReactNode; children?: ReactNode }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0"><h1 className="text-2xl font-semibold text-zinc-50 sm:text-3xl">{title}</h1>{description && <p className="mt-1.5 max-w-2xl text-zinc-400">{description}</p>}</div>
-      {children && <div className="no-print flex flex-wrap items-center gap-2">{children}</div>}
+      <div data-tour="page-title" className="min-w-0 rounded-lg"><h1 className="text-2xl font-semibold text-zinc-50 sm:text-3xl">{title}</h1>{description && <p className="mt-1.5 max-w-2xl text-zinc-400">{description}</p>}</div>
+      {children && <div data-tour="page-actions" className="no-print rounded-lg flex flex-wrap items-center gap-2">{children}</div>}
     </header>
   );
 }
@@ -70,10 +70,10 @@ export function Modal({ open, onClose, title, description, children, side, wide 
 
 export function Tabs({ items, label }: { items: { label: string; href?: string; onClick?: () => void; active: boolean }[]; label: string }) {
   const style = (active: boolean) => cn("whitespace-nowrap border-b-2 px-1 pb-2.5 text-sm font-medium transition-colors", active ? "border-violet-500 text-zinc-50" : "border-transparent text-zinc-400 hover:text-zinc-100");
-  return <nav aria-label={label} className="no-print mb-6 flex gap-5 overflow-x-auto border-b border-zinc-800">{items.map((t) => t.href ? <Link key={t.label} href={t.href} aria-current={t.active ? "page" : undefined} className={style(t.active)}>{t.label}</Link> : <button key={t.label} type="button" aria-pressed={t.active} onClick={t.onClick} className={style(t.active)}>{t.label}</button>)}</nav>;
+  return <nav data-tour="page-tabs" aria-label={label} className="no-print mb-6 flex gap-5 overflow-x-auto border-b border-zinc-800">{items.map((t) => t.href ? <Link key={t.label} href={t.href} aria-current={t.active ? "page" : undefined} className={style(t.active)}>{t.label}</Link> : <button key={t.label} type="button" aria-pressed={t.active} onClick={t.onClick} className={style(t.active)}>{t.label}</button>)}</nav>;
 }
 
-const GOOD = ["published", "approved", "won", "active", "paid", "fulfilled", "connected", "succeeded", "done", "delivered", "resolved", "success", "customer", "advocate", "positive"];
+const GOOD = ["published", "approved", "won", "active", "paid", "fulfilled", "connected", "succeeded", "done", "delivered", "resolved", "success", "customer", "advocate", "positive", "completed"];
 const BAD = ["failed", "lost", "error", "expired", "revoked", "dead", "cancelled", "refunded", "rejected", "negative", "overdue"];
 const WAIT = ["pending_approval", "needs_manual", "in_review", "changes_requested", "pending", "awaiting_approval", "high", "waiting", "past_due", "paused"];
 export const humanize = (s: string) => { const t = s.replace(/_/g, " ").toLowerCase(); return t[0]?.toUpperCase() + t.slice(1); };

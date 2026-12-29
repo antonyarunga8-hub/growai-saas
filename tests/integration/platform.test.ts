@@ -43,10 +43,12 @@ const create = (as: { token: string; ws?: string }, resource: string, body: obje
 
 describe("tenant isolation", () => {
   it("hides every resource type from other workspaces", async () => {
+    const plan = (await create(a, "quarters", { name: "Q", startsAt: "2027-01-04" })).data.id;
     const minimal: Record<string, object> = {
       contacts: { name: "C" }, companies: { name: "Co" }, deals: { title: "D" }, activities: { body: "note" }, tasks: { title: "T" }, segments: { name: "S" }, campaigns: { name: "Camp" }, deliverables: { title: "Del" }, "support-requests": { subject: "Help" },
       products: { name: "P" }, orders: {}, affiliates: { name: "Aff", destinationUrl: "https://example.test" }, content: { title: "Con" }, knowledge: { title: "K", body: "x" }, templates: { name: "Tem", body: "x" }, "landing-pages": { headline: "L", slug: `iso-${a.workspace.id.slice(-8)}` },
       objectives: { title: "O", metric: "leads", target: 5, startsAt: "2026-01-01", endsAt: "2027-01-01" }, competitors: { name: "R", handle: "@r" },
+      quarters: { name: "Q2", startsAt: "2027-04-05" }, pillars: { name: "P", quarterId: plan }, channels: { platform: "X", quarterId: plan }, briefs: { title: "B", plannedFor: "2027-01-05" },
     };
     expect(Object.keys(minimal).sort()).toEqual(Object.keys(RESOURCES).sort());
     for (const [resource, body] of Object.entries(minimal)) {

@@ -4,6 +4,7 @@ import { emitEvent } from "../automation/events";
 import { ADAPTERS, publicStatsAvailable } from "../social/adapters";
 import type { Platform } from "../platforms";
 import { notifyWorkspace } from "../notify";
+import { reviewsDue } from "../quarter";
 import { flagEnabled } from "../flags";
 import { claimJobs, enqueue, releaseStalledJobs, runJob } from "./queue";
 import { HANDLERS } from "./handlers";
@@ -40,10 +41,20 @@ export async function tick(now = new Date()) {
     if (count) await notifyWorkspace(c.workspaceId, { category: "campaign", title: `${c.name} ends on ${isoDay(c.endsAt!)}`, href: "/dashboard/crm/campaigns" });
     await emitEvent(c.workspaceId, "campaign.deadline", `campaign-deadline:${c.id}:${c.endsAt!.getTime()}`, { campaignId: c.id, name: c.name, endsAt: isoDay(c.endsAt!) });
   }
+  await (await import("../ai/team-work")).recoverAgentTasks(now);
+  for (const { quarter, kind, review } of await reviewsDue(now)) await notifyWorkspace(quarter.workspaceId, { category: "campaign", title: `${kind === "weekly" ? "Weekly" : "Monthly"} review ready: ${quarter.name}`, body: "See what went out, what it did, and note what you will change.", href: `/dashboard/plan?plan=${quarter.id}&tab=reviews`, key: `review:${review.id}` });
+  await overdueTasks(now);
   await scheduledTriggers(now);
   if (now.getUTCMinutes() < 5) await cleanup(now);
   await prisma.workerHeartbeat.upsert({ where: { id: "scheduler" }, create: { id: "scheduler", seenAt: now }, update: { seenAt: now } });
   return { due: due.length, until: soon };
+}
+
+/** A dated task is late once its day is over. */
+async function overdueTasks(now: Date) {
+  const workspaces = await prisma.workflow.findMany({ where: { enabled: true, trigger: "task.overdue" }, select: { workspaceId: true }, distinct: ["workspaceId"] });
+  for (const { workspaceId } of workspaces) for (const t of await prisma.task.findMany({ where: { workspaceId, status: "open", dueAt: { lt: utcDay(now), gte: new Date(utcDay(now).getTime() - 7 * DAY) } }, take: 200 }))
+    await emitEvent(workspaceId, "task.overdue", `overdue:${t.id}:${t.dueAt!.getTime()}`, { taskId: t.id, contactId: t.contactId, title: t.title, dueAt: isoDay(t.dueAt!) });
 }
 
 async function scheduledTriggers(now: Date) {

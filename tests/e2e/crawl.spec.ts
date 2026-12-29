@@ -9,7 +9,7 @@ import { call, onboard, register } from "./helpers";
 const DB = "postgresql://postgres:postgres@localhost:54331/growai_e2e";
 const PUBLIC = ["/", "/pricing", "/login", "/register", "/forgot", "/reset", "/verify", "/terms", "/privacy", "/cookies"];
 const APP = [
-  "/dashboard", ...["calendar", "social", "inbox", "analytics", "analytics?tab=objectives", "director", "reports", "media", "bio", "automations", "competitors", "academy", "academy?lesson=audience", "notifications", "support", "studio", "studio/history"].map((p) => `/dashboard/${p}`),
+  "/dashboard", ...["calendar", "social", "inbox", "analytics", "analytics?tab=objectives", "director", "reports", "media", "bio", "automations", "competitors", "academy", "academy?lesson=audience", "notifications", "support", "studio", "studio/history", "team", "team?tab=settings", "plan", "plan?tab=strategy", "plan?tab=targets", "plan?tab=tasks", "plan?tab=reviews", "crm", "help"].map((p) => `/dashboard/${p}`),
   ...publicTools().map((t) => `/dashboard/studio/${t.key}`), ...CRM_MODULES.map((m) => `/dashboard/crm/${m.key}`), ...CMS_MODULES.map((m) => `/dashboard/cms/${m.key}`),
   ...Object.keys(SETTINGS_TABS).map((t) => `/dashboard/settings/${t}`), ...Object.keys(ADMIN_TABS).map((t) => `/dashboard/admin/${t}`), "/onboarding",
 ];
@@ -32,6 +32,12 @@ test("every screen loads without errors, overflow or dead internal links", async
   await call(page, "r/tasks", "POST", { title: "Send media kit", dueAt: days(2).toISOString().slice(0, 10) });
   await call(page, "r/objectives", "POST", { title: "Publish 12 posts", metric: "posts_published", target: 12, startsAt: days(-10).toISOString().slice(0, 10), endsAt: days(20).toISOString().slice(0, 10) });
   await call(page, "analytics", "POST", { source: "manual", rows: Array.from({ length: 20 }, (_, i) => ({ platform: "Instagram", date: days(i - 19).toISOString().slice(0, 10), followers: 1200 + i * 9 + (i % 3) * 4, reach: 900 + i * 20, engagements: 60 + i })) });
+  const quarter = await call(page, "r/quarters", "POST", { name: "First quarter", goal: "Reach nurses who cook", startsAt: days(-7).toISOString().slice(0, 10), status: "active", budgetCents: 90000 });
+  await call(page, "r/pillars", "POST", { name: "Quick meals", quarterId: quarter.id, weight: 2 });
+  await call(page, "r/channels", "POST", { platform: "Instagram", quarterId: quarter.id, postsPerWeek: 3, formats: ["Reel", "Carousel"] });
+  await call(page, `quarters/${quarter.id}`, "POST", { action: "lay_out" });
+  await call(page, `quarters/${quarter.id}`, "POST", { action: "review", kind: "weekly", index: 0 });
+  await call(page, "team", "POST", { role: "analyst", capability: "explain_results" });
   for (let i = 0; i < 5; i++) { const p = await call(page, "posts", "POST", { content: `Batch cooking tip ${i + 1}: cook once, eat for three shifts.`, platform: i % 2 ? "LinkedIn" : "Instagram", scheduledAt: days(i + 1).toISOString() }); if (i < 3) { await call(page, `posts/${p.id}`, "POST", { action: "mark_published" }); await call(page, `posts/${p.id}`, "POST", { action: "metrics", likes: 20 + i * 5, comments: 4, reach: 400 }); } }
   await call(page, "director", "POST", { period: "weekly" });
   const report = await call(page, "reports", "POST", { type: "weekly" });

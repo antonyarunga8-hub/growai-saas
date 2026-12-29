@@ -4,6 +4,8 @@ import { prisma } from "./prisma";
 import type { Platform } from "./platforms";
 import { ADAPTERS } from "./social/adapters";
 import { openAccount } from "./social/accounts";
+import type { Ctx } from "./context";
+import { ApiError, notFound } from "./errors";
 import { emitEvent } from "./automation/events";
 import { runAi, type AiActor } from "./ai/gateway";
 
@@ -33,4 +35,19 @@ export async function classify(actor: AiActor, conversationId: string) {
   await prisma.conversation.update({ where: { id: c.id }, data: { sentiment: result.sentiment, category: result.category } });
   if (result.sentiment === "negative") await emitEvent(c.workspaceId, "conversation.negative", `negative:${c.id}`, { conversationId: c.id, contactId: c.contactId, participant: c.participant, platform: c.platform });
   return result;
+}
+
+export async function sendReply(ctx: Ctx, conversationId: string, text: string) {
+  const c = await prisma.conversation.findFirst({ where: { id: conversationId, workspaceId: ctx.workspace.id }, include: { socialAccount: true } });
+  if (!c) throw notFound("Conversation");
+  const reply = ADAPTERS[c.platform as Platform]?.reply;
+  if (!reply || !c.socialAccount) throw new ApiError(400, `Reply on ${c.platform} directly; its API access here is read-only`, "unsupported");
+  let sent;
+  try { sent = await reply(await openAccount(c.socialAccount), c.externalId, text); }
+  catch (e) { throw new ApiError(502, `${c.platform} did not confirm the reply: ${(e as Error).message}`, "platform_error"); }
+  const [message] = await prisma.$transaction([
+    prisma.message.create({ data: { conversationId: c.id, direction: "out", author: ctx.user.name ?? ctx.user.email ?? "Team", body: text, externalId: sent.externalId, createdById: ctx.user.id } }),
+    prisma.conversation.update({ where: { id: c.id }, data: { status: "pending", lastMessageAt: new Date() } }),
+  ]);
+  return message;
 }

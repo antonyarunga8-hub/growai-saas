@@ -68,6 +68,8 @@ describe("what the mobile app relies on", () => {
         else if (f.required) body[f.name] = ({ date: f.name === "endsAt" ? "2027-02-01" : "2027-01-01", number: 5, url: "https://example.test", select: f.options?.[0] } as Record<string, unknown>)[f.type] ?? (f.name === "slug" ? "mobile-page" : "Sample");
         else body[f.name] = null;
       }
+      // Parts of a plan are always added from inside one.
+      if ("quarterId" in body) body.quarterId = ok(await call(records.GET, "GET", { as, params: { resource: "quarters" } })).items[0]?.id ?? ok(await call(records.POST, "POST", { as, params: { resource: "quarters" }, body: { name: "Plan", startsAt: "2027-01-04" } })).id;
       const made = ok(await call(records.POST, "POST", { as, params: { resource: def.key }, body }));
       ok(await call(record.PATCH, "PATCH", { as, params: { resource: def.key, id: made.id }, body }));
       expect(ok(await call(records.GET, "GET", { as, params: { resource: def.key }, query: "?limit=30" })), def.key).toMatchObject({ total: expect.any(Number), items: expect.any(Array) });

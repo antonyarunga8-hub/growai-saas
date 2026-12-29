@@ -20,17 +20,21 @@ function useSubmit() {
 const Google = ({ next }: { next: string }) => <><Button type="button" variant="outline" className="w-full" onClick={() => signIn("google", { callbackUrl: next })}>Continue with Google</Button><p className="my-5 text-center text-sm text-zinc-500">or use your email</p></>;
 const Password = ({ label = "Password", fresh }: { label?: string; fresh?: boolean }) => <Field label={label} help={fresh ? "At least 10 characters" : undefined}>{(id) => <Input id={id} name="password" type="password" required minLength={fresh ? 10 : undefined} maxLength={200} autoComplete={fresh ? "new-password" : "current-password"} />}</Field>;
 const Email = () => <Field label="Email">{(id) => <Input id={id} name="email" type="email" required autoComplete="email" />}</Field>;
-async function enter(email: string, password: string, next: string) {
-  const r = await signIn("credentials", { email, password, redirect: false });
+class NeedsCode extends Error {}
+async function enter(email: string, password: string, next: string, code = "") {
+  const r = await signIn("credentials", { email, password, code, redirect: false });
+  if (r?.error === "mfa_required") throw new NeedsCode();
+  if (r?.error === "mfa_invalid") throw new Error("That code is not correct. Codes change every 30 seconds and work once.");
   if (!r?.ok) throw new Error(r?.status === 401 ? "That email and password do not match, or there were too many attempts." : "We could not sign you in. Please try again.");
   window.location.assign(next);
 }
 export function LoginForm({ google }: { google: boolean }) {
   const q = useSearchParams(), next = safeNext(q.get("next") ?? q.get("callbackUrl"));
-  const { busy, error, submit } = useSubmit();
+  const { busy, error, submit } = useSubmit(); const [held, setHeld] = useState<{ email: string; password: string } | null>(null);
   const failure = error || (q.get("error") && (ERRORS[q.get("error")!] ?? "Sign-in did not finish. Please try again."));
+  if (held) return <><Title sub="Open your authenticator app and type the code for GrowAI. A recovery code works too.">Enter your code</Title>{error && <Note tone="error" className="mb-5">{error}</Note>}<form onSubmit={submit((f) => enter(held.email, held.password, next, String(f.get("code"))))} className="space-y-4"><Field label="Code">{(id) => <Input id={id} name="code" required autoFocus maxLength={40} autoComplete="one-time-code" />}</Field><BusyButton type="submit" className="w-full" busy={busy}>Sign in</BusyButton></form><p className="mt-6 text-sm"><button className={link} onClick={() => setHeld(null)}>Use a different account</button></p></>;
   return <><Title>Sign in</Title>{q.get("reset") && <Note tone="ok" className="mb-5">Your password was changed. Sign in with the new one.</Note>}{failure && <Note tone="error" className="mb-5">{failure}</Note>}{google && <Google next={next} />}
-    <form onSubmit={submit((f) => enter(String(f.get("email")), String(f.get("password")), next))} className="space-y-4"><Email /><Password /><BusyButton type="submit" className="w-full" busy={busy}>Sign in</BusyButton></form>
+    <form onSubmit={submit(async (f) => { const email = String(f.get("email")), password = String(f.get("password")); await enter(email, password, next).catch((e) => { if (e instanceof NeedsCode) setHeld({ email, password }); else throw e; }); })} className="space-y-4"><Email /><Password /><BusyButton type="submit" className="w-full" busy={busy}>Sign in</BusyButton></form>
     <div className="mt-6 flex justify-between text-sm"><Link href="/forgot" className={link}>Forgot password</Link><Link href={`/register?next=${encodeURIComponent(next)}`} className={link}>Create account</Link></div></>;
 }
 export function RegisterForm({ google }: { google: boolean }) {

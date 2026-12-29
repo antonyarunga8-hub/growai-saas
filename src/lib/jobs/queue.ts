@@ -1,7 +1,7 @@
 import type { Job } from "@prisma/client";
 import { prisma, json, type Db } from "../prisma";
 
-export type JobType = "publish_post" | "post_reminder" | "sync_account" | "sync_inbox" | "run_workflow" | "email" | "generate_report" | "sync_competitor" | "clear_upload";
+export type JobType = "publish_post" | "post_reminder" | "sync_account" | "sync_inbox" | "run_workflow" | "email" | "generate_report" | "sync_competitor" | "clear_upload" | "agent_task";
 export interface EnqueueOptions { runAt?: Date; dedupeKey?: string; maxAttempts?: number }
 
 /** Safe to call repeatedly: a duplicate dedupeKey is ignored. */

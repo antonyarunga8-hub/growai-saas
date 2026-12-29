@@ -19,10 +19,10 @@ export async function captureLead(workspaceId: string, lead: { name: string; ema
   if (!contact) {
     const { owner } = await prisma.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: { owner: { select: { plan: true } } } });
     const used = await prisma.contact.count({ where: { workspaceId } });
-    contact = await prisma.contact.create({ data: { workspaceId, name: lead.name, email: lead.email, source: lead.source, stage: "lead", consentAt: lead.consent ? new Date() : null } });
+    contact = await prisma.contact.create({ data: { workspaceId, name: lead.name, email: lead.email, source: lead.source, stage: "lead", consentAt: lead.consent ? new Date() : null, subscription: lead.consent ? "subscribed" : "none" } });
     // Never turn a real lead away at the plan limit; keep it and tell the owner.
     if (!withinLimit(PLAN_LIMITS[owner.plan].contacts, used)) await notifyWorkspace(workspaceId, { category: "crm", title: "You have passed your plan's contact limit", body: "New leads are still being saved. Upgrade to add contacts by hand.", href: "/pricing", key: `contact-limit:${workspaceId}:${isoDay(new Date())}` }, ["OWNER"]);
-  } else if (lead.consent && !contact.consentAt) await prisma.contact.update({ where: { id: contact.id }, data: { consentAt: new Date() } });
+  } else if (lead.consent && !contact.consentAt) await prisma.contact.update({ where: { id: contact.id }, data: { consentAt: new Date(), subscription: "subscribed" } });
   if (lead.message) await prisma.activity.create({ data: { workspaceId, contactId: contact.id, type: "message", body: lead.message } });
   if (isNew) {
     await notifyWorkspace(workspaceId, { category: "crm", title: `New lead: ${lead.name}`, body: `From ${lead.source}`, href: "/dashboard/crm/sales?view=leads" });

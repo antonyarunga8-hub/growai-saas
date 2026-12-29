@@ -31,6 +31,7 @@ async function withAccount(accountId: string, work: (a: NonNullable<Awaited<Retu
 
 export const HANDLERS: Record<JobType, (payload: never, job: Job) => Promise<void>> = {
   publish_post: ({ postId }: { postId: string }, job) => publishPost(postId, last(job)),
+  agent_task: async ({ taskId }: { taskId: string }, job) => (await import("../ai/team-work")).runAgentTask(taskId, last(job)),
   run_workflow: ({ runId }: { runId: string }, job) => executeRun(runId, last(job)),
   clear_upload: async ({ keys }: { keys: string[] }) => { await clearParts(keys); },
   email: async (payload: Email, job) => { await sendEmail({ ...payload, idempotencyKey: job.id }); },

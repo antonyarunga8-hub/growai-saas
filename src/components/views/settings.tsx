@@ -7,7 +7,7 @@ import { ASSIGNABLE_ROLES } from "@/lib/permissions";
 import { PLATFORMS } from "@/lib/platforms";
 import { PLANS, type PlanId } from "@/lib/plans";
 import { SETTINGS_TABS as TABS } from "@/lib/tabs";
-import { Async, BusyButton, copy, day, Field, humanize, money, Note, PageHeader, relative, Section, Status, Table, Tabs, Toggle, useAction, useFeedback } from "../kit";
+import { Async, BusyButton, copy, day, Field, humanize, money, Note, PageHeader, relative, Section, Pager, Status, Table, Tabs, Toggle, useAction, useFeedback } from "../kit";
 import { Requires, useMe, type Me } from "../shell";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -15,7 +15,7 @@ import { Select } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 
 export function SettingsView({ tab }: { tab: string }) {
-  const Body = { profile: Profile, workspace: WorkspaceTab, team: Team, billing: Billing, notifications: Preferences, "api-keys": ApiKeys, privacy: Privacy }[tab]!;
+  const Body = { profile: Profile, workspace: WorkspaceTab, team: Team, billing: Billing, notifications: Preferences, security: Security, webhooks: Webhooks, activity: ActivityLog, "api-keys": ApiKeys, privacy: Privacy }[tab]!;
   return <><PageHeader title="Settings" /><Tabs label="Settings" items={Object.entries(TABS).map(([k, label]) => ({ label, href: `/dashboard/settings/${k}`, active: k === tab }))} /><div className="max-w-3xl space-y-5"><Body /></div></>;
 }
 const zones = () => ["UTC", ...Intl.supportedValuesOf("timeZone").filter((z) => z !== "UTC")];
@@ -84,6 +84,41 @@ function Preferences() {
   const [p, setP] = useState(me.user.notificationPreferences ?? {});
   const change = (key: string, channel: "inApp" | "email", value: boolean) => { const next = { ...p, [key]: { ...p[key], [channel]: value } }; setP(next); void run("save", () => api("me", "PATCH", { notificationPreferences: next }), "Saved"); };
   return <Section title="What we tell you about">{!me.services.email && <Note tone="warn" className="mb-4">This server cannot send email yet, so only in-app notifications arrive.</Note>}<Table label="Notification preferences" head={["About", "In the app", "By email"]}>{me.notificationCategories.map((c) => <tr key={c.key}><td className="text-zinc-100">{CATEGORY[c.key] ?? humanize(c.key)}{c.key === "security" && <span className="block text-xs text-zinc-500">Always sent, to protect your account</span>}</td>{(["inApp", "email"] as const).map((ch) => <td key={ch}><input type="checkbox" className="h-4 w-4 accent-violet-600" aria-label={`${CATEGORY[c.key]}, ${ch === "email" ? "email" : "in the app"}`} disabled={c.key === "security"} checked={c.key === "security" || (p[c.key]?.[ch] ?? (ch === "inApp" || c.emailDefault))} onChange={(e) => change(c.key, ch, e.target.checked)} /></td>)}</tr>)}</Table></Section>;
+}
+function Security() {
+  const me = useMe(), router = useRouter(), { busy, run } = useAction(), { toast } = useFeedback();
+  const res = useApi<{ enabled: boolean; recoveryCodesLeft: number }>("me/mfa");
+  const [password, setPassword] = useState(""), [code, setCode] = useState(""), [setup, setSetup] = useState<{ secret: string; qr: string } | null>(null), [codes, setCodes] = useState<string[] | null>(null);
+  const send = <T,>(body: object) => run("mfa", () => api<T>("me/mfa", "POST", body));
+  const reset = () => { setPassword(""); setCode(""); setSetup(null); res.reload(); router.refresh(); };
+  const passwordField = <Field label="Your password">{(id) => <Input id={id} type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>;
+  const codeField = <Field label="Code from the app">{(id) => <Input id={id} required autoComplete="one-time-code" maxLength={40} value={code} onChange={(e) => setCode(e.target.value)} />}</Field>;
+  if (!me.user.hasPassword) return <Section title="Two-step sign-in"><p className="text-sm text-zinc-300">You sign in with Google, so your Google account&apos;s own two-step verification protects this account.</p></Section>;
+  return <Async of={res}>{(d) => <Section title="Two-step sign-in" description="After your password, type a code from an authenticator app such as Google Authenticator, 1Password or Aegis." action={<Status value={d.enabled ? "active" : "off"} />}>
+    {codes && <Note tone="warn" className="mb-4" action={<Button size="sm" variant="outline" onClick={() => copy(codes.join("\n")).then(() => toast("Copied"))}>Copy</Button>}>Save these recovery codes somewhere safe. Each works once if you lose your phone, and they are not shown again.<ul className="mt-2 grid grid-cols-2 gap-1 font-mono">{codes.map((c) => <li key={c}>{c}</li>)}</ul></Note>}
+    {d.enabled ? <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); if (await send({ action: "disable", password, code })) { setCodes(null); reset(); } }}><p className="text-sm text-zinc-300">{d.recoveryCodesLeft} recovery codes left. To get new ones, turn this off and on again.</p>{passwordField}{codeField}<BusyButton type="submit" variant="outline" busy={busy === "mfa"}>Turn off</BusyButton></form>
+      : setup ? <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const r = await send<{ recoveryCodes: string[] }>({ action: "confirm", code }); if (r) { setCodes(r.recoveryCodes); reset(); } }}><p className="text-sm text-zinc-300">Scan this with your authenticator app, or type the key by hand.</p>
+        {/* A data URL needs no image optimisation. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={setup.qr} width={220} height={220} alt="QR code for your authenticator app" className="rounded-lg" /><code className="block break-all text-sm text-zinc-300">{setup.secret}</code>{codeField}<BusyButton type="submit" busy={busy === "mfa"}>Turn on</BusyButton></form>
+      : <form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const r = await send<{ secret: string; qr: string }>({ action: "start", password }); if (r) { setSetup(r); setPassword(""); } }}>{passwordField}<BusyButton type="submit" busy={busy === "mfa"}>Set up</BusyButton></form>}</Section>}</Async>;
+}
+interface Hook { id: string; name: string; direction: "in" | "out"; url: string | null; enabled: boolean; lastUsedAt: string | null; deliveries: { id: string; ok: boolean; status: number | null; error: string | null; createdAt: string }[] }
+function Webhooks() {
+  const res = useApi<{ items: Hook[] }>("webhooks"), { busy, run } = useAction(), { confirm, toast } = useFeedback();
+  const [direction, setDirection] = useState<"in" | "out">("out"), [name, setName] = useState(""), [url, setUrl] = useState(""), [made, setMade] = useState<{ secret?: string; address?: string } | null>(null);
+  const act = async (key: string, work: () => Promise<unknown>, done?: string) => { await run(key, work, done); res.reload(); };
+  return <Requires permission="manage"><Section title="Add a webhook" description="Send events to other software from an automation, or let other software start one."><form className="space-y-4" onSubmit={async (e) => { e.preventDefault(); const r = await run("new", () => api<{ secret?: string; address?: string }>("webhooks", "POST", { direction, name, ...(direction === "out" && { url }) })); if (r) { setMade(r); setName(""); setUrl(""); res.reload(); } }}>
+      <div className="grid gap-4 sm:grid-cols-2"><Field label="Direction">{(id) => <Select id={id} value={direction} onChange={(e) => setDirection(e.target.value as "in" | "out")}><option value="out">Send from GrowAI</option><option value="in">Receive in GrowAI</option></Select>}</Field><Field label="Name" required>{(id) => <Input id={id} required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />}</Field></div>
+      {direction === "out" && <Field label="Address" required help="Must start with https:// and be on the public internet.">{(id) => <Input id={id} type="url" required placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} />}</Field>}<BusyButton type="submit" busy={busy === "new"}>Add webhook</BusyButton></form>
+      {made && <Note tone="warn" className="mt-4" action={<Button size="sm" variant="outline" onClick={() => copy(made.secret ?? made.address!).then(() => toast("Copied"))}>Copy</Button>}>{made.secret ? "Use this secret to check the X-GrowAI-Signature header." : "Send JSON to this address. Anyone who has it can start your automations."} It is shown only once.<code className="mt-1 block break-all">{made.secret ?? made.address}</code></Note>}</Section>
+    <Async of={res}>{(d) => d.items.length ? <Section title="Your webhooks"><ul className="divide-y divide-zinc-800">{d.items.map((h) => <li key={h.id} className="py-4"><div className="flex flex-wrap items-center gap-3"><div className="min-w-0 flex-1 basis-56"><p className="font-medium text-zinc-100">{h.name}</p><p className="break-all text-sm text-zinc-400">{h.direction === "out" ? h.url : "Receives events"}. {h.lastUsedAt ? `Used ${relative(h.lastUsedAt)}` : "Not used yet"}.</p></div><Toggle label={h.enabled ? "On" : "Off"} checked={h.enabled} onChange={(enabled) => act(h.id, () => api(`webhooks/${h.id}`, "PATCH", { enabled }))} />{h.direction === "out" && <BusyButton size="sm" variant="outline" busy={busy === `t${h.id}`} onClick={() => act(`t${h.id}`, () => api(`webhooks/${h.id}`, "POST", { action: "test" }), "Delivered")}>Send a test</BusyButton>}<Button size="sm" variant="ghost" onClick={async () => { if (await confirm({ title: `Delete ${h.name}?`, body: "Automations that use it will fail until you choose another.", action: "Delete" })) await act("del", () => api(`webhooks/${h.id}`, "DELETE"), "Deleted"); }}>Delete</Button></div>
+      {h.deliveries.length > 0 && <ul className="mt-2 space-y-1 text-xs text-zinc-400">{h.deliveries.map((x) => <li key={x.id}>{relative(x.createdAt)}: {x.ok ? `delivered (${x.status})` : `failed, ${x.error}`}</li>)}</ul>}</li>)}</ul></Section> : null}</Async></Requires>;
+}
+const auditText = (a: string) => humanize(a.replace(/[._]/g, " "));
+function ActivityLog() {
+  const [page, setPage] = useState(1); const res = useApi<{ items: { id: string; category: string; action: string; by: string; createdAt: string }[]; total: number }>(`activity?page=${page}&limit=50`);
+  return <Requires permission="manage"><Section title="Activity log" description="Changes to security, access, billing and data in this workspace."><Async of={res}>{(d) => d.items.length ? <><Table label="Activity" head={["When", "What", "Who"]}>{d.items.map((i) => <tr key={i.id}><td className="whitespace-nowrap">{relative(i.createdAt)}</td><td>{auditText(i.action)}</td><td>{i.by}</td></tr>)}</Table><Pager page={page} total={d.total} size={50} onPage={setPage} /></> : <p className="text-sm text-zinc-400">Nothing recorded yet.</p>}</Async></Section></Requires>;
 }
 function ApiKeys() {
   const res = useApi<{ enabled: boolean; items: { id: string; name: string; prefix: string; createdAt: string; lastUsedAt: string | null }[] }>("api-keys"); const { busy, run } = useAction(); const { confirm, toast } = useFeedback();
