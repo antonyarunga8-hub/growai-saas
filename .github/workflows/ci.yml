@@ -48,8 +48,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: docker build --target web --build-arg NEXT_PUBLIC_APP_URL=http://localhost:8080 -t growai-web .
-      - run: docker build --target worker -t growai-worker .
+      - run: docker build --build-arg NEXT_PUBLIC_APP_URL=http://localhost:8080 -t growai-web .
+      - run: docker build -f Dockerfile.worker -t growai-worker .
+      # A first release as the host does it: empty database, web waiting, migration, then worker. Sizes match render.yaml.
+      - run: bash scripts/try-images.sh
 
   mobile:
     runs-on: ubuntu-latest

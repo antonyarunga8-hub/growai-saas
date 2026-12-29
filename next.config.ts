@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import type { NextConfig } from "next";
 import { checkEnv } from "./src/lib/env";
 
@@ -12,7 +13,10 @@ const csp = [
 const { errors } = checkEnv(process.env, { complete: Boolean(process.env.VERCEL) });
 if (!dev && errors.length) throw new Error(`Fix these settings, then build again:\n- ${errors.join("\n- ")}`);
 
+const latestMigration = readdirSync("prisma/migrations", { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort().at(-1);
+
 const nextConfig: NextConfig = {
+  env: { LATEST_MIGRATION: latestMigration },
   // For the Docker image. Vercel packages the app itself.
   output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,

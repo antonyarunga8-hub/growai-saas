@@ -9,6 +9,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "db:migrate": "prisma migrate deploy",
+    "release": "npm run check:env && prisma migrate deploy",
     "check:env": "tsx --env-file-if-exists=.env scripts/check-env.ts",
     "admin:grant": "tsx --env-file-if-exists=.env scripts/grant-admin.ts",
     "typecheck": "tsc --noEmit",

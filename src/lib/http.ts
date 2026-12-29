@@ -21,6 +21,9 @@ interface Args<B> { req: NextRequest; ctx: Ctx; params: Params; query: URLSearch
 type RouteContext = { params: Promise<Params> };
 
 export const clientIp = (req: NextRequest) => {
+  // Only for a header that the host always overwrites, such as cf-connecting-ip behind Cloudflare.
+  const named = process.env.CLIENT_IP_HEADER && req.headers.get(process.env.CLIENT_IP_HEADER);
+  if (named) return named;
   // Trust only the hop our own proxy appended; earlier entries are attacker-controlled.
   const hops = (req.headers.get("x-forwarded-for") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
   return hops.at(-Number(process.env.TRUSTED_PROXY_HOPS ?? 1)) ?? "local";

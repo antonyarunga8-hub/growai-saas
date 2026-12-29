@@ -1,8 +1,8 @@
 # Hosting decision
 
-Status: **open**. Prices and terms were read from the providers' own pages on 29 December 2026, in US dollars, before tax. Nothing has been bought, upgraded or deployed.
+Status: **Render chosen** on 29 December 2026; the production domain is still open. Prices and terms were read from the providers' own pages on 29 December 2026, in US dollars, before tax. Nothing has been bought, upgraded or deployed.
 
-**Recommendation: Render**, with one web service, one worker and one database. GrowAI needs a process that publishes posts on time, and Render runs it as it is, from the Dockerfile this repository already has, at a predictable price. Vercel Pro is the runner-up.
+**Choice: Render**, with one web service, one worker and one database. GrowAI needs a process that publishes posts on time, and Render runs it as it is, from the Dockerfile this repository already has, at a predictable price. Vercel Pro is the runner-up.
 
 ## What GrowAI needs
 
@@ -43,7 +43,7 @@ Monthly estimates for a small launch: one web service, background work and an al
 
 | Option | Estimate | Commercial use | Background work | Fit |
 |---|---|---|---|---|
-| **Render** | **about $33:** web $7, worker $7, PostgreSQL 1 GB $19. The Pro workspace adds $25 | Its [terms](https://render.com/terms) cover commercial use; the free tier is [not for production](https://render.com/docs/free) | Always-on worker | Best match. Docker, Frankfurt region |
+| **Render** | **about $35:** web $7, worker $7, PostgreSQL 1 GB $19 plus 5 GB of storage at $0.30. The Pro workspace adds $25 | Its [terms](https://render.com/terms) cover commercial use; the free tier is [not for production](https://render.com/docs/free) | Always-on worker | Best match. Docker, Frankfurt region |
 | **Vercel Pro + Neon** | **about $40:** [Pro $20](https://vercel.com/pricing) with $20 of usage included, Neon about $19 | Pro yes, [Hobby no](https://vercel.com/legal/terms) | Cron every minute; may skip a run | Good for the web app. Each extra developer adds $20 |
 | **Cloud Run + Cloud SQL** | **about $28 to $35:** small PostgreSQL about $27, the rest largely within free allowances | No restriction found | Cloud Scheduler | Good, with the most setup. This database size has no uptime guarantee |
 | **Firebase App Hosting + Cloud SQL** | About the same as Cloud Run | No restriction found | Cloud Scheduler | Next.js 16 is not officially supported |
@@ -55,7 +55,7 @@ How sure these figures are:
 - They use the smallest sizes offered (512 MB per service). GrowAI's memory use under load has not been measured, so allow for one size up.
 - Neon: 0.25 compute units, always on, at $0.106 an hour, plus storage. Cloud SQL: `db-g1-small` for 730 hours, plus 10 GB.
 - Cloudflare says R2 storage goes from $0.015 to $0.0185 per GB for new subscriptions from 1 January 2027.
-- Render's default database backups and the terms of Railway and Fly.io need checking before buying.
+- The terms of Railway and Fly.io need checking before buying.
 
 ## Production and preview databases
 
@@ -68,7 +68,7 @@ Other hosts do not set `VERCEL_ENV`, so there each environment must simply have 
 
 ## Decisions for the owner
 
-1. The host.
+1. ~~The host.~~ Render.
 2. The production domain. `NEXTAUTH_URL` and `NEXT_PUBLIC_APP_URL` must both be that address.
 3. A contact mailbox for the legal pages (`NEXT_PUBLIC_SUPPORT_EMAIL`).
 4. Whether any of the existing databases holds data that must be kept.

@@ -81,7 +81,7 @@ Sign in, register and reset; home; calendar, post, post editor; studio, tool, hi
 
 | Check | Result |
 |---|---|
-| Unit and integration (Vitest, real PostgreSQL) | 89 passed |
+| Unit and integration (Vitest, real PostgreSQL) | 91 passed |
 | Browser (Playwright, Edge, production build) | 10 passed, including every screen on desktop and at 375 px |
 | Types, lint, production build | Clean |
 | Flutter analyze and 17 tests (CI) | Passed |
@@ -101,7 +101,7 @@ Every route declares its role and is checked against membership; records of anot
 
 1. Take the old Firebase upload offline or replace it.
 2. Install the Flutter SDK, generate the platform folders and try the app on a phone.
-3. Choose the host and the production domain, using `docs/HOSTING.md`, then create the database and bucket. Back up any existing production database before migrating it.
+3. Confirm the production domain, then set up Render with `DEPLOYMENT.md` section 3a. Back up any existing production database before migrating it.
 4. Create secrets and provider accounts, following `DEPLOYMENT.md`, and check each with a test account.
 5. Start the Meta, Google and TikTok reviews early: they take the longest and need a live privacy page.
 6. Have the legal pages reviewed, and set `NEXT_PUBLIC_SUPPORT_EMAIL` to a mailbox you receive mail at. The earlier `growai.app` addresses were removed because that domain is listed for sale.
