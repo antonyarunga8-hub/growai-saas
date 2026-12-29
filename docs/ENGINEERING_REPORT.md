@@ -43,7 +43,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 - Live provider checks: credentials and, for Meta, TikTok, Google and Threads, their app reviews
 - Phone build: Flutter SDK, then Apple and Google Play accounts
 - Deployment: hosting access and a production database
-- Vercel: a connected project tries to deploy every push and fails. It failed the same way on `main` before this work. The build succeeds from a clean copy without any settings, so the cause is probably in the project's settings; its log needs the owner's sign-in
+- Vercel: the project's saved `NEXTAUTH_URL` is not a valid address, which stops the build. Automatic deployments are off until the host is chosen
 
 ## Repaired
 
@@ -81,7 +81,7 @@ Sign in, register and reset; home; calendar, post, post editor; studio, tool, hi
 
 | Check | Result |
 |---|---|
-| Unit and integration (Vitest, real PostgreSQL) | 85 passed |
+| Unit and integration (Vitest, real PostgreSQL) | 89 passed |
 | Browser (Playwright, Edge, production build) | 10 passed, including every screen on desktop and at 375 px |
 | Types, lint, production build | Clean |
 | Flutter analyze and 17 tests (CI) | Passed |
@@ -100,8 +100,8 @@ Every route declares its role and is checked against membership; records of anot
 
 1. Take the old Firebase upload offline or replace it.
 2. Install the Flutter SDK, generate the platform folders and try the app on a phone.
-3. Hosting is Vercel. Fix the project's failing build, confirm the plan, and follow `DEPLOYMENT.md` section 3a. Create the database and bucket. Back up any existing production database before migrating it.
+3. Choose the host and the production domain, using `docs/HOSTING.md`, then create the database and bucket. Back up any existing production database before migrating it.
 4. Create secrets and provider accounts, following `DEPLOYMENT.md`, and check each with a test account.
 5. Start the Meta, Google and TikTok reviews early: they take the longest and need a live privacy page.
-6. Have the legal pages reviewed, and confirm that support@growai.app and privacy@growai.app are yours and receive mail.
+6. Have the legal pages reviewed, and set `NEXT_PUBLIC_SUPPORT_EMAIL` to a mailbox you receive mail at. The earlier `growai.app` addresses were removed because that domain is listed for sale.
 7. Set your git name and email. None was configured here, so these commits use the identity from the repository's history.

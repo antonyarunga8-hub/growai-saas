@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LegalPage } from "@/components/site";
+import { ContactUs, LegalPage } from "@/components/site";
 export const metadata = { title: "Privacy notice", description: "What GrowAI collects, why, who receives it and your choices." };
 export default function Page() {
   return (
@@ -16,7 +16,7 @@ export default function Page() {
       <h2>Security</h2><p>Connections use HTTPS, access tokens for social accounts are encrypted, passwords are hashed, and each workspace&apos;s data is kept apart. No system is perfectly secure; we will tell you and the authorities about a breach when the law requires it.</p>
       <h2>Children</h2><p>GrowAI is not for people under 18, or under the age at which they can agree to a contract where they live.</p>
       <h2>Cookies</h2><p>We use only what is needed to run the service. See the <Link href="/cookies">cookie notice</Link>.</p>
-      <h2>Contact</h2><p>Write to <a href="mailto:privacy@growai.app">privacy@growai.app</a>.</p>
+      <h2>Contact</h2><ContactUs />
     </LegalPage>
   );
 }

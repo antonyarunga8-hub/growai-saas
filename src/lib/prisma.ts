@@ -1,10 +1,11 @@
 import { PrismaClient, type Prisma } from "@prisma/client";
+import { databaseUrl } from "./env";
 
 declare global {
   var prisma: PrismaClient | undefined;
 }
 
-export const prisma = global.prisma ?? new PrismaClient({ log: ["warn", "error"] });
+export const prisma = global.prisma ?? new PrismaClient({ log: ["warn", "error"], datasourceUrl: databaseUrl(process.env) });
 if (process.env.NODE_ENV !== "production") global.prisma = prisma;
 
 export type Db = PrismaClient | Prisma.TransactionClient;

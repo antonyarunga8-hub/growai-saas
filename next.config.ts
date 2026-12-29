@@ -1,3 +1,6 @@
+import type { NextConfig } from "next";
+import { checkEnv } from "./src/lib/env";
+
 const dev = process.env.NODE_ENV !== "production";
 // Next injects inline bootstrap scripts; a nonce would force every page to render per request, so inline stays allowed while other origins are blocked.
 const csp = [
@@ -5,8 +8,11 @@ const csp = [
   "font-src 'self'", `connect-src 'self'${dev ? " ws:" : ""}`, "form-action 'self'", "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'",
 ].join("; ");
 
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+// Stop here with a clear message, not later with a confusing one. Docker and CI build without settings, so there only malformed ones count.
+const { errors } = checkEnv(process.env, { complete: Boolean(process.env.VERCEL) });
+if (!dev && errors.length) throw new Error(`Fix these settings, then build again:\n- ${errors.join("\n- ")}`);
+
+const nextConfig: NextConfig = {
   // For the Docker image. Vercel packages the app itself.
   output: process.env.VERCEL ? undefined : "standalone",
   poweredByHeader: false,

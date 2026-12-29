@@ -1,4 +1,4 @@
-import { LegalPage } from "@/components/site";
+import { ContactUs, LegalPage } from "@/components/site";
 export const metadata = { title: "Terms of service", description: "The agreement for using GrowAI." };
 export default function Page() {
   return (
@@ -16,7 +16,7 @@ export default function Page() {
       <h2>10. Suspension and ending</h2><p>We may suspend accounts that break these terms or put others at risk. You may delete your account at any time in Settings, under Your data.</p>
       <h2>11. Liability</h2><p>To the extent the law allows, GrowAI and its operators are not liable for indirect or consequential loss, or for loss of profit, data or audience arising from use of the service. Nothing here limits rights you have by law that cannot be limited.</p>
       <h2>12. Changes</h2><p>We will post changes here with a new date, and announce significant changes in the product before they apply.</p>
-      <h2>13. Contact</h2><p>Write to <a href="mailto:support@growai.app">support@growai.app</a>.</p>
+      <h2>13. Contact</h2><ContactUs />
     </LegalPage>
   );
 }

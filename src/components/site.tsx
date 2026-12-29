@@ -13,3 +13,8 @@ export const AuthShell = ({ children, wide }: { children: ReactNode; wide?: bool
 export function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return <Site><article className="prose-doc mx-auto max-w-2xl px-5 py-14"><h1 className="text-4xl font-semibold text-zinc-50">{title}</h1><p className="mt-2 text-sm text-zinc-500">Last updated {updated}</p>{children}</article></Site>;
 }
+/** Shows an address only once the operator has set one that they really receive mail at. */
+export function ContactUs() {
+  const email = process.env.NEXT_PUBLIC_SUPPORT_EMAIL;
+  return email ? <p>Write to <a href={`mailto:${email}`}>{email}</a>.</p> : <p>Sign in and send us a message from <Link href="/dashboard/support">Help</Link>.</p>;
+}

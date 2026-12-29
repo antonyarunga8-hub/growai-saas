@@ -1,6 +1,6 @@
 # Deployment
 
-GrowAI needs Vercel or a container host, PostgreSQL 14 or newer, and a private S3-compatible bucket. Firebase Hosting alone cannot run it.
+GrowAI needs Vercel or a container host, PostgreSQL 14 or newer, and a private S3-compatible bucket. Firebase Hosting alone cannot run it. The host has not been chosen yet: see [docs/HOSTING.md](docs/HOSTING.md) for the comparison.
 
 > **The site at growai-saas-app.web.app.** The earlier `firebase.json` uploaded `.next/server/app`, which put compiled server code on a public address and gave the site no API, so nothing there could sign in or save. That file has been removed. The old upload stays online until you replace it or run `firebase hosting:disable`. Hosting rewrites to Cloud Run are not a fix either: Firebase Hosting [strips every cookie except `__session`](https://firebase.google.com/docs/hosting/manage-cache#using_cookies), which breaks sign-in.
 
@@ -9,6 +9,7 @@ GrowAI needs Vercel or a container host, PostgreSQL 14 or newer, and a private S
 1. Create PostgreSQL. With a pooler (Supabase, Neon), point `DATABASE_URL` at the pooler and `DIRECT_URL` at the database itself.
 2. Create a private bucket (S3, R2, or Google Cloud Storage with HMAC keys and `S3_ENDPOINT=https://storage.googleapis.com`).
 3. Store every value from [.env.example](.env.example) in the host's secret manager. The app needs the "Required" block; every other block switches on one feature.
+4. Run `npm run check:env` with those values. It names what is missing or malformed and never prints a value.
 
 ## 2. Migrate the database
 
@@ -31,15 +32,17 @@ The migration moves every user into a workspace of their own and carries caption
 1. **Database and bucket:** create both outside Vercel (section 1). `DATABASE_URL` must be the pooled address, because many copies of the app run at once. Choose a Vercel function region near the database.
 2. **Settings:** framework preset Next.js, root directory empty, and build, install and output settings left at their defaults.
 3. **Environment variables:** add the values from `.env.example` for **Production** only, then redeploy. `NEXT_PUBLIC_APP_URL` and `NEXTAUTH_URL` are the final `https://` address, and `NEXT_PUBLIC_APP_URL` is fixed when the app is built. Leave `TRUSTED_PROXY_HOPS` at `1`.
-4. **Previews:** every pull request gets one. Give Preview its own database and bucket, or no values at all. Never give it the production ones.
+4. **Previews:** set `PREVIEW_DATABASE_URL` for **Preview** to a separate database, and migrate it like production. Previews never use `DATABASE_URL`: without a database of their own, or with the production one, the build stops. Give them their own bucket too, or none.
 5. **Migrations:** Vercel does not run them. From a trusted computer, with the production `DATABASE_URL` and `DIRECT_URL` set, run `npx prisma migrate deploy` before each release that adds one.
-6. **Background work:** `CRON_SECRET` must be set. On Pro, add this `vercel.json`. Do not add it on Hobby, because the deployment would then fail.
+6. **Background work:** `CRON_SECRET` must be set. On Pro, add this to `vercel.json`. Do not add it on Hobby, because the deployment would then fail.
 
    ```json
-   { "crons": [{ "path": "/api/cron/tick", "schedule": "* * * * *" }] }
+   "crons": [{ "path": "/api/cron/tick", "schedule": "* * * * *" }]
    ```
 
    Any other scheduler that can call the address in 3b every minute also works. Vercel Cron runs only for the production deployment, may skip or repeat a run, and does not retry. GrowAI allows for this: a missed run is picked up by the next one, and a repeat does nothing.
+
+**Automatic deployments are off.** `vercel.json` sets `git.deploymentEnabled` to `false`, so neither a push nor a merge deploys anything. Remove that line once the settings above are in place.
 
 Vercel refuses requests over 4.5 MB, so the apps send larger files in 4 MB parts to `/api/v1/media/parts`. Abandoned parts are deleted after an hour by the background work.
 
