@@ -16,7 +16,7 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('the main journeys work against a real server', (tester) async {
-    Future<void> settle([int seconds = 20]) async {
+    Future<void> settle([int seconds = 60]) async {
       final end = DateTime.now().add(Duration(seconds: seconds));
       await tester.pump(const Duration(milliseconds: 400));
       while (DateTime.now().isBefore(end)) {
@@ -27,7 +27,7 @@ void main() {
     }
 
     Future<void> waitFor(Finder what) async {
-      final end = DateTime.now().add(const Duration(seconds: 40));
+      final end = DateTime.now().add(const Duration(seconds: 90));
       while (what.evaluate().isEmpty && DateTime.now().isBefore(end)) {
         await tester.pump(const Duration(milliseconds: 200));
       }
@@ -137,5 +137,5 @@ void main() {
     await session.signOut();
     await waitFor(find.text('Create account'));
     expect(await SecureTokenStore().read(), isNull);
-  }, timeout: const Timeout(Duration(minutes: 12)));
+  }, timeout: const Timeout(Duration(minutes: 25)));
 }

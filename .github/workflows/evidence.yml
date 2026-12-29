@@ -30,7 +30,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: bash scripts/annotate.sh bash scripts/snapshots.sh web
       - uses: actions/upload-artifact@v4
-        with: { name: web, path: "docs/system-snapshots/**/*.jpg\nsnapshot-web.json" }
+        # Only what this job photographed: older copies in the checkout would overwrite the other jobs' new ones.
+        with: { name: web, path: "docs/system-snapshots/**/*.jpg\n!docs/system-snapshots/10-mobile/**\nsnapshot-web.json" }
 
   android:
     runs-on: ubuntu-latest
@@ -58,7 +59,7 @@ jobs:
           disable-animations: true
           script: bash scripts/annotate.sh bash scripts/snapshots.sh android
       - uses: actions/upload-artifact@v4
-        with: { name: android, path: "docs/system-snapshots/**/*.jpg\nsnapshot-android.json" }
+        with: { name: android, path: "docs/system-snapshots/10-mobile/android-*.jpg\nsnapshot-android.json" }
 
   # GitHub drops a job when no Mac is free within 15 minutes. That is tried again on another kind of Mac; a real failure is not.
   ios:

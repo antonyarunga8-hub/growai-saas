@@ -34,7 +34,7 @@ jobs:
           echo "DEVICE_NAME=iOS simulator, $(echo "$line" | sed 's/ (.*//; s/^ *//')" >> "$GITHUB_ENV"
       - run: bash scripts/annotate.sh bash scripts/snapshots.sh ios
       - uses: actions/upload-artifact@v4
-        with: { name: ios, path: "docs/system-snapshots/**/*.jpg\nsnapshot-ios.json" }
+        with: { name: ios, path: "docs/system-snapshots/10-mobile/ios-*.jpg\nsnapshot-ios.json" }
       # Cannot be installed: signing needs an Apple Developer membership.
       - if: ${{ !cancelled() }}
         working-directory: growai_app

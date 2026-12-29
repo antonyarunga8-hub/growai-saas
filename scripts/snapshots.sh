@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 target=$1 port=${E2E_PORT:-3310}
 # An Android emulator reaches this computer as 127.0.0.1, while "localhost" may mean only the IPv6 address.
 [ "$target" = android ] && export E2E_HOST=127.0.0.1
+# Node gives up on an address after 250 ms, which is too soon on a computer that is still starting a simulator.
+export NODE_OPTIONS="${NODE_OPTIONS:-} --network-family-autoselection-attempt-timeout=5000"
 npx tsx tests/e2e/stack.ts > stack.log 2>&1 & stack=$!
 trap 'kill $stack 2>/dev/null || true' EXIT
 for _ in $(seq 120); do curl -fs "http://localhost:$port/api/health" > /dev/null && break; sleep 2; done
