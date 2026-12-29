@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { call, onboard, PASSWORD, register, unique } from "./helpers";
+import { E2E_ORIGIN } from "../env";
 
 test("a new creator signs up, generates a caption, schedules it and records that it was posted", async ({ page }) => {
   await register(page, "Amina");
@@ -52,7 +53,7 @@ test("a visitor's lead and order on a bio page reach the owner's CRM", async ({ 
   await expect(page.getByText("Your page is live")).toBeVisible();
 
   const visitor = await (await browser.newContext()).newPage();
-  await visitor.goto(`http://localhost:3100/u/${username}`);
+  await visitor.goto(`${E2E_ORIGIN}/u/${username}`);
   await expect(visitor.getByRole("link", { name: "My newsletter" })).toHaveAttribute("href", "https://example.com/news");
   await visitor.getByRole("button", { name: "Request to buy" }).click();
   await visitor.getByLabel("Your name").first().fill("Bea Buyer");
@@ -98,7 +99,7 @@ test("an invited teammate joins with the right limits", async ({ page, browser }
   await page.getByRole("button", { name: "Invite" }).click();
   await expect(page.getByText(/Your plan includes 1 seat/)).toBeVisible();
   const stranger = await (await browser.newContext()).newPage();
-  await stranger.goto("http://localhost:3100/dashboard/settings/team");
+  await stranger.goto(`${E2E_ORIGIN}/dashboard/settings/team`);
   await expect(stranger).toHaveURL(/\/login/);
 });
 
@@ -107,7 +108,7 @@ test("signing in, wrong passwords, sign-out and unsafe return addresses", async 
   await page.getByRole("button", { name: "Skip for now" }).click();
   await page.waitForURL("**/dashboard");
   await page.getByRole("button", { name: "Sign out" }).first().click();
-  await page.waitForURL("http://localhost:3100/");
+  await page.waitForURL(`${E2E_ORIGIN}/`);
   await page.goto("/login?next=//evil.example");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("not-the-password");
@@ -115,7 +116,7 @@ test("signing in, wrong passwords, sign-out and unsafe return addresses", async 
   await expect(page.getByRole("alert").filter({ hasText: "do not match" })).toBeVisible();
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL("http://localhost:3100/dashboard");
+  await page.waitForURL(`${E2E_ORIGIN}/dashboard`);
 });
 
 test("an account can be deleted by its owner and cannot sign in afterwards", async ({ page }) => {
@@ -123,7 +124,7 @@ test("an account can be deleted by its owner and cannot sign in afterwards", asy
   await page.goto("/dashboard/settings/privacy");
   await page.getByLabel(/to confirm/).fill(email);
   await page.getByRole("button", { name: "Delete my account" }).click();
-  await page.waitForURL("http://localhost:3100/");
+  await page.waitForURL(`${E2E_ORIGIN}/`);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login/);
 });

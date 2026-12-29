@@ -8,18 +8,13 @@ A Flutter client for the same `/api/v1` the web app uses. Permissions, plan limi
 
 ```bash
 cd growai_app
-flutter create . --platforms=android,ios --org com.example --project-name growai_app
-rm test/widget_test.dart       # the template's counter test
+sh tool/platforms.sh com.yourcompany   # adds android/ and ios/; on Windows use Git Bash
 flutter pub get && flutter analyze && flutter test
 flutter run                    # Android emulator, server on this machine at port 3000
 flutter run --dart-define=API_URL=https://app.example.com
 ```
 
-`flutter create` adds the `android/` and `ios/` folders and keeps the existing code. Choose your own `--org`: it becomes the permanent store identifier. Then add:
-
-- `android/app/src/main/AndroidManifest.xml`: `<uses-permission android:name="android.permission.INTERNET"/>`, and `android:allowBackup="false"` on `<application>` so tokens are not copied into backups.
-- `android/app/src/debug/AndroidManifest.xml`: `<application android:usesCleartextTraffic="true"/>` for a local server.
-- `ios/Runner/Info.plist`: `NSPhotoLibraryUsageDescription`, for uploading images.
+The script runs `flutter create` and adds what this app needs: internet access, no token backups, a local server over HTTP in debug builds only, and the photo library text for iOS. Choose a name you own, because it becomes the permanent store identifier.
 
 Commit those folders afterwards. A release build refuses to start without an `https://` address:
 

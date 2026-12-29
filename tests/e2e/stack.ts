@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdtempSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { E2E_PORT } from "../env";
 import { startPostgres } from "../../scripts/pg";
 
 /**
@@ -11,7 +12,7 @@ import { startPostgres } from "../../scripts/pg";
  *   tsx tests/e2e/stack.ts --dev   next dev
  * Nothing here talks to a real provider.
  */
-const PORT = 3100, AI_PORT = 3101, DB_PORT = 54331;
+const PORT = E2E_PORT, AI_PORT = E2E_PORT + 1, DB_PORT = 54331;
 type Schema = { type?: string | string[]; enum?: unknown[]; anyOf?: Schema[]; properties?: Record<string, Schema>; items?: Schema; minimum?: number };
 /** The smallest value that satisfies a JSON schema, so every tool gets a well-formed answer. */
 function sample(s: Schema, name = "text"): unknown {

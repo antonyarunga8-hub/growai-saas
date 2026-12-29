@@ -63,3 +63,6 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
+      # Proves that the app compiles for a phone. The identifier is a placeholder, so nothing here can be released.
+      - run: sh tool/platforms.sh com.example
+      - run: flutter build apk --debug

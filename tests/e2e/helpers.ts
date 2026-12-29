@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { E2E_ORIGIN } from "../env";
 export const PASSWORD = "correct-horse-battery";
 export const unique = (name: string) => `${name}-${Date.now()}-${Math.floor(Math.random() * 1e4)}@example.test`;
 export async function register(page: Page, name: string, email = unique(name.toLowerCase())) {
@@ -21,4 +22,4 @@ export async function onboard(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: /^Hello/ })).toBeVisible();
 }
 /** Calls the API with the page's own session, for arranging data. */
-export const call = (page: Page, path: string, method = "GET", data?: unknown) => page.request.fetch(`/api/v1/${path}`, { method, data, headers: { Origin: "http://localhost:3100" } }).then(async (r) => { expect(r.ok(), `${method} ${path}: ${r.status()} ${await r.text()}`).toBe(true); return r.json(); });
+export const call = (page: Page, path: string, method = "GET", data?: unknown) => page.request.fetch(`/api/v1/${path}`, { method, data, headers: { Origin: E2E_ORIGIN } }).then(async (r) => { expect(r.ok(), `${method} ${path}: ${r.status()} ${await r.text()}`).toBe(true); return r.json(); });

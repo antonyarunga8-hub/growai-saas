@@ -8,6 +8,8 @@ export const s3Configured = () => Boolean(process.env.S3_BUCKET && process.env.S
 let client: S3Client | undefined;
 const s3 = () => (client ??= new S3Client({
   region: process.env.S3_REGION || "auto", endpoint: process.env.S3_ENDPOINT || undefined, forcePathStyle: Boolean(process.env.S3_ENDPOINT),
+  // The newer default checksums are not accepted by every S3-compatible service.
+  requestChecksumCalculation: "WHEN_REQUIRED", responseChecksumValidation: "WHEN_REQUIRED",
   credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID!, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY! },
 }));
 export const storageConfigured = () => s3Configured() || process.env.NODE_ENV !== "production" || Boolean(process.env.STORAGE_DIR);
