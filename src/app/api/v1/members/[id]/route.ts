@@ -7,7 +7,7 @@ import { audit } from "@/lib/audit";
 import type { Ctx } from "@/lib/context";
 
 async function find(ctx: Ctx, id: string) {
-  const m = await prisma.membership.findFirst({ where: { id, workspaceId: ctx.workspace.id } });
+  const m = await prisma.membership.findFirst({ where: { ...(id === "me" ? { userId: ctx.user.id } : { id }), workspaceId: ctx.workspace.id } });
   if (!m) throw notFound("Member");
   if (m.role === "OWNER") throw new ApiError(400, "The owner cannot be changed or removed", "invalid");
   return m;

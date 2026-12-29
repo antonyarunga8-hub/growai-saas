@@ -131,6 +131,7 @@ Future<void> openHref(BuildContext context, String href) async {
     'settings' when section == null || section == 'profile' || section == 'notifications' => const SettingsScreen(),
     'studio' when parts.length > 1 => ToolScreen(tool: parts[1], initial: uri.queryParameters),
     'studio' => const StudioScreen(),
+    'analytics' when query['tab'] == 'objectives' => const ObjectivesScreen(),
     'analytics' => const AnalyticsScreen(),
     'director' => const DirectorScreen(),
     'reports' => const ReportsScreen(),

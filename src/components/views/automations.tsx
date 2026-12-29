@@ -65,7 +65,7 @@ function FlowForm({ flow, data: d, onSaved }: { flow: Flow; data: Data; onSaved:
         {a.type === "webhook" && (d.webhooks.length ? <Select aria-label="Webhook" required value={a.endpointId} onChange={(e) => action(i, { endpointId: e.target.value })}><option value="">Choose a webhook</option>{d.webhooks.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</Select> : <Note>Add one under <Link href="/dashboard/settings/webhooks" className="underline">Settings, Webhooks</Link> first.</Note>)}
         {a.type === "suggest_content" && <Input aria-label="Topic" placeholder="Topic (uses your niche if empty)" value={a.topic ?? ""} onChange={(e) => action(i, { topic: e.target.value || undefined })} />}</li>)}</ol>
         <Button type="button" size="sm" variant="ghost" className="mt-2" disabled={f.actions.length >= 10} onClick={() => set({ actions: [...f.actions, { ...BLANK.notify }] })}><Plus size={14} />Add action</Button><p className="mt-2 text-xs text-zinc-500">Text can include {fields.map((x) => `{{${x}}}`).join(", ")}.</p></fieldset>
-      <Toggle label="Ask before running" help="Each run waits for an owner, admin or client to approve it." checked={f.requireApproval} onChange={(requireApproval) => set({ requireApproval })} />
+      <Toggle label="Ask before running" help="Each run waits for an owner or admin to approve it." checked={f.requireApproval} onChange={(requireApproval) => set({ requireApproval })} />
       <BusyButton type="submit" busy={busy}>Save automation</BusyButton>
     </form>
   );

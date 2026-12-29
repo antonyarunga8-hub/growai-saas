@@ -2,7 +2,7 @@ import type { Workspace } from "@prisma/client";
 import { prisma } from "../prisma";
 import { objectiveProgress, overview } from "../analytics";
 import { DAY, isoDay, utcDay } from "../dates";
-import { quarterEnd, weekOf } from "../quarter";
+import { dayStart, quarterEnd, weekOf } from "../quarter";
 import { ADAPTERS } from "../social/adapters";
 import type { Platform } from "../platforms";
 import { ROLES, type Capability, type EvidenceKind, type IdKind } from "./team";
@@ -26,13 +26,13 @@ export async function gather(workspace: Workspace, cap: Capability, scope: Scope
     plan: async () => {
       if (!quarter) return { plan: null };
       ids.quarters = [quarter.id];
-      return { plan: { id: quarter.id, name: quarter.name, goal: quarter.goal, summary: cut(quarter.summary, 1500), startsAt: isoDay(quarter.startsAt), currentWeek: weekOf(quarter, now) + 1, budget: quarter.budgetCents / 100, pillars: quarter.pillars.map((p) => ({ name: p.name, purpose: p.purpose, weight: p.weight })), channels: quarter.channels.map((c) => ({ platform: c.platform, objective: c.objective, postsPerWeek: c.postsPerWeek, formats: c.formats })) }, platformsUsed: workspace.platforms, weeklyPostTarget: workspace.weeklyPosts };
+      return { plan: { id: quarter.id, name: quarter.name, goal: quarter.goal, summary: cut(quarter.summary, 1500), startsAt: isoDay(quarter.startsAt), currentWeek: weekOf(quarter, now, workspace.timezone) + 1, budget: quarter.budgetCents / 100, pillars: quarter.pillars.map((p) => ({ name: p.name, purpose: p.purpose, weight: p.weight })), channels: quarter.channels.map((c) => ({ platform: c.platform, objective: c.objective, postsPerWeek: c.postsPerWeek, formats: c.formats })) }, platformsUsed: workspace.platforms, weeklyPostTarget: workspace.weeklyPosts };
     },
     briefs: async () => {
       if (!quarter) return { briefs: [] };
-      const from = new Date(quarter.startsAt.getTime() + (scope.week ?? Math.max(0, weekOf(quarter, now))) * 7 * DAY);
+      const from = new Date(quarter.startsAt.getTime() + (scope.week ?? Math.max(0, weekOf(quarter, now, workspace.timezone))) * 7 * DAY);
       const to = new Date(Math.min(from.getTime() + 7 * DAY, quarterEnd(quarter).getTime()));
-      const rows = await prisma.contentBrief.findMany({ where: { quarterId: quarter.id, plannedFor: { gte: from, lt: to }, contentItemId: null, caption: null }, orderBy: { plannedFor: "asc" }, take: 25, include: { pillar: true, campaign: { select: { name: true } }, segment: { select: { name: true, description: true } } } });
+      const rows = await prisma.contentBrief.findMany({ where: { quarterId: quarter.id, plannedFor: { gte: dayStart(from, workspace.timezone), lt: dayStart(to, workspace.timezone) }, contentItemId: null, caption: null }, orderBy: { plannedFor: "asc" }, take: 25, include: { pillar: true, campaign: { select: { name: true } }, segment: { select: { name: true, description: true } } } });
       ids.briefs = rows.map((b) => b.id);
       const recent = await prisma.contentBrief.findMany({ where: { quarterId: quarter.id, caption: { not: null } }, orderBy: { plannedFor: "desc" }, take: 30, select: { title: true } });
       return { briefs: rows.map((b) => ({ id: b.id, date: isoDay(b.plannedFor), platform: b.platform, format: b.format, pillar: b.pillar?.name, pillarPurpose: b.pillar?.purpose, campaign: b.campaign?.name, audience: b.segment, notes: cut(b.brief, 500) })), titlesAlreadyUsed: recent.map((r) => r.title) };

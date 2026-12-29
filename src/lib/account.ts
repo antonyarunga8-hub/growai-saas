@@ -14,7 +14,13 @@ export async function deleteAccount(userId: string) {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { ownedWorkspaces: { select: { id: true } } } });
   if (user.stripeSubscriptionId) await getStripe().subscriptions.cancel(user.stripeSubscriptionId);
   for (const w of user.ownedWorkspaces) await deleteWorkspaceFiles(w.id);
-  await prisma.user.delete({ where: { id: userId } });
+  await prisma.$transaction([
+    // Work done in somebody else's workspace belongs to that workspace, so it passes to the owner instead of being erased.
+    prisma.$executeRaw`UPDATE "ScheduledPost" p SET "userId" = w."ownerId" FROM "Workspace" w WHERE w."id" = p."workspaceId" AND p."userId" = ${userId} AND w."ownerId" <> ${userId}`,
+    prisma.$executeRaw`UPDATE "Generation" g SET "userId" = w."ownerId" FROM "Workspace" w WHERE w."id" = g."workspaceId" AND g."userId" = ${userId} AND w."ownerId" <> ${userId}`,
+    prisma.$executeRaw`UPDATE "BioPage" b SET "userId" = w."ownerId" FROM "Workspace" w WHERE w."id" = b."workspaceId" AND b."userId" = ${userId} AND w."ownerId" <> ${userId}`,
+    prisma.user.delete({ where: { id: userId } }),
+  ]);
   await audit({ userId, category: "data", action: "account.deleted" });
 }
 export async function exportAccount(userId: string) {

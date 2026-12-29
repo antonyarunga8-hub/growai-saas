@@ -27,7 +27,10 @@ export const otpauth = (secret: string, email: string) => `otpauth://totp/GrowAI
 /** Accepts a code once, from the current half minute or one either side, to allow for clocks that differ. */
 export async function checkCode(user: Pick<User, "id" | "mfaSecretEnc">, code: string) {
   if (!user.mfaSecretEnc || !/^\d{6}$/.test(code)) return false;
-  const secret = decrypt(user.mfaSecretEnc, `mfa:${user.id}`), now = Math.floor(Date.now() / STEP);
+  let secret: string;
+  // After ENCRYPTION_KEY changes, old secrets cannot be read. Recovery codes still work, so refuse the code instead of failing.
+  try { secret = decrypt(user.mfaSecretEnc, `mfa:${user.id}`); } catch { console.error(JSON.stringify({ level: "error", scope: "mfa", message: "A sign-in secret could not be decrypted. Was ENCRYPTION_KEY changed?" })); return false; }
+  const now = Math.floor(Date.now() / STEP);
   for (const step of [now, now - 1, now + 1]) if (safeEqual(totp(secret, step), code)) {
     return (await prisma.user.updateMany({ where: { id: user.id, OR: [{ mfaLastStep: null }, { mfaLastStep: { lt: step } }] }, data: { mfaLastStep: step } })).count === 1;
   }

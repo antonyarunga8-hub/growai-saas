@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sha256 } from "@/lib/crypto";
 import { rateLimit } from "@/lib/rate-limit";
 import { ApiError } from "@/lib/errors";
-import { clientIp } from "@/lib/http";
+import { clientIp, readLimited } from "@/lib/http";
 import { emitEvent } from "@/lib/automation/events";
 
 const text = (max: number) => z.string().trim().max(max).optional();
@@ -19,8 +19,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ tok
     const e = await prisma.webhookEndpoint.findUnique({ where: { tokenHash: sha256((await params).token) } });
     if (!e?.enabled) return answer(404, "Unknown address");
     await rateLimit(`hook:${e.id}`, 60, 60);
-    const raw = await req.text();
-    if (raw.length > 65_536) return answer(413, "Send at most 64 KB");
+    const raw = (await readLimited(req, 65_536)).toString("utf8");
     let json: unknown;
     try { json = JSON.parse(raw); } catch { return answer(400, "Send JSON"); }
     const parsed = body.safeParse(json);

@@ -49,6 +49,7 @@ class _ToolScreenState extends State<ToolScreen> {
 
   Future<void> _generate([Json? input]) async {
     if (input == null && !_form.currentState!.validate()) return;
+    if (!await allowAi(context) || !mounted) return;
     setState(() => _busy = true);
     final api = SessionScope.read(context).api;
     final result = await attempt(context, () => api.post('ai/${widget.tool}', input ?? {for (final e in _text.entries) e.key: e.value.text.trim()}, const Duration(seconds: 120)));
@@ -154,6 +155,7 @@ class _GenerationPanelState extends State<GenerationPanel> {
           OutlinedButton(onPressed: () => copyText(context, post == null ? outputText(output) : [post, if (tags is List) tags.join(' ')].join('\n\n')), child: const Text('Copy')),
           if (write && post != null) OutlinedButton(onPressed: () => open(context, PostEditor(content: post, hashtags: tags is List ? tags.join(' ') : '', platform: (item['platform'] as String?)?.isEmpty ?? true ? null : item['platform'] as String)), child: const Text('Schedule')),
           if (write && widget.onRegenerate != null) TextButton(onPressed: widget.onRegenerate, child: const Text('Regenerate')),
+          TextButton(onPressed: () => reportAi(context, 'Studio result $id'), child: const Text('Report')),
           if (write)
             TextButton(
               onPressed: () async {

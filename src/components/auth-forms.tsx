@@ -10,7 +10,7 @@ import { Input } from "./ui/input";
 
 /** Only ever return to a path on this site. */
 const safeNext = (v: string | null) => (v && /^\/(?![/\\])/.test(v) ? v : "/dashboard");
-const ERRORS: Record<string, string> = { OAuthAccountNotLinked: "That email already has a GrowAI password. Sign in with it instead.", AccessDenied: "This account cannot sign in. Contact support if you think that is a mistake." };
+const ERRORS: Record<string, string> = { OAuthAccountNotLinked: "That email already has a GrowAI password. Sign in with it instead.", RegistrationPaused: "New registrations are paused. Please try again later.", AccessDenied: "This account cannot sign in. Contact support if you think that is a mistake." };
 const Title = ({ children, sub }: { children: ReactNode; sub?: ReactNode }) => <div className="mb-6"><h1 className="text-3xl font-semibold text-zinc-50">{children}</h1>{sub && <p className="mt-2 text-zinc-400">{sub}</p>}</div>;
 const link = "font-medium text-violet-400 hover:underline";
 function useSubmit() {

@@ -5,7 +5,7 @@ import { createRecord } from "../resources/engine";
 import { RESOURCES } from "../resources/definitions";
 import { notifyWorkspace } from "../notify";
 import { enqueue, PermanentError } from "../jobs/queue";
-import { appUrl } from "../email";
+import { appUrl, emailConfigured } from "../email";
 import { PLAN_LIMITS } from "../plans";
 import { DAY } from "../dates";
 import { fill, type WorkflowAction } from "./definitions";
@@ -30,6 +30,7 @@ async function perform(workspaceId: string, runId: string, index: number, a: Wor
       return "Task created";
     }
     case "email_team": {
+      if (!emailConfigured()) return "Skipped: this server has no email service";
       const team = await prisma.membership.findMany({ where: { workspaceId, role: { in: ["OWNER", "ADMIN"] } }, include: { user: { select: { email: true } } } });
       for (const m of team) if (m.user.email) await enqueue("email", { to: m.user.email, subject: fill(a.subject, p), body: fill(a.body, p), action: { label: "Open GrowAI", url: appUrl("/dashboard") } }, { dedupeKey: `run:${runId}:${index}:${m.userId}` });
       return `Email queued for ${team.length}`;

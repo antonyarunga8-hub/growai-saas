@@ -3,7 +3,7 @@ import { prisma, json } from "./prisma";
 import { ApiError, notFound } from "./errors";
 import type { Ctx } from "./context";
 import { objectiveProgress, overview } from "./analytics";
-import { DAY, fromZonedInput, isoDay, startOfWeek } from "./dates";
+import { DAY, fromZonedInput, isoDay, toZonedInput } from "./dates";
 import { createPost } from "./publishing";
 import type { Platform } from "./platforms";
 import { createRecord, getResource } from "./resources/engine";
@@ -11,7 +11,11 @@ import { BRIEF_STAGES, withStages } from "./quarter-stage";
 
 export const WEEKS = 13;
 export const quarterEnd = (q: { startsAt: Date }) => new Date(q.startsAt.getTime() + WEEKS * 7 * DAY);
-export const weekOf = (q: { startsAt: Date }, at: Date) => Math.floor((at.getTime() - q.startsAt.getTime()) / (7 * DAY));
+/** Plan weeks are calendar weeks on the workspace's own clock; startsAt holds only the date of the first Monday. */
+export const weekOf = (q: { startsAt: Date }, at: Date, timeZone: string) => Math.floor((new Date(`${toZonedInput(at, timeZone)}Z`).getTime() - q.startsAt.getTime()) / (7 * DAY));
+/** The moment a date begins where the workspace is. */
+export const dayStart = (date: Date, timeZone: string) => fromZonedInput(`${isoDay(date)}T00:00`, timeZone);
+const zoneOf = async (workspaceId: string) => (await prisma.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: { timezone: true } })).timezone;
 
 export async function findQuarter(workspaceId: string, id: string) {
   const q = await prisma.marketingQuarter.findFirst({ where: { id, workspaceId } });
@@ -25,7 +29,7 @@ async function findBrief(workspaceId: string, id: string) {
 }
 
 export async function quarterDetail(workspaceId: string, id: string) {
-  const quarter = await findQuarter(workspaceId, id);
+  const quarter = await findQuarter(workspaceId, id), tz = await zoneOf(workspaceId);
   const end = quarterEnd(quarter);
   const during = { startsAt: { lt: end }, endsAt: { gte: quarter.startsAt } };
   const [pillars, channels, rows, reviews, campaigns, objectives] = await Promise.all([
@@ -36,10 +40,10 @@ export async function quarterDetail(workspaceId: string, id: string) {
     prisma.campaign.findMany({ where: { workspaceId, OR: [during, { briefs: { some: { quarterId: id } } }] }, select: { id: true, name: true, status: true, budgetCents: true, spentCents: true, kpiMetric: true, kpiTarget: true, startsAt: true, endsAt: true } }),
     prisma.objective.findMany({ where: { workspaceId, ...during } }),
   ]);
-  const briefs = await withStages(rows);
+  const briefs = (await withStages(rows)).map((b) => ({ ...b, week: weekOf(quarter, b.plannedFor, tz) }));
   const stages = Object.fromEntries(BRIEF_STAGES.map((s) => [s, briefs.filter((b) => b.stage === s).length]));
   return {
-    quarter: { ...quarter, endsAt: new Date(end.getTime() - DAY) }, currentWeek: weekOf(quarter, new Date()), pillars, channels, briefs, reviews, stages, campaigns,
+    quarter: { ...quarter, endsAt: new Date(end.getTime() - DAY) }, currentWeek: weekOf(quarter, new Date(), tz), pillars, channels, briefs, reviews, stages, campaigns,
     objectives: await Promise.all(objectives.map(async (o) => ({ ...o, progress: await objectiveProgress(o) }))),
     budget: { plannedCents: quarter.budgetCents, allocatedCents: campaigns.reduce((s, c) => s + c.budgetCents, 0), spentCents: campaigns.reduce((s, c) => s + c.spentCents, 0) },
   };
@@ -71,7 +75,7 @@ export async function layOutBriefs(ctx: Ctx, quarterId: string, fromWeek = 0, to
     const existing = await tx.contentBrief.findMany({ where: { quarterId }, select: { platform: true, plannedFor: true } });
     const slots: { platform: string; format: string | null; plannedFor: Date }[] = [];
     for (let w = Math.max(0, fromWeek); w <= Math.min(WEEKS - 1, toWeek); w++) for (const c of channels) {
-      if (existing.some((b) => b.platform === c.platform && weekOf(q, b.plannedFor) === w)) continue;
+      if (existing.some((b) => b.platform === c.platform && weekOf(q, b.plannedFor, ctx.workspace.timezone) === w)) continue;
       spreadDays(c.postsPerWeek).forEach((d, i) => {
         const date = isoDay(new Date(q.startsAt.getTime() + (w * 7 + d) * DAY));
         const plannedFor = fromZonedInput(`${date}T09:00`, ctx.workspace.timezone);
@@ -129,7 +133,8 @@ export interface ReviewData {
   planned: number; published: number; late: number; postsPublished: number; newContacts: number; revenueCents: number; currency: string; engagements: number | null; measuredPosts: number;
   pillars: { name: string; planned: number; published: number; engagements: number | null }[]; platforms: { name: string; planned: number; published: number }[];
 }
-export async function measure(q: MarketingQuarter, start: Date, end: Date): Promise<ReviewData> {
+export async function measure(q: MarketingQuarter, from: Date, to: Date): Promise<ReviewData> {
+  const tz = await zoneOf(q.workspaceId), start = dayStart(from, tz), end = dayStart(to, tz);
   const [rows, o] = await Promise.all([
     prisma.contentBrief.findMany({ where: { quarterId: q.id, plannedFor: { gte: start, lt: end } }, include: { pillar: { select: { name: true } }, contentItem: { select: { posts: { where: { status: "published" }, select: { publishedAt: true, metric: true } } } } } }),
     overview(q.workspaceId, start, end),
@@ -158,10 +163,10 @@ export async function saveReview(q: MarketingQuarter, kind: "weekly" | "monthly"
 
 /** Called by the scheduler: files the review of the week, and month, that has just ended. */
 export async function reviewsDue(now: Date) {
-  const active = await prisma.marketingQuarter.findMany({ where: { status: "active", startsAt: { lt: now } } });
+  const active = await prisma.marketingQuarter.findMany({ where: { status: "active", startsAt: { lt: now } }, include: { workspace: { select: { timezone: true } } } });
   const saved = [];
   for (const q of active) {
-    const ended = weekOf(q, startOfWeek(now)) - 1;
+    const ended = weekOf(q, now, q.workspace.timezone) - 1;
     if (ended < 0 || ended >= WEEKS) continue;
     const due: ["weekly" | "monthly", number][] = [["weekly", ended]];
     if ([3, 7, 12].includes(ended)) due.push(["monthly", [3, 7, 12].indexOf(ended)]);

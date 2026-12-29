@@ -72,6 +72,11 @@ function SegmentMembers({ id }: { id: string }) {
   return <div className="mt-6 border-t border-zinc-800 pt-5"><Async of={res}>{(d) => <><h3 className="mb-3 text-sm font-semibold text-zinc-100">{num(d.total)} matching contacts</h3><ul className="space-y-1.5 text-sm text-zinc-300">{d.items.map((c: Row) => <li key={c.id}>{String(c.name)} <span className="text-zinc-500">{String(c.email ?? "")}</span></li>)}</ul></>}</Async></div>;
 }
 
+function CampaignProgress({ id }: { id: string; updated: string }) {
+  const res = useApi<{ record: Row; progress?: { value: number | null; percent: number | null; elapsedPercent: number } }>(`r/campaigns/${id}`), p = res.data?.progress;
+  if (!res.data) return null;
+  return <div className="mt-6 border-t border-zinc-800 pt-5"><h3 className="mb-2 text-sm font-semibold text-zinc-100">Progress</h3><p className="text-sm text-zinc-300">{!p ? "Set a KPI, a target, a start and an end date to follow progress here." : p.value === null ? "Nothing has been measured for this KPI yet." : `${p.value.toLocaleString("en")} of ${Number(res.data.record.kpiTarget).toLocaleString("en")} (${p.percent}%), with ${p.elapsedPercent}% of the time gone. Counted across the workspace between the campaign's dates.`}</p></div>;
+}
 interface Revision { id: string; data: Record<string, unknown>; by: string; createdAt: string }
 function Revisions({ def, row, onChanged }: { def: ResourceDef; row: Row; onChanged: () => void }) {
   const { permissions } = useMe(), { busy, run } = useAction(), res = useApi<{ revisions?: Revision[] }>(`r/${def.key}/${row.id}`);
@@ -94,6 +99,7 @@ function Details({ def, row, onEdit, onDeleted, onChanged, currency }: { def: Re
         {share && <><Button size="sm" variant="outline" onClick={() => copy(window.location.origin + share).then(() => toast("Link copied"))}>Copy link</Button><a href={share} target="_blank" className="inline-flex items-center gap-1.5 px-2 text-xs text-violet-400 hover:underline">Open <ExternalLink size={12} /></a></>}
       </div>
       <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">{def.fields.map((f) => <div key={f.name} className={f.type === "long" ? "sm:col-span-2" : ""}><dt className="text-xs text-zinc-500">{f.label}</dt><dd className="mt-1 text-sm text-zinc-200 [&_.line-clamp-2]:line-clamp-none"><Cell f={f} row={row} currency={currency} /></dd></div>)}</dl>
+      {def.key === "campaigns" && permissions.read && <CampaignProgress id={row.id} updated={row.updatedAt as string} />}
       {def.key === "content" && <ContentReview id={row.id} onChanged={onChanged} />}
       {def.key === "segments" && <SegmentMembers id={row.id} />}
       {def.revisions && permissions.read && <Revisions key={`${row.id}:${row.updatedAt}`} def={def} row={row} onChanged={onChanged} />}

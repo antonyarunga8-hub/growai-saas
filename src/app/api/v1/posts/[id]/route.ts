@@ -18,7 +18,7 @@ export const DELETE = route({ can: "write" }, async ({ ctx, params, query }) => 
   if (!post) throw notFound("Post");
   if (post.status === "publishing") throw new ApiError(409, "This post is being published right now", "invalid_state");
   // Skipping one post of a series must not end the series. The next one is created first because it reads the series start.
-  if (query.get("series") !== "true" && post.status === "scheduled") await scheduleNext(post);
+  if (query.get("series") !== "true" && ["scheduled", "pending_approval"].includes(post.status)) await scheduleNext(post);
   await prisma.scheduledPost.delete({ where: { id: post.id } });
   // Ending a series: with no recurrence on the remaining posts, nothing creates another.
   if (query.get("series") === "true" && post.seriesId) {

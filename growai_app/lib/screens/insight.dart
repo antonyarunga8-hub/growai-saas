@@ -31,6 +31,12 @@ class CrmOverviewScreen extends StatelessWidget {
   }
 }
 
+class ObjectivesScreen extends StatelessWidget {
+  const ObjectivesScreen({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Objectives')), body: const RecordList(resource: 'objectives'));
+}
+
 class ActivityLogScreen extends StatelessWidget {
   const ActivityLogScreen({super.key});
   @override

@@ -77,7 +77,7 @@ jobs:
       - run: bash ../scripts/annotate.sh bash tool/check-release.sh
 
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 45
     defaults:
       run: { working-directory: growai_app }

@@ -1,3 +1,4 @@
+import { readLimited } from "@/lib/http";
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/stripe";
@@ -8,7 +9,7 @@ export async function POST(req: NextRequest) {
   if (!secret || !process.env.STRIPE_SECRET_KEY) return NextResponse.json({ error: "Billing is not configured" }, { status: 503 });
   let event: Stripe.Event;
   try {
-    event = getStripe().webhooks.constructEvent(await req.text(), req.headers.get("stripe-signature") ?? "", secret);
+    event = getStripe().webhooks.constructEvent((await readLimited(req, 1048576)).toString("utf8"), req.headers.get("stripe-signature") ?? "", secret);
   } catch {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }

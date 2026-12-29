@@ -4,6 +4,7 @@ import { ApiError, notFound } from "./errors";
 import type { Ctx } from "./context";
 import { can } from "./permissions";
 import { withinLimit } from "./plans";
+import { requireFlag } from "./flags";
 import type { Platform } from "./platforms";
 import { enqueue, PermanentError } from "./jobs/queue";
 import { composeText, validatePost } from "./social/capabilities";
@@ -11,7 +12,7 @@ import { ADAPTERS, AuthError, UncertainError } from "./social/adapters";
 import { openAccount, markAccountError } from "./social/accounts";
 import { notifyWorkspace } from "./notify";
 import { emitEvent } from "./automation/events";
-import { localDay, nextOccurrence } from "./dates";
+import { isoDay, localDay, nextOccurrence } from "./dates";
 
 export interface PostInput {
   content: string; platform: Platform; scheduledAt: Date; status?: "draft" | "scheduled"; title?: string | null; hashtags?: string | null; mediaUrl?: string | null; linkUrl?: string | null;
@@ -29,6 +30,9 @@ async function assertLinks(ctx: Ctx, p: Partial<PostInput> & { platform: string;
     if (!account) throw notFound("Social account");
     if (account.platform !== p.platform) throw new ApiError(400, `That account is on ${account.platform}, not ${p.platform}`, "invalid");
   } else if (p.mode === "auto") throw new ApiError(400, "Choose a connected account, or use a reminder instead", "invalid");
+  const key = p.mediaUrl?.match(/\/m\/([\w-]+)$/)?.[1];
+  const file = key && p.scheduledAt ? await prisma.mediaAsset.findFirst({ where: { publicKey: key, workspaceId, licenseExpiresAt: { lt: p.scheduledAt } } }) : null;
+  if (file) throw new ApiError(400, `Your rights to "${file.name}" end on ${isoDay(file.licenseExpiresAt!)}, before this post goes out. Choose another file or date.`, "rights_expired");
 }
 
 /** Work that needs sign-off waits, unless its author is allowed to approve. */
@@ -79,6 +83,8 @@ export async function updatePost(ctx: Ctx, id: string, patch: Partial<PostInput>
 }
 
 export async function reviewPost(ctx: Ctx, id: string, approve: boolean, note?: string) {
+  // Approving would send it out at once, at a time nobody chose.
+  if (approve && (await prisma.scheduledPost.count({ where: { id, workspaceId: ctx.workspace.id, status: "pending_approval", scheduledAt: { lt: new Date(Date.now() - 3_600_000) } } }))) throw new ApiError(409, "The planned time has passed. Someone on the team needs to choose a new time before this can be approved.", "invalid_state");
   const { count } = await prisma.scheduledPost.updateMany({
     where: { id, workspaceId: ctx.workspace.id, status: "pending_approval" },
     data: approve ? { status: "scheduled", approvedById: ctx.user.id, approvedAt: new Date(), lastError: null } : { status: "draft", lastError: note ? `Changes requested: ${note}` : "Changes requested" },
@@ -90,6 +96,7 @@ export async function reviewPost(ctx: Ctx, id: string, approve: boolean, note?: 
 export async function retryPost(ctx: Ctx, id: string) {
   const post = await prisma.scheduledPost.findFirst({ where: { id, workspaceId: ctx.workspace.id } });
   if (!post) throw notFound("Post");
+  if (post.mode === "auto") await requireFlag("auto_publishing");
   const { count } = await prisma.scheduledPost.updateMany({ where: { id, status: "failed" }, data: { status: "scheduled", lastError: null } });
   if (!count) throw new ApiError(409, "Only failed posts can be retried", "invalid_state");
   await enqueue("publish_post", { postId: id }, { dedupeKey: `publish:${id}:retry:${post.updatedAt.getTime()}` });
@@ -100,7 +107,13 @@ export async function markPublished(ctx: Ctx, id: string, externalUrl?: string) 
   const { count } = await prisma.scheduledPost.updateMany({ where: { id, workspaceId: ctx.workspace.id, status: post?.status ?? "" }, data: { status: "published", publishedAt: new Date(), externalUrl, lastError: null } });
   if (!count) throw new ApiError(409, "This post cannot be marked as published", "invalid_state");
   // Posted by hand before its time: the scheduler never reaches it, so the series continues from here.
-  if (post?.status === "scheduled") await scheduleNext(post);
+  if (post!.status === "scheduled") await scheduleNext(post!);
+  await published(post!);
+}
+/** What follows from a post being out, whoever put it there. */
+async function published(post: ScheduledPost) {
+  if (post.contentItemId) await prisma.contentItem.updateMany({ where: { id: post.contentItemId, status: "approved" }, data: { status: "published" } });
+  await emitEvent(post.workspaceId, "post.published", `post-published:${post.id}`, { postId: post.id, title: post.title ?? post.content.slice(0, 60), platform: post.platform });
 }
 
 /** Creates the next post in a series. The unique (seriesId, scheduledAt) pair makes repeats harmless. */
@@ -113,7 +126,9 @@ export async function scheduleNext(post: ScheduledPost) {
   while (at < new Date()) at = nextOccurrence(at, post.recurrence, timezone, anchor);
   if (post.recurrenceUntil && at > post.recurrenceUntil) return;
   const { content, platform, hashtags, userId, workspaceId, title, mediaUrl, linkUrl, mode, recurrence, recurrenceUntil, seriesId, reminderMinutes, socialAccountId, campaignId, contentItemId } = post;
-  await prisma.scheduledPost.createMany({ data: [{ content, platform, hashtags, userId, workspaceId, title, mediaUrl, linkUrl, mode, recurrence, recurrenceUntil, seriesId, reminderMinutes, socialAccountId, campaignId, contentItemId, scheduledAt: at }], skipDuplicates: true });
+  await prisma.scheduledPost.createMany({ data: [{ content, platform, hashtags, userId, workspaceId, title, mediaUrl, linkUrl, mode, recurrence, recurrenceUntil, seriesId, reminderMinutes, socialAccountId, campaignId, contentItemId, scheduledAt: at,
+    // Approving one post of a series approves its repeats. Until then the repeats wait too.
+    status: post.status === "pending_approval" ? "pending_approval" : "scheduled" }], skipDuplicates: true });
 }
 
 async function fail(post: ScheduledPost, error: string, outcome: "failed" | "uncertain") {
@@ -131,12 +146,13 @@ const UNCERTAIN = "We could not confirm whether this was posted. Check the platf
  */
 export async function publishPost(postId: string, lastAttempt: boolean) {
   const { count } = await prisma.scheduledPost.updateMany({ where: { id: postId, status: "scheduled", scheduledAt: { lte: new Date(Date.now() + 60_000) } }, data: { status: "publishing", attempts: { increment: 1 } } });
-  const post = await prisma.scheduledPost.findUnique({ where: { id: postId }, include: { socialAccount: true } });
+  const post = await prisma.scheduledPost.findUnique({ where: { id: postId }, include: { socialAccount: true, workspace: { select: { owner: { select: { suspendedAt: true } } } } } });
   if (!post) return;
   if (!count) {
     if (post.status === "publishing") await fail(post, UNCERTAIN, "uncertain");
     return; // edited, cancelled or already handled
   }
+  if (post.workspace.owner.suspendedAt) return fail(post, "This workspace is suspended, so nothing is published from it.", "failed");
   if (post.mode !== "auto") {
     await prisma.scheduledPost.update({ where: { id: postId }, data: { status: "needs_manual" } });
     await prisma.publishResult.create({ data: { postId, attempt: post.attempts, outcome: "reminder" } });
@@ -162,7 +178,6 @@ export async function publishPost(postId: string, lastAttempt: boolean) {
   }
   await prisma.scheduledPost.update({ where: { id: postId }, data: { status: "published", publishedAt: new Date(), externalId: result.externalId, externalUrl: result.url, lastError: null } });
   await prisma.publishResult.create({ data: { postId, attempt: post.attempts, outcome: "published", externalId: result.externalId, externalUrl: result.url } });
-  if (post.contentItemId) await prisma.contentItem.updateMany({ where: { id: post.contentItemId, status: "approved" }, data: { status: "published" } });
   await scheduleNext(post);
-  await emitEvent(post.workspaceId, "post.published", `post-published:${post.id}`, { postId, title: post.title ?? post.content.slice(0, 60), platform: post.platform });
+  await published(post);
 }

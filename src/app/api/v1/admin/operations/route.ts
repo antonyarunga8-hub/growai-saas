@@ -33,6 +33,11 @@ export const POST = route({ staff: "SUPPORT", body: z.discriminatedUnion("action
       await notifyUser(t.userId, { category: "system", title: `Support replied: ${t.subject}`, body: body.message.slice(0, 300), href: "/dashboard/support" }); break;
     }
     case "retry_job": {
+      const job = await prisma.job.findUnique({ where: { id: body.id } });
+      // Its people decide after looking at the network: publishing again from here could post twice.
+      if (job?.type === "publish_post") throw new ApiError(409, "Only the workspace can retry a post, from its calendar", "invalid_state");
+      const runId = job?.type === "run_workflow" && job.status === "dead" ? String((job.payload as { runId?: string }).runId) : null;
+      if (runId) await prisma.workflowRun.updateMany({ where: { id: runId, status: "failed" }, data: { status: "queued", finishedAt: null } });
       const { count } = await prisma.job.updateMany({ where: { id: body.id, status: "dead" }, data: { status: "queued", attempts: 0, runAt: new Date(), finishedAt: null } });
       if (!count) throw new ApiError(409, "That job is not waiting for a retry", "invalid_state");
     }

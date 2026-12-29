@@ -44,12 +44,12 @@ export const TUTORIALS: Tutorial[] = [
     { title: "Disconnect at any time", body: "Disconnecting deletes the stored access. Your content and history stay.", href: "/dashboard/social" },
   ] },
   { id: "campaigns", title: "Run a campaign", summary: "Brief, budget, target and results.", href: "/dashboard/crm/campaigns", goal: { fact: "campaigns", label: "Create a campaign" }, steps: [
-    { title: "Start with the target", body: "Choose one figure to move and by how much. Results are then counted from your records.", href: "/dashboard/crm/campaigns", target: "page-title" },
+    { title: "Start with the target", body: "Choose one figure to move and by how much. Open the campaign to see how far along it is, counted from your records.", href: "/dashboard/crm/campaigns", target: "page-title" },
     { title: "Budget", body: "Record what you plan to spend and what you have spent. GrowAI never spends money for you.", href: "/dashboard/crm/campaigns" },
     { title: "Deliverables and tasks", body: "Give each one an owner and a deadline. Move cards across the board as work progresses.", href: "/dashboard/crm/campaigns", target: "page-tabs" },
     { title: "A page for the campaign", body: "Publish a page with a form. People who fill it in become contacts.", href: "/dashboard/cms/campaign-pages", target: "page-title" },
   ] },
-  { id: "crm", title: "Look after your contacts", summary: "People, deals, follow-ups and segments.", href: "/dashboard/crm", goal: { fact: "contacts", label: "Add or import a contact" }, steps: [
+  { id: "crm", title: "Look after your contacts", summary: "People, deals, follow-ups and segments.", href: "/dashboard/crm", goal: { fact: "contacts", label: "Add a contact" }, steps: [
     { title: "One set of records", body: "A person appears once, however many areas show them. Change them in one place and it changes everywhere.", href: "/dashboard/crm", target: "page-title" },
     { title: "Contacts and history", body: "Open a contact to log a call or note and see every past interaction.", href: "/dashboard/crm/creator", target: "page-title" },
     { title: "Pipelines", body: "Sales, partnerships and influencer deals each have a board. Drag a deal to its next stage.", mobile: "Sales, partnerships and influencer deals each have a list. Edit a deal to move it to its next stage.", href: "/dashboard/crm/sales", target: "page-tabs" },

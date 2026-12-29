@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:flutter_timezone/flutter_timezone.dart';
+
 import '../api.dart';
 import '../session.dart';
 import '../widgets.dart';
@@ -41,7 +43,7 @@ class _SignInScreenState extends State<SignInScreen> {
         _message = 'If that address has an account, a reset link is on its way. It works for one hour.';
         return;
       }
-      if (_mode == _Mode.register) await session.api.send('POST', 'auth/register', body: {'name': _name.text.trim(), 'email': email, 'password': _password.text}, authenticated: false);
+      if (_mode == _Mode.register) await session.api.send('POST', 'auth/register', body: {'name': _name.text.trim(), 'email': email, 'password': _password.text, ...await _zone()}, authenticated: false);
       try {
         await session.signIn(email, _password.text, code: _needsCode ? _code.text.trim() : null);
       } on ApiException catch (e) {
@@ -51,6 +53,15 @@ class _SignInScreenState extends State<SignInScreen> {
       }
     });
     if (mounted) setState(() => _busy = false);
+  }
+
+  /// The workspace starts on the phone's clock. Without an answer the server uses UTC, and it can be changed in settings.
+  Future<Map<String, String>> _zone() async {
+    try {
+      return {'timezone': await FlutterTimezone.getLocalTimezone()};
+    } on Exception {
+      return const {};
+    }
   }
 
   void _switch(_Mode mode) => setState(() {

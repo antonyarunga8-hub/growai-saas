@@ -205,6 +205,9 @@ class ApiClient {
     }
     if (res.statusCode >= 200 && res.statusCode < 300) return data;
     final error = data is Map ? data : const {};
-    throw ApiException(error['error'] as String? ?? 'Something went wrong. Please try again.', status: res.statusCode, code: error['code'] as String?);
+    var message = error['error'] as String? ?? 'Something went wrong. Please try again.';
+    // Plans are not sold in the app, and the stores do not allow pointing to a purchase elsewhere.
+    if (error['code'] == 'plan_limit') message = message.replaceAll(RegExp(r',? or upgrade[^.]*'), '').replaceAll(RegExp(r'\s*Upgrade[^.]*\.'), '');
+    throw ApiException(message, status: res.statusCode, code: error['code'] as String?);
   }
 }

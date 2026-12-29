@@ -128,22 +128,26 @@ class SettingsScreen extends StatelessWidget {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(humanize(c['key'] as String)),
-              value: ((user['notificationPreferences'] as Json?)?[c['key']] as Json?)?['email'] as bool? ?? c['emailDefault'] == true,
-              onChanged: (v) => attempt(context, () async {
+              // These tell you about a takeover, so the server always sends them.
+              subtitle: c['key'] == 'security' ? const Text('Always on') : null,
+              value: c['key'] == 'security' || ((user['notificationPreferences'] as Json?)?[c['key']] as Json?)?['email'] as bool? ?? c['emailDefault'] == true),
+              onChanged: c['key'] == 'security' ? null : (v) => attempt(context, () async {
                 final all = (user['notificationPreferences'] as Json?) ?? const <String, dynamic>{};
                 await api.send('PATCH', 'me', body: {'notificationPreferences': {...all, '${c['key']}': {...?(all[c['key']] as Json?), 'email': v}}});
                 await session.refresh();
               }),
             ),
         ]),
-        Panel(title: 'On the web', children: [web('Change your password', '/dashboard/settings/profile'), if (session.can('manage')) web('Webhooks', '/dashboard/settings/webhooks'), web('Plan and billing', '/dashboard/settings/billing'), web('Download your data', '/dashboard/settings/privacy'), web('Privacy notice', '/privacy'), web('Terms', '/terms')]),
+        Panel(title: 'On the web', children: [web('Change your password', '/dashboard/settings/profile'), if (session.can('manage')) web('Webhooks', '/dashboard/settings/webhooks'), web('Download your data', '/dashboard/settings/privacy'), web('Privacy notice', '/privacy'), web('Terms', '/terms')]),
         OutlinedButton(onPressed: session.signOut, child: const Text('Sign out')),
         TextButton(
           onPressed: () async {
             if (!await confirm(context, 'Delete your account?', 'Workspaces you own, with everything in them, are deleted for everyone. This cannot be undone.', 'Continue') || !context.mounted) return;
             final email = await askText(context, 'Type your account email to confirm', action: 'Delete account', lines: 1);
             if (email == null || email.isEmpty || !context.mounted) return;
-            if (await attempt(context, () => api.send('DELETE', 'me', body: {'confirmEmail': email})) != null) await session.signOut();
+            final password = user['hasPassword'] == true ? await askText(context, 'Type your password', action: 'Delete account', lines: 1, secret: true) : null;
+            if ((password == null && user['hasPassword'] == true) || !context.mounted) return;
+            if (await attempt(context, () => api.send('DELETE', 'me', body: {'confirmEmail': email, if (password != null) 'password': password})) != null) await session.signOut();
           },
           child: Text('Delete account', style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ),

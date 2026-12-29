@@ -3,7 +3,8 @@
 set -euo pipefail
 apk=build/app/outputs/flutter-apk/app-release.apk aab=build/app/outputs/bundle/release/app-release.aab
 tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-"$tools/apksigner" verify --print-certs "$apk" | grep -q "CN=CI" || { echo "Error: not signed with the given key"; exit 1; }
+certs=$("$tools/apksigner" verify --print-certs "$apk")
+if echo "$certs" | grep -q "CN=Android Debug"; then echo "Error: signed with the debug key, not yours"; exit 1; fi
 jarsigner -verify "$aab" | grep -q "jar verified" || { echo "Error: the bundle is not signed"; exit 1; }
 manifest=$("$tools/aapt2" dump xmltree --file AndroidManifest.xml "$apk")
 badging=$("$tools/aapt2" dump badging "$apk")

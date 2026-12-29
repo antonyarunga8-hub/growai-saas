@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
@@ -51,13 +52,30 @@ Future<bool> confirm(BuildContext context, String title, String body, String act
     ) ??
     false;
 
-Future<String?> askText(BuildContext context, String title, {String action = 'Save', int lines = 3, String? hint}) {
+/// Asked once per person on this phone, before anything they wrote is sent to the AI provider.
+Future<bool> allowAi(BuildContext context) async {
+  final prefs = await SharedPreferences.getInstance(), key = 'ai-${context.mounted ? SessionScope.read(context).user['id'] : ''}';
+  if (prefs.getBool(key) ?? false) return true;
+  if (!context.mounted) return false;
+  final yes = await confirm(context, 'Send this to OpenAI?', 'AI features send what you type, your brand details and the figures or records needed for the task to OpenAI, which writes the answer. Nothing is sent until you use one. The privacy notice says more.', 'Allow');
+  if (yes) await prefs.setBool(key, true);
+  return yes;
+}
+
+/// Lets a person flag an AI answer that is harmful or wrong. It reaches the people who run this server.
+Future<void> reportAi(BuildContext context, String what) async {
+  final text = await askText(context, 'What is wrong with this answer?', action: 'Send report');
+  if (text == null || text.isEmpty || !context.mounted) return;
+  await attempt(context, () => SessionScope.read(context).api.post('support', {'subject': 'AI answer reported', 'message': '$what\n\n$text'}), done: 'Report sent. You can follow it under Help.');
+}
+
+Future<String?> askText(BuildContext context, String title, {String action = 'Save', int lines = 3, String? hint, bool secret = false}) {
   final controller = TextEditingController();
   return showDialog<String>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(title),
-      content: TextField(controller: controller, autofocus: true, minLines: lines, maxLines: lines == 1 ? 1 : 8, decoration: InputDecoration(hintText: hint)),
+      content: TextField(controller: controller, autofocus: true, obscureText: secret, minLines: lines, maxLines: lines == 1 ? 1 : 8, decoration: InputDecoration(hintText: hint)),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
         FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: Text(action)),

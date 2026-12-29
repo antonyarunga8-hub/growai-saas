@@ -132,6 +132,36 @@ class PostScreen extends StatelessWidget {
       );
 }
 
+class MediaChooser extends StatelessWidget {
+  const MediaChooser({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final api = SessionScope.of(context).api;
+    return LoadedPage(
+      title: 'Choose an image',
+      path: 'media?limit=60&kind=image',
+      children: (context, data, _) {
+        final items = ((data as Json)['items'] as List).cast<Json>();
+        return [
+          const Muted('The one you choose gets a public link: anyone with the link can see it.'),
+          const SizedBox(height: 12),
+          if (items.isEmpty) const EmptyNote('No images yet', body: 'Upload one under More, Media.'),
+          for (final a in items)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: ExcludeSemantics(child: Image.network('${api.uri('media/${a['id']}')}', headers: api.headers, width: 56, height: 56, fit: BoxFit.cover, cacheHeight: 168, errorBuilder: (_, __, ___) => const SizedBox(width: 56, child: Icon(Icons.image_not_supported_outlined)))),
+              title: Text(a['name'] as String),
+              onTap: () async {
+                final open = a['publicKey'] != null ? a : await attempt(context, () => api.send('PATCH', 'media/${a['id']}', body: {'public': true}));
+                if (open is Map && context.mounted) Navigator.pop(context, '${api.baseUrl}/m/${open['publicKey']}');
+              },
+            ),
+        ];
+      },
+    );
+  }
+}
+
 class _MetricsDialog extends StatefulWidget {
   const _MetricsDialog({required this.names, required this.current});
   final List<String> names;
@@ -206,6 +236,12 @@ class _PostEditorState extends State<PostEditor> {
     if (time != null) setState(() => _at = DateTime(day.year, day.month, day.day, time.hour, time.minute));
   }
 
+  /// Networks fetch the image themselves, so choosing one gives it a public link.
+  Future<void> _pickMedia() async {
+    final link = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const MediaChooser()));
+    if (link != null && mounted) setState(() => _media.text = link);
+  }
+
   Future<void> _save(String status) async {
     if (_content.text.trim().isEmpty) return say(context, 'Write something first');
     setState(() => _busy = true);
@@ -254,7 +290,8 @@ class _PostEditorState extends State<PostEditor> {
           gap,
           TextField(controller: _link, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Link')),
           gap,
-          TextField(controller: _media, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: cap['requiresImage'] == true ? 'Image link *' : 'Image link', helperText: 'A public link, such as one made in Media on the web', helperMaxLines: 2)),
+          TextField(controller: _media, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: cap['requiresImage'] == true ? 'Image link *' : 'Image link')),
+          Align(alignment: Alignment.centerLeft, child: TextButton.icon(icon: const Icon(Icons.photo_library_outlined), label: const Text('Choose from Media'), onPressed: _pickMedia)),
           gap,
           if (widget.post == null) ...[Choice(label: 'Repeat', value: _repeat, options: const {'': 'Does not repeat', 'daily': 'Every day', 'weekly': 'Every week', 'monthly': 'Every month'}, onChanged: (v) => setState(() => _repeat = v)), gap],
           Choice(label: 'Remind me before', value: _reminder, options: const {'': 'No early reminder', '15': '15 minutes', '60': '1 hour', '1440': '1 day'}, onChanged: (v) => setState(() => _reminder = v)),

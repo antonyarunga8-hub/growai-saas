@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { publicRoute } from "@/lib/http";
+import { clientIp, publicRoute } from "@/lib/http";
 import { authenticate } from "@/lib/auth";
 import { issueTokens, revokeFamily, rotate } from "@/lib/tokens";
 import { ApiError } from "@/lib/errors";
@@ -11,9 +11,9 @@ const body = z.discriminatedUnion("grant", [
   z.strictObject({ grant: z.literal("refresh"), refreshToken: z.string().max(200) }),
 ]);
 /** Mobile sign-in and token refresh. */
-export const POST = publicRoute({ body, rate: [60, 3600] }, async ({ body }) => {
+export const POST = publicRoute({ body, rate: [60, 3600] }, async ({ req, body }) => {
   if (body.grant === "refresh") return rotate(body.refreshToken);
-  const user = await authenticate(body.email, body.password, "mobile", body.code);
+  const user = await authenticate(body.email, body.password, "mobile", body.code, clientIp(req));
   if (!user) throw new ApiError(401, "That email and password do not match", "invalid_credentials");
   return { ...(await issueTokens(user.id, body.device)), user: { id: user.id, name: user.name, email: user.email } };
 });

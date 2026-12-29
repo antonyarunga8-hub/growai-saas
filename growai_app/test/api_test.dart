@@ -92,4 +92,9 @@ void main() {
     expect(sent.every((r) => r.headers['Authorization'] == 'Bearer a'), isTrue);
     expect(sent.last.body, contains(sent.first.url.queryParameters['uploadId']!));
   });
+
+  test('plan limits are explained without selling anything', () async {
+    final api = ApiClient(store: MemoryStore(), client: MockClient((_) async => reply({'error': "You have used today's 5 generations. They reset at midnight UTC, or upgrade for more. Upgrade now.", 'code': 'plan_limit'}, 402)), baseUrl: 'https://api.test');
+    await expectLater(api.get('x'), throwsA(isA<ApiException>().having((e) => e.message, 'message', "You have used today's 5 generations. They reset at midnight UTC.")));
+  });
 }

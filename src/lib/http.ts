@@ -20,7 +20,7 @@ type Body<B> = B extends z.ZodType ? z.infer<B> : undefined;
 interface Args<B> { req: NextRequest; ctx: Ctx; params: Params; query: URLSearchParams; body: Body<B> }
 type RouteContext = { params: Promise<Params> };
 
-export const clientIp = (req: NextRequest) => {
+export const clientIp = (req: Pick<Request, "headers">) => {
   // Only for a header that the host always overwrites, such as cf-connecting-ip behind Cloudflare.
   const named = process.env.CLIENT_IP_HEADER && req.headers.get(process.env.CLIENT_IP_HEADER);
   if (named) return named;
@@ -56,9 +56,25 @@ function toResponse(error: unknown, req: NextRequest) {
   return NextResponse.json({ error: "Something went wrong on our side. Please try again.", code: "internal", id }, { status: 500 });
 }
 
+/** Reads at most `max` bytes. The stated length can be missing or false, so what arrives is counted. */
+export async function readLimited(req: Request, max: number) {
+  const tooBig = () => new ApiError(413, `That is too large. Send at most ${max >= 1048576 ? `${Math.floor(max / 1048576)} MB` : `${Math.floor(max / 1024)} KB`}.`, "too_large");
+  if (Number(req.headers.get("content-length") ?? 0) > max) throw tooBig();
+  const chunks: Uint8Array[] = [], reader = req.body?.getReader();
+  for (let size = 0; reader; ) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if ((size += value.length) > max) { await reader.cancel().catch(() => {}); throw tooBig(); }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks);
+}
+const MAX_JSON = 2 * 1048576;
 async function readBody<B extends z.ZodType | undefined>(req: NextRequest, schema: B) {
   if (!schema) return undefined as Body<B>;
-  const raw = await req.json().catch(() => { throw new ApiError(400, "Request body must be valid JSON", "invalid"); });
+  const text = (await readLimited(req, MAX_JSON)).toString("utf8");
+  let raw: unknown;
+  try { raw = JSON.parse(text); } catch { throw new ApiError(400, "Request body must be valid JSON", "invalid"); }
   return schema.parse(raw) as Body<B>;
 }
 const respond = (result: unknown) => (result instanceof Response ? result : NextResponse.json(result ?? { ok: true }));

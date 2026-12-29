@@ -51,6 +51,10 @@ async function reserve(actor: AiActor, feature: string, quota: "ai" | "strategy"
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`ai:${actor.workspace.id}`}))`;
     const cap = Number(process.env.AI_DAILY_BUDGET_USD);
     if (cap > 0) {
+      if (costMicros(model, 1, 1) === null) {
+        console.error(JSON.stringify({ level: "error", scope: "ai", message: `AI_DAILY_BUDGET_USD is set but ${model} has no known price. Set AI_PRICE_INPUT and AI_PRICE_OUTPUT.` }));
+        throw new ApiError(503, "AI is not fully set up on this server: the daily budget needs a price for this model.", "budget");
+      }
       const spent = await tx.aiUsage.aggregate({ _sum: { costMicros: true }, where: { createdAt: { gte: since } } });
       if ((spent._sum.costMicros ?? 0) >= cap * 1e6) throw new ApiError(503, "AI generation is paused until tomorrow. Please try again later.", "budget");
     }

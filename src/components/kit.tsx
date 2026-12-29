@@ -74,7 +74,7 @@ export function Tabs({ items, label }: { items: { label: string; href?: string; 
 }
 
 const GOOD = ["published", "approved", "won", "active", "paid", "fulfilled", "connected", "succeeded", "done", "delivered", "resolved", "success", "customer", "advocate", "positive", "completed"];
-const BAD = ["failed", "lost", "error", "expired", "revoked", "dead", "cancelled", "refunded", "rejected", "negative", "overdue"];
+const BAD = ["failed", "lost", "error", "expired", "revoked", "dead", "cancelled", "refunded", "rejected", "suspended", "negative", "overdue"];
 const WAIT = ["pending_approval", "needs_manual", "in_review", "changes_requested", "pending", "awaiting_approval", "high", "waiting", "past_due", "paused"];
 export const humanize = (s: string) => { const t = s.replace(/_/g, " ").toLowerCase(); return t[0]?.toUpperCase() + t.slice(1); };
 const NAMES: Record<string, string> = { needs_manual: "Ready to post", pending_approval: "Awaiting approval" };

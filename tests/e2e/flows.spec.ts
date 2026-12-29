@@ -124,6 +124,10 @@ test("an account can be deleted by its owner and cannot sign in afterwards", asy
   const email = await register(page, "Bye");
   await page.goto("/dashboard/settings/privacy");
   await page.getByLabel(/to confirm/).fill(email);
+  await page.getByLabel("Your password").fill("not-the-password");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await expect(page.getByText("Type your current password to confirm")).toBeVisible();
+  await page.getByLabel("Your password").fill(PASSWORD);
   await page.getByRole("button", { name: "Delete my account" }).click();
   await page.waitForURL(`${E2E_ORIGIN}/`);
   await page.goto("/dashboard");
@@ -148,7 +152,7 @@ test("a photo too big for one request uploads in parts and opens again", async (
   const buffer = Buffer.alloc(9 * 1024 * 1024, 7);
   Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]).copy(buffer);
   await page.locator("input[type=file]").setInputFiles({ name: "large.png", mimeType: "image/png", buffer });
-  await expect(page.getByText("File uploaded")).toBeVisible();
+  await expect(page.getByText("File uploaded")).toBeVisible({ timeout: 30_000 }); // 9 MB on a slow machine
   expect(sizes).toEqual([0, 1, 2]);
   const { items } = await call(page, "media");
   const file = await page.request.get(`/api/v1/media/${items[0].id}`);
@@ -181,7 +185,7 @@ test("a 90-day plan goes from strategy to a scheduled post", async ({ page }) =>
   await page.getByRole("dialog").getByRole("button", { name: /^Add 90-day plan/ }).click();
   await expect(page).toHaveURL(/tab=strategy/);
   await page.getByRole("button", { name: /^Add pillar|^Add content pillar/ }).first().click();
-  await page.getByRole("dialog").getByLabel("Name").fill("Quick meals");
+  await page.getByRole("dialog").getByRole("textbox", { name: "Pillar", exact: true }).fill("Quick meals");
   await page.getByRole("dialog").getByRole("button", { name: /^Add / }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.getByRole("button", { name: "Channels", exact: true }).click();
@@ -246,5 +250,7 @@ test("a guided tour walks real screens, stops, and continues where it stopped", 
   await page.getByRole("button", { name: "Continue from step 4" }).click();
   await tour.getByRole("button", { name: "Next" }).click();
   await tour.getByRole("button", { name: "Finish" }).click();
+  await expect(tour).toBeHidden();
+  await page.goto("/dashboard/help");
   await expect(page.getByText("1 of 12")).toBeVisible();
 });

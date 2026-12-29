@@ -21,7 +21,8 @@ async function shoot(page: Page, folder: string, name: string, path: string, abo
     await page.setViewportSize(SIZES[size]);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
-    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    // Not by role: an open panel hides the page behind it from assistive technology.
+    await expect(page.locator("h1").first()).toBeVisible();
     await prepare?.();
     await page.waitForTimeout(400);
     const file = `${folder}/${name}-${size}.jpg`;

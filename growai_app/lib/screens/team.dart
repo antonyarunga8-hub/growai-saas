@@ -124,6 +124,7 @@ class _AssignScreenState extends State<AssignScreen> {
   }
 
   Future<void> _assign(String? plan, int? week) async {
+    if (!await allowAi(context) || !mounted) return;
     setState(() => _busy = true);
     final text = _text.text.trim();
     final made = await attempt(context, () => SessionScope.read(context).api.post('team', {'role': widget.role['key'], 'capability': widget.capability['key'], if (text.isNotEmpty) 'assignment': text, if (plan != null) 'quarterId': plan, if (week != null) 'week': week}));
@@ -256,7 +257,7 @@ class _AgentTaskScreenState extends State<AgentTaskScreen> {
                   child: const Text('Try again'),
                 ),
             ]),
-          if (t['summary'] != null) Panel(title: 'Summary', children: [SelectableText(t['summary'] as String)]),
+          if (t['summary'] != null) Panel(title: 'Summary', children: [SelectableText(t['summary'] as String), Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => reportAi(context, 'Assignment ${widget.id}'), child: const Text('Report this answer')))]),
           if (findings.isNotEmpty) Panel(title: 'Findings', children: [for (final f in findings) Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(f['finding'] as String), Muted('${f['basis'] == 'measured' ? 'Measured' : 'Estimate'}: ${f['evidence']}')]))]),
           if (actions.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Proposals', style: Theme.of(context).textTheme.titleMedium)),
           for (final a in actions)

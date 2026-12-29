@@ -1,4 +1,4 @@
-import { pageArgs, route } from "@/lib/http";
+import { pageArgs, readLimited, route } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/errors";
 import { randomToken } from "@/lib/crypto";
@@ -19,8 +19,8 @@ export const GET = route({ can: "read" }, async ({ ctx, query }) => {
 });
 /** Takes a `file`, or the `uploadId`, `parts` and `name` of one already sent to `/media/parts`. */
 export const POST = route({ can: "write", rate: [60, 600] }, async ({ ctx, req }) => {
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_FILE_BYTES + 10_000) throw tooLarge();
-  const form = await req.formData();
+  const raw = await readLimited(req, MAX_FILE_BYTES + 10_000);
+  const form = await new Response(raw, { headers: { "Content-Type": req.headers.get("content-type") ?? "" } }).formData().catch(() => { throw new ApiError(400, "Send the file as a form", "invalid"); });
   const file = form.get("file"), uploadId = form.get("uploadId");
   let bytes: Buffer, name: string;
   if (typeof uploadId === "string") {

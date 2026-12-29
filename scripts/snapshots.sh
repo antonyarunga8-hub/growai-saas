@@ -9,10 +9,10 @@ trap 'kill $stack 2>/dev/null || true' EXIT
 for _ in $(seq 120); do curl -fs "http://localhost:$port/api/health" > /dev/null && break; sleep 2; done
 curl -fs "http://localhost:$port/api/health" > /dev/null || { tail -50 stack.log; echo "Error: the server did not start"; exit 1; }
 npx tsx tests/snapshots/seed.ts > snapshot-accounts.json
-if [ "$target" = web ]; then npx playwright test -c playwright.snapshots.config.ts; exit; fi
+if [ "$target" = web ]; then npx playwright test -c tests/snapshots/playwright.config.ts; exit; fi
 field() { node -p "JSON.parse(require('fs').readFileSync('snapshot-accounts.json')).full.$1"; }
 host=localhost; [ "$target" = android ] && host=10.0.2.2
-device=${DEVICE:-emulator-5554}
+device=${DEVICE:-emulator-5554} email=$(field email) password=$(field password)
 (cd growai_app && flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d "$device" \
-  --dart-define=API_URL="http://$host:$port" --dart-define=EMAIL="$(field email)" --dart-define=PASSWORD="$(field password)")
+  --dart-define=API_URL="http://$host:$port" --dart-define=EMAIL="$email" --dart-define=PASSWORD="$password")
 node scripts/snapshot-index.mjs phone "$target" "${DEVICE_NAME:-$target}"

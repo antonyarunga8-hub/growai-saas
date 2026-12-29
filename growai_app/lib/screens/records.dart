@@ -164,6 +164,10 @@ class RecordScreen extends StatelessWidget {
             ]),
           const SizedBox(height: 12),
           Panel(children: [for (final f in (def['fields'] as List).cast<Json>()) if (showValue(f, row, session.currency) != '—') Padding(padding: const EdgeInsets.only(bottom: 12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(f['label'] as String, style: Theme.of(context).textTheme.labelMedium), SelectableText(showValue(f, row, session.currency))]))]),
+          if (data['progress'] != null)
+            Panel(title: 'Progress', children: [
+              Text((data['progress'] as Json)['value'] == null ? 'Nothing has been measured for this KPI yet.' : '${number((data['progress'] as Json)['value'] as num)} of ${number(row['kpiTarget'] as num)}, ${(data['progress'] as Json)['percent']}%'),
+            ]),
           if (resource == 'content') Loader(path: 'content/$id', loading: const SizedBox.shrink(), builder: (context, data, _) {
             final reviews = ((data as Json)['reviews'] as List).cast<Json>();
             return reviews.isEmpty ? const SizedBox.shrink() : Panel(title: 'Approval history', children: [for (final r in reviews) ListTile(contentPadding: EdgeInsets.zero, title: Text('${humanize(r['action'] as String)}, version ${r['version']}'), subtitle: Text([r['note'], ago(r['createdAt'] as String)].whereType<String>().join('\n')))]);

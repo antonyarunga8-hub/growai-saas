@@ -2,7 +2,7 @@
 
 A Flutter client for the same `/api/v1` the web app uses. Permissions, plan limits and publishing rules are decided by the server.
 
-> `flutter analyze`, the 17 tests and a debug Android build pass in CI. The app has not yet been built for iOS or run on a phone. The API requests it sends are covered by `tests/integration/mobile.test.ts`.
+> CI is set up to run `flutter analyze`, the 23 tests, a signed Android release build and an unsigned iOS build. The app has not been run on a physical phone: see [compatibility](store/COMPATIBILITY.md). The API requests it sends are covered by `tests/integration/mobile.test.ts`. To publish it, follow the [release guide](store/RELEASE.md).
 
 ## Set up
 
@@ -16,7 +16,7 @@ flutter run --dart-define=API_URL=https://app.example.com
 
 The script runs `flutter create` and adds what this app needs: internet access, no token backups, a local server over HTTP in debug builds only, and the photo library text for iOS. Choose a name you own, because it becomes the permanent store identifier.
 
-Commit those folders afterwards. A release build refuses to start without an `https://` address:
+Git ignores both folders; the [release guide](store/RELEASE.md#1-identifier) says when to commit them. A release build refuses to start without an `https://` address:
 
 ```bash
 flutter build appbundle --release --dart-define=API_URL=https://app.example.com
@@ -31,8 +31,8 @@ flutter build appbundle --release --dart-define=API_URL=https://app.example.com
 | `lib/forms.dart`, `lib/screens/records.dart` | Every CRM and CMS list and form, drawn from `GET /api/v1/schema` |
 | `lib/screens/` | Home, calendar, studio, inbox, growth, account |
 
-Tokens are kept in the Keychain or Keystore. Nothing else is stored on the phone except the theme and the last open workspace.
+Tokens are kept in the Keychain or Keystore. Nothing else is stored on the phone except the theme, the last open workspace and the reminder setting.
 
 ## Only on the web
 
-Connecting social accounts, building an automation from scratch, billing, passwords, inviting people, comparing content versions, CSV import and export, the agency overview and the admin console. The app opens the web page for most of these. Push notifications are not built.
+Connecting social accounts, building an automation from scratch, billing, passwords, inviting people, comparing content versions, CSV import and export, the agency overview and the admin console. The app opens the web page for most of these. Push notifications from the server are not built; reminders are made on the phone.

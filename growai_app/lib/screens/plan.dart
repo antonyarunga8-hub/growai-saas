@@ -125,7 +125,7 @@ class _WeeksState extends State<_Weeks> {
   Widget build(BuildContext context) {
     final d = widget.d, quarter = d['quarter'] as Json, id = quarter['id'] as String, stages = d['stages'] as Json, write = SessionScope.of(context).can('write');
     final start = DateTime.parse(quarter['startsAt'] as String), ready = (d['pillars'] as List).isNotEmpty && (d['channels'] as List).isNotEmpty;
-    final briefs = (d['briefs'] as List).cast<Json>().where((b) => DateTime.parse(b['plannedFor'] as String).difference(start).inDays ~/ 7 == _week).toList();
+    final briefs = (d['briefs'] as List).cast<Json>().where((b) => b['week'] == _week).toList();
     Future<void> show(Widget page) async {
       await open(context, page);
       await widget.reload();

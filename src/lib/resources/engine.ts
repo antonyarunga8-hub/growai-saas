@@ -6,7 +6,7 @@ import { audit } from "../audit";
 import { emitEvent } from "../automation/events";
 import { withinLimit } from "../plans";
 import { randomToken } from "../crypto";
-import { startOfWeek } from "../dates";
+import { DAY, fromZonedInput, isoDay, startOfWeek } from "../dates";
 import { withStages } from "../quarter-stage";
 import { RESOURCES, type ResourceDef } from "./definitions";
 import { resourceSchema } from "./schema";
@@ -82,8 +82,10 @@ function check(def: ResourceDef, next: Record<string, unknown>) {
 }
 
 /** Fields the server derives from a change, so clients cannot forget or forge them. */
-function derive(def: ResourceDef, data: Record<string, unknown>, before?: Row) {
+function derive(def: ResourceDef, ctx: Ctx, data: Record<string, unknown>, before?: Row) {
   const now = new Date();
+  // A form sends a day without a time. It means nine in the morning where the workspace is, as in a laid-out plan.
+  if (def.key === "briefs" && data.plannedFor instanceof Date && data.plannedFor.getTime() % DAY === 0) data.plannedFor = fromZonedInput(`${isoDay(data.plannedFor)}T09:00`, ctx.workspace.timezone);
   if (def.key === "quarters" && data.startsAt) data.startsAt = startOfWeek(data.startsAt as Date);
   const changed = (field: string) => data[field] !== undefined && data[field] !== before?.[field];
   if (def.key === "tasks" && changed("status")) data.completedAt = data.status === "done" ? now : null;
@@ -128,7 +130,7 @@ export async function createRecord(def: ResourceDef, ctx: Ctx, input: unknown) {
     throw new ApiError(402, `Your plan includes ${ctx.limits.contacts} contacts. Upgrade to add more.`, "plan_limit");
   }
   check(def, data);
-  derive(def, data);
+  derive(def, ctx, data);
   await assertRelations(def, ctx, data);
   if (def.key === "affiliates") data.code = randomToken(6);
   if (def.key === "activities" || def.key === "content") data.createdById = ctx.user.id;
@@ -144,7 +146,7 @@ export async function updateRecord(def: ResourceDef, ctx: Ctx, id: string, input
   const data = parseInput(def, "update", input);
   const before = await getRecord(def, ctx, id);
   check(def, { ...before, ...data });
-  derive(def, data, before);
+  derive(def, ctx, data, before);
   await assertRelations(def, ctx, data);
   if (def.key === "content") return updateContent(def, ctx, before, data);
   if (def.revisions) await saveRevision(def, ctx, before, data);

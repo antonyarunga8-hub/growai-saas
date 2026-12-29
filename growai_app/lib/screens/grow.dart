@@ -136,6 +136,7 @@ class _DirectorScreenState extends State<DirectorScreen> {
         final items = ((data as Json)['items'] as List).cast<Json>(), latest = items.firstOrNull, plan = latest?['plan'] as Json?;
         Future<void> create(String period) async {
           setState(() => _busy = true);
+          if (!await allowAi(context) || !context.mounted) return;
           final ok = await attempt(context, () => session.api.post('director', {'period': period}, const Duration(seconds: 120)));
           if (mounted) setState(() => _busy = false);
           if (ok != null) await reload();
@@ -273,7 +274,7 @@ class ReportScreen extends StatelessWidget {
             if (SessionScope.read(context).can('write'))
               TextButton(
                 onPressed: () async {
-                  if (!await confirm(context, 'Delete this report?', 'You can make it again from the same data.', 'Delete') || !context.mounted) return;
+                  if (!await confirm(context, 'Delete this report?', 'This cannot be undone.', 'Delete') || !context.mounted) return;
                   if (await attempt(context, () => SessionScope.read(context).api.send('DELETE', 'reports/$id')) != null && context.mounted) Navigator.pop(context);
                 },
                 child: const Text('Delete report'),
