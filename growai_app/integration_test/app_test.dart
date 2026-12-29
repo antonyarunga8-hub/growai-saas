@@ -101,12 +101,11 @@ void main() {
     await settle();
     await tester.tap(find.byTooltip('Add contact'));
     await settle();
-    await tester.tap(find.text('Save'), warnIfMissed: false);
-    await tester.pump();
     final name = 'Example made on ${Platform.operatingSystem}';
     await tester.enterText(find.widgetWithText(TextFormField, 'Name *'), name);
     await shot('contact-form');
-    await tester.scrollUntilVisible(find.text('Save'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('Save'));
     await settle();
     final session = SessionScope.read(here());

@@ -38,7 +38,7 @@ async function main() {
   }).listen(AI_PORT);
   const origin = `http://localhost:${PORT}`;
   const env: NodeJS.ProcessEnv = {
-    ...process.env, DATABASE_URL: url, DIRECT_URL: url, NEXTAUTH_URL: origin, NEXT_PUBLIC_APP_URL: origin, PORT: String(PORT), HOSTNAME: "localhost",
+    ...process.env, DATABASE_URL: url, DIRECT_URL: url, NEXTAUTH_URL: origin, NEXT_PUBLIC_APP_URL: origin, PORT: String(PORT), HOSTNAME: process.env.E2E_HOST ?? "localhost",
     NEXTAUTH_SECRET: "e2e-only-secret-e2e-only-secret", ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"), CRON_SECRET: "e2e-only-cron", STORAGE_DIR: mkdtempSync(join(tmpdir(), "growai-media-")),
     OPENAI_API_KEY: "e2e-only", OPENAI_BASE_URL: `http://localhost:${AI_PORT}/v1`,
     // Never inherit real credentials from the machine running the tests.

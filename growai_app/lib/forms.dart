@@ -149,10 +149,14 @@ class _RecordFormState extends State<RecordForm> {
         appBar: AppBar(title: Text(widget.record == null ? 'Add ${(_def['label'] as String).toLowerCase()}' : 'Edit ${(_def['label'] as String).toLowerCase()}')),
         body: Form(
           key: _form,
-          child: ListView(padding: const EdgeInsets.all(16), children: [
-            for (final f in _fields) Padding(padding: const EdgeInsets.only(bottom: 16), child: _control(f)),
-            BusyButton(label: 'Save', busy: _busy, onPressed: _save),
-          ]),
+          // Not a lazy list: a required field that has scrolled away must still be checked on Save.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final f in _fields) Padding(padding: const EdgeInsets.only(bottom: 16), child: _control(f)),
+              BusyButton(label: 'Save', busy: _busy, onPressed: _save),
+            ]),
+          ),
         ),
       );
 }
