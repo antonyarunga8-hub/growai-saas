@@ -76,7 +76,7 @@ GOOD TO KNOW
 | Category | Business, in both stores |
 | Audience | 18 and over |
 | Ads | None |
-| Price | Free to download. Read about [in-app purchases](RELEASE.md#open-points-before-submission) first |
+| Price | Free to download. Read about [in-app purchases](RELEASE.md#what-exists-and-what-is-missing) first |
 | Support address | `https://growai-app.onrender.com/<support page>`, to be chosen |
 | Support email | `<support mailbox>`, to be chosen |
 | Privacy notice | `https://growai-app.onrender.com/privacy` |

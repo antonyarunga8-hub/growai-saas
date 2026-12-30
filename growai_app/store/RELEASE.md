@@ -2,7 +2,7 @@
 
 How to take the app from this repository to Google Play and the App Store. Texts are in [listing.md](listing.md), tested devices in [COMPATIBILITY.md](COMPATIBILITY.md), changes in [CHANGELOG.md](../CHANGELOG.md).
 
-**The app is not ready to submit.** It has never been in a store, signed with a real key, or run on a physical phone, and no server is deployed for it to talk to. The [open points](#open-points-before-submission) come first.
+**The app is not ready to submit.** It has never been in a store, signed with a real key, or run on a physical phone, and no server is deployed for it to talk to. The [open points](#what-exists-and-what-is-missing) come first.
 
 Store rules were looked up on 29 December 2026. They change often, so open each link again before submitting. Apple's pages could not be opened directly from here and were read through search excerpts; those rows are marked †.
 

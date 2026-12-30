@@ -288,13 +288,19 @@ test("an alert appears in the browser with its title, and a video can be added t
   await context.grantPermissions(["notifications"]);
   await page.goto("/dashboard/settings/notifications");
   await expect(page.getByRole("switch", { name: /Alerts in this browser/ })).not.toBeChecked();
-  await page.evaluate(async () => { await navigator.serviceWorker.register("/push-worker.js", { scope: "/" }); await navigator.serviceWorker.ready; });
+  await page.evaluate(async () => { await navigator.serviceWorker.register("/push-worker.js", { scope: "/" }); const { active } = await navigator.serviceWorker.ready;
+    // "Ready" may still be starting, and a message that comes too early is lost. A real one cannot: subscribing needs a running worker.
+    while (active!.state !== "activated") await new Promise((r) => setTimeout(r, 50));
+  });
   // Subscribing needs the browser maker's own service, which test browsers do not have, so the browser is handed the message directly.
   const cdp = await context.newCDPSession(page), found = new Promise<string>((done) => cdp.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => { if (registrations[0]) done(registrations[0].registrationId); }));
+  const errors: string[] = [];
+  cdp.on("ServiceWorker.workerErrorReported", ({ errorMessage }) => errors.push(errorMessage.errorMessage));
   await cdp.send("ServiceWorker.enable");
   await cdp.send("ServiceWorker.deliverPushMessage", { origin: new URL(page.url()).origin, registrationId: await found, data: JSON.stringify({ title: "New lead", href: "/dashboard/crm" }) });
   const shown = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => ({ title: n.title, body: n.body, href: n.data.href })));
-  await expect.poll(shown).toEqual([{ title: "New lead", body: "", href: "/dashboard/crm" }]);
+  await expect.poll(shown, { message: `permission: ${await page.evaluate(() => Notification.permission)}`, timeout: 15_000 }).toEqual([{ title: "New lead", body: "", href: "/dashboard/crm" }]);
+  expect(errors).toEqual([]);
 
   const video = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypisom"), Buffer.alloc(200)]);
   await page.goto("/dashboard/calendar");
