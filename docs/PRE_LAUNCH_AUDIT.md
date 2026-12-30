@@ -114,11 +114,11 @@ An independent read of the code found no way from one workspace into another. It
 
 **Still open:** clients who review content can also read its earlier versions. That may be what you want; it is a decision, not a defect. The review did not cover the phone app's code or a running server, and it is no substitute for an outside penetration test.
 
-**Tests that failed at times:** the guided tour (a real defect, fixed) and the large upload (failed twice before the test was changed; the cause is not proven). Results are in the [completion matrix](COMPLETION_MATRIX.md#evidence).
+**Tests that failed at times:** the guided tour (a real defect, fixed), the large upload (failed twice before the test was changed; the cause is not proven) and the new browser alert test (the test browser refused notifications; CI now uses the full Chromium). Results are in the [completion matrix](COMPLETION_MATRIX.md#evidence).
 
 ## Pictures
 
-All 107 were looked at one by one. Every one is the running software with entries named "Example". 65 are the web app in a browser, 21 an Android emulator, 21 an iPhone simulator. **None is from a physical phone.** The [index](system-snapshots/README.md) now gives origin and records for each.
+All 107 of 29 December were looked at. They were retaken on 30 December with one more, of the notification settings: 108 now. Every one is the running software with entries named "Example". 66 are the web app in a browser, 21 an Android emulator, 21 an iPhone simulator. **None is from a physical phone.** The [index](system-snapshots/README.md) now gives origin and records for each.
 
 ## Blockers
 

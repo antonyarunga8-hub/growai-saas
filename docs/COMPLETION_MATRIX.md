@@ -60,17 +60,18 @@ Direct messages, push to the phone apps, automatic posting to TikTok and YouTube
 
 ## Evidence
 
-Commit `5c5d6f0`, 29 December 2026, unless a row says otherwise.
+Commit `9de169e`, 30 December 2026. The pictures, the emulator and simulator runs come from `8b9f20d`; only tests and documents changed in between.
 
 | Check | Where | Result |
 |---|---|---|
-| Unit and integration, 135 tests, real PostgreSQL | CI | Passed |
-| Browser, 15 tests on the production build, every screen on desktop and at 375 px | CI | Passed for `2c76e31`. The large upload test failed twice before that. The likely cause is that it handed over the file before the page was ready, which a person cannot do. The test now uses the button; the cause is not proven |
+| Unit and integration, 150 tests, real PostgreSQL | CI | Passed |
+| Browser, 16 tests on the production build, every screen on desktop and at 375 px | CI | Passed. The browser alert test failed on the two commits before, because the cut-down test browser denies notifications; CI now uses the full Chromium. The large upload test failed twice on 29 December, cause not proven, and has passed in every CI run since it was changed |
 | Types, lint, no high-risk known vulnerability in shipped packages | CI | Passed |
 | Both Docker images built, started and tried | CI | Passed |
 | Flutter analysis and 24 tests, including a small phone with large text and a tablet | CI | Passed |
 | Android release APK and app bundle, signed with a throwaway key, inspected | CI | Passed |
-| Pictures: 65 of the web, 21 each of the Android and iPhone app | CI | Taken and committed |
+| Browser alert through a real push service | Locally, Edge on Windows | Arrived, once, by hand-run test |
+| Pictures: 66 of the web, 21 each of the Android and iPhone app | CI | Taken and committed |
 | Android emulator: the whole app against a real server | CI | Passed: sign-in, 15 screens, a new contact, a tour, dark mode, sign-out |
 | iPhone simulator: the same run | CI | Passed, the same steps |
 | iOS release compiled for a real iPhone, unsigned | CI | Passed |
