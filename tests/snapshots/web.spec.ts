@@ -80,6 +80,7 @@ test("web pictures", async ({ browser }) => {
   await shoot(page, "09-analytics", "overview", "/dashboard/analytics", "Analytics from example figures typed in by hand", all);
   await shoot(page, "09-analytics", "reports", "/dashboard/reports", "Reports");
   await shoot(page, "11-admin-security", "two-step", "/dashboard/settings/security", "Two-step sign-in");
+  await shoot(page, "11-admin-security", "notifications", "/dashboard/settings/notifications", "Choosing notifications, with alerts in this browser");
   await shoot(page, "11-admin-security", "activity", "/dashboard/settings/activity", "Workspace activity log");
   await shoot(page, "11-admin-security", "privacy", "/dashboard/settings/privacy", "Data download and account deletion");
   writeFileSync("snapshot-web.json", JSON.stringify(entries));

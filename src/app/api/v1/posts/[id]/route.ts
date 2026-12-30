@@ -28,14 +28,14 @@ export const DELETE = route({ can: "write" }, async ({ ctx, params, query }) => 
 });
 const count = z.number().int().min(0).max(2_000_000_000).optional();
 const body = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("approve") }), z.strictObject({ action: z.literal("reject"), note: z.string().max(2000).optional() }), z.strictObject({ action: z.literal("retry") }),
+  z.strictObject({ action: z.literal("approve"), /** `updatedAt` of the post the person read. */ seen: z.iso.datetime().transform((v) => new Date(v)).optional() }), z.strictObject({ action: z.literal("reject"), note: z.string().max(2000).optional() }), z.strictObject({ action: z.literal("retry") }),
   z.strictObject({ action: z.literal("mark_published"), url: httpUrl.optional() }),
   z.strictObject({ action: z.literal("metrics"), reach: count, impressions: count, likes: count, comments: count, shares: count, saves: count, clicks: count }),
 ]);
 export const POST = route({ can: "review", body }, async ({ ctx, params, body }) => {
   if (!can(ctx.role, ["approve", "reject"].includes(body.action) ? "approve" : "write")) throw forbidden();
   switch (body.action) {
-    case "approve": return reviewPost(ctx, params.id, true);
+    case "approve": return reviewPost(ctx, params.id, true, undefined, body.seen);
     case "reject": return reviewPost(ctx, params.id, false, body.note);
     case "retry": return retryPost(ctx, params.id);
     case "mark_published": return markPublished(ctx, params.id, body.url);

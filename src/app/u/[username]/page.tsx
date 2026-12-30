@@ -2,13 +2,14 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { ACTIVE_WORKSPACE } from "@/lib/context";
 import { PLAN_LIMITS } from "@/lib/plans";
 import { BioRender } from "@/components/bio-render";
 import { TrackView } from "@/components/public-forms";
 
 type Props = { params: Promise<{ username: string }> };
 const load = cache(async (username: string) => {
-  const p = await prisma.bioPage.findUnique({ where: { username }, include: { links: { orderBy: { order: "asc" } }, workspace: { select: { id: true, currency: true, owner: { select: { plan: true } } } } } });
+  const p = await prisma.bioPage.findUnique({ where: { username, workspace: ACTIVE_WORKSPACE }, include: { links: { orderBy: { order: "asc" } }, workspace: { select: { id: true, currency: true, owner: { select: { plan: true } } } } } });
   return p?.published ? p : null;
 });
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

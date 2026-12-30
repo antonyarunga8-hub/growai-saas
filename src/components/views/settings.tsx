@@ -2,6 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { BrowserAlerts } from "../browser-alerts";
 import { api, useApi } from "@/lib/client";
 import { ASSIGNABLE_ROLES } from "@/lib/permissions";
 import { PLATFORMS } from "@/lib/platforms";
@@ -83,8 +84,8 @@ const CATEGORY: Record<string, string> = { publishing: "Publishing and approvals
 function Preferences() {
   const me = useMe(); const { run } = useAction();
   const [p, setP] = useState(me.user.notificationPreferences ?? {});
-  const change = (key: string, channel: "inApp" | "email", value: boolean) => { const next = { ...p, [key]: { ...p[key], [channel]: value } }; setP(next); void run("save", () => api("me", "PATCH", { notificationPreferences: next }), "Saved"); };
-  return <Section title="What we tell you about">{!me.services.email && <Note tone="warn" className="mb-4">This server cannot send email yet, so only in-app notifications arrive.</Note>}<Table label="Notification preferences" head={["About", "In the app", "By email"]}>{me.notificationCategories.map((c) => <tr key={c.key}><td className="text-zinc-100">{CATEGORY[c.key] ?? humanize(c.key)}{c.key === "security" && <span className="block text-xs text-zinc-500">Always sent, to protect your account</span>}</td>{(["inApp", "email"] as const).map((ch) => <td key={ch}><input type="checkbox" className="h-4 w-4 accent-violet-600" aria-label={`${CATEGORY[c.key]}, ${ch === "email" ? "email" : "in the app"}`} disabled={c.key === "security"} checked={c.key === "security" || (p[c.key]?.[ch] ?? (ch === "inApp" || c.emailDefault))} onChange={(e) => change(c.key, ch, e.target.checked)} /></td>)}</tr>)}</Table></Section>;
+  const change = (key: string, channel: "inApp" | "email" | "push", value: boolean) => { const next = { ...p, [key]: { ...p[key], [channel]: value } }; setP(next); void run("save", () => api("me", "PATCH", { notificationPreferences: next }), "Saved"); };
+  return <Section title="What we tell you about">{!me.services.email && <Note tone="warn" className="mb-4">This server cannot send email yet, so nothing arrives by email.</Note>}<BrowserAlerts /><Table label="Notification preferences" head={["About", "In the app", "By email", "Browser alert"]}>{me.notificationCategories.map((c) => <tr key={c.key}><td className="text-zinc-100">{CATEGORY[c.key] ?? humanize(c.key)}{c.key === "security" && <span className="block text-xs text-zinc-500">Always sent, to protect your account</span>}</td>{(["inApp", "email", "push"] as const).map((ch) => <td key={ch}><input type="checkbox" className="h-4 w-4 accent-violet-600" aria-label={`${CATEGORY[c.key]}, ${{ inApp: "in the app", email: "email", push: "browser alert" }[ch]}`} disabled={c.key === "security"} checked={c.key === "security" || (p[c.key]?.[ch] ?? (ch !== "email" || c.emailDefault))} onChange={(e) => change(c.key, ch, e.target.checked)} /></td>)}</tr>)}</Table></Section>;
 }
 function Security() {
   const me = useMe(), router = useRouter(), { busy, run } = useAction(), { toast } = useFeedback();

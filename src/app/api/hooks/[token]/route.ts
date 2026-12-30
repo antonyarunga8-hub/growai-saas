@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { ACTIVE_WORKSPACE } from "@/lib/context";
 import { sha256 } from "@/lib/crypto";
 import { rateLimit } from "@/lib/rate-limit";
 import { ApiError } from "@/lib/errors";
@@ -16,7 +17,7 @@ const answer = (status: number, message: string) => NextResponse.json(status < 3
 export async function POST(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   try {
     await rateLimit(`hooks:${clientIp(req)}`, 120, 60);
-    const e = await prisma.webhookEndpoint.findUnique({ where: { tokenHash: sha256((await params).token) } });
+    const e = await prisma.webhookEndpoint.findUnique({ where: { tokenHash: sha256((await params).token), workspace: ACTIVE_WORKSPACE } });
     if (!e?.enabled) return answer(404, "Unknown address");
     await rateLimit(`hook:${e.id}`, 60, 60);
     const raw = (await readLimited(req, 65_536)).toString("utf8");

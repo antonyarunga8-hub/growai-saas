@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { ACTIVE_WORKSPACE } from "@/lib/context";
 
 type Props = { params: Promise<{ slug: string }> };
-const load = cache(async (slug: string) => { const d = await prisma.knowledgeDoc.findUnique({ where: { slug }, include: { workspace: { select: { name: true } } } }); return d?.published ? d : null; });
+const load = cache(async (slug: string) => { const d = await prisma.knowledgeDoc.findUnique({ where: { slug, workspace: ACTIVE_WORKSPACE }, include: { workspace: { select: { name: true } } } }); return d?.published ? d : null; });
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load((await params).slug);
   return d ? { title: { absolute: `${d.title} | ${d.workspace.name}` }, description: d.body.slice(0, 160) } : { title: "Page not found" };

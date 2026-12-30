@@ -8,7 +8,7 @@ import { verifyPassword } from "@/lib/crypto";
 import { NOTIFICATION_CATEGORIES } from "@/lib/notify";
 import { isTimeZone } from "@/lib/dates";
 
-const preference = z.strictObject({ inApp: z.boolean().optional(), email: z.boolean().optional() });
+const preference = z.strictObject({ inApp: z.boolean().optional(), email: z.boolean().optional(), push: z.boolean().optional() });
 
 export const GET = route({}, ({ ctx }) => mePayload(ctx));
 export const PATCH = route({ body: z.strictObject({

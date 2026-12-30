@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
   title: { default: "GrowAI: run your creator business in one place", template: "%s | GrowAI" },
   description,
+  alternates: { canonical: "./" }, // each page names itself, without what follows a "?"
   openGraph: { type: "website", siteName: "GrowAI", title: "GrowAI", description },
   twitter: { card: "summary", title: "GrowAI", description },
 };

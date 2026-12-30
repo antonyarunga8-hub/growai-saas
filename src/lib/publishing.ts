@@ -7,7 +7,7 @@ import { withinLimit } from "./plans";
 import { requireFlag } from "./flags";
 import type { Platform } from "./platforms";
 import { enqueue, PermanentError } from "./jobs/queue";
-import { composeText, validatePost } from "./social/capabilities";
+import { CAPABILITIES, composeText, isVideo, validatePost } from "./social/capabilities";
 import { ADAPTERS, AuthError, UncertainError } from "./social/adapters";
 import { openAccount, markAccountError } from "./social/accounts";
 import { notifyWorkspace } from "./notify";
@@ -21,6 +21,15 @@ export interface PostInput {
 const ACTIVE = ["scheduled", "approved", "pending_approval"];
 export const EDITABLE = ["draft", "pending_approval", "scheduled", "failed", "needs_manual"];
 
+const libraryKey = (url?: string | null) => url?.match(/\/m\/([\w-]+)(?:\.\w+)?$/)?.[1];
+/** Links to a library video end in .mp4, so everything that reads the post knows it is a video. */
+async function withKind(workspaceId: string, url?: string | null) {
+  const key = libraryKey(url);
+  if (!url || !key || isVideo(url)) return url;
+  const file = await prisma.mediaAsset.findFirst({ where: { publicKey: key, workspaceId }, select: { kind: true } });
+  return file?.kind === "video" ? `${url}.mp4` : url;
+}
+
 async function assertLinks(ctx: Ctx, p: Partial<PostInput> & { platform: string; mode?: string }) {
   const workspaceId = ctx.workspace.id;
   if (p.campaignId && !(await prisma.campaign.findFirst({ where: { id: p.campaignId, workspaceId } }))) throw notFound("Campaign");
@@ -30,7 +39,7 @@ async function assertLinks(ctx: Ctx, p: Partial<PostInput> & { platform: string;
     if (!account) throw notFound("Social account");
     if (account.platform !== p.platform) throw new ApiError(400, `That account is on ${account.platform}, not ${p.platform}`, "invalid");
   } else if (p.mode === "auto") throw new ApiError(400, "Choose a connected account, or use a reminder instead", "invalid");
-  const key = p.mediaUrl?.match(/\/m\/([\w-]+)$/)?.[1];
+  const key = libraryKey(p.mediaUrl);
   const file = key && p.scheduledAt ? await prisma.mediaAsset.findFirst({ where: { publicKey: key, workspaceId, licenseExpiresAt: { lt: p.scheduledAt } } }) : null;
   if (file) throw new ApiError(400, `Your rights to "${file.name}" end on ${isoDay(file.licenseExpiresAt!)}, before this post goes out. Choose another file or date.`, "rights_expired");
 }
@@ -50,6 +59,7 @@ async function assertQuota(ctx: Ctx, exceptId?: string) {
 export async function createPost(ctx: Ctx, input: PostInput) {
   const status = initialStatus(ctx, input.status ?? "scheduled");
   const mode = input.mode ?? "reminder";
+  input = { ...input, mediaUrl: await withKind(ctx.workspace.id, input.mediaUrl) };
   if (status !== "draft" && input.scheduledAt.getTime() < Date.now() - 60_000) throw new ApiError(400, "Choose a time in the future", "invalid");
   assertValid({ ...input, mode }, status);
   await assertLinks(ctx, { ...input, mode });
@@ -67,6 +77,7 @@ export async function updatePost(ctx: Ctx, id: string, patch: Partial<PostInput>
   const post = await prisma.scheduledPost.findFirst({ where: { id, workspaceId: ctx.workspace.id } });
   if (!post) throw notFound("Post");
   if (!EDITABLE.includes(post.status)) throw new ApiError(409, `A ${post.status} post can no longer be edited`, "invalid_state");
+  if (patch.mediaUrl) patch = { ...patch, mediaUrl: await withKind(ctx.workspace.id, patch.mediaUrl) };
   const next = { ...post, ...patch, platform: (patch.platform ?? post.platform) as Platform };
   const wanted = patch.status ?? (post.status === "draft" ? "draft" : "scheduled");
   const status = initialStatus(ctx, wanted);
@@ -82,13 +93,14 @@ export async function updatePost(ctx: Ctx, id: string, patch: Partial<PostInput>
   return saved;
 }
 
-export async function reviewPost(ctx: Ctx, id: string, approve: boolean, note?: string) {
+export async function reviewPost(ctx: Ctx, id: string, approve: boolean, note?: string, seen?: Date) {
   // Approving would send it out at once, at a time nobody chose.
   if (approve && (await prisma.scheduledPost.count({ where: { id, workspaceId: ctx.workspace.id, status: "pending_approval", scheduledAt: { lt: new Date(Date.now() - 3_600_000) } } }))) throw new ApiError(409, "The planned time has passed. Someone on the team needs to choose a new time before this can be approved.", "invalid_state");
   const { count } = await prisma.scheduledPost.updateMany({
-    where: { id, workspaceId: ctx.workspace.id, status: "pending_approval" },
+    where: { id, workspaceId: ctx.workspace.id, status: "pending_approval", updatedAt: seen },
     data: approve ? { status: "scheduled", approvedById: ctx.user.id, approvedAt: new Date(), lastError: null } : { status: "draft", lastError: note ? `Changes requested: ${note}` : "Changes requested" },
   });
+  if (!count && seen && (await prisma.scheduledPost.count({ where: { id, workspaceId: ctx.workspace.id, status: "pending_approval" } }))) throw new ApiError(409, "This post was changed after you opened it. Read it again before you decide.", "conflict");
   if (!count) throw new ApiError(409, "This post is not waiting for approval", "invalid_state");
   await notifyWorkspace(ctx.workspace.id, { category: "publishing", title: approve ? "Post approved" : "Changes requested on a post", body: note, href: `/dashboard/calendar?post=${id}` }, ["OWNER", "ADMIN", "EDITOR"]);
 }
@@ -166,7 +178,9 @@ export async function publishPost(postId: string, lastAttempt: boolean) {
     if (!post.socialAccount) throw new PermanentError("The connected account was removed. Choose another account.");
     if (!publish) throw new PermanentError(`${post.platform} does not support automatic publishing here.`);
     const text = post.platform === "Facebook" && !post.mediaUrl ? composeText({ content: post.content, hashtags: post.hashtags, linkUrl: null }) : composeText(post);
-    result = await publish(await openAccount(post.socialAccount), { text, title: post.title, mediaUrl: post.mediaUrl, linkUrl: post.linkUrl });
+    const mediaUrl = await withKind(post.workspaceId, post.mediaUrl), video = isVideo(mediaUrl);
+    if (video && CAPABILITIES[post.platform as Platform].video !== "auto") throw new PermanentError(`${post.platform} videos cannot be published automatically here. Post it yourself, then mark it as published.`);
+    result = await publish(await openAccount(post.socialAccount), { text, title: post.title, mediaUrl, video, linkUrl: post.linkUrl });
   } catch (error) {
     if (error instanceof AuthError && post.socialAccount) await markAccountError(post.socialAccount.id, error);
     if (error instanceof UncertainError) { await fail(post, `${UNCERTAIN} (${error.message})`, "uncertain"); return; }

@@ -1,4 +1,5 @@
 import { prisma, json } from "../prisma";
+import { ACTIVE_WORKSPACE } from "../context";
 import { enqueue } from "../jobs/queue";
 import { notifyWorkspace } from "../notify";
 import { matches, type Trigger, type WorkflowCondition } from "./definitions";
@@ -8,7 +9,7 @@ import { matches, type Trigger, type WorkflowCondition } from "./definitions";
  * delivered twice starts each workflow once.
  */
 export async function emitEvent(workspaceId: string, trigger: Trigger, eventKey: string, payload: Record<string, unknown>) {
-  const workflows = await prisma.workflow.findMany({ where: { workspaceId, trigger, enabled: true } });
+  const workflows = await prisma.workflow.findMany({ where: { workspaceId, trigger, enabled: true, workspace: ACTIVE_WORKSPACE } });
   for (const w of workflows) {
     if (!matches(w.conditions as unknown as WorkflowCondition[], payload)) continue;
     const { count } = await prisma.workflowRun.createMany({

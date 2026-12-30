@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { stopBrowserAlerts } from "./browser-alerts";
 import * as Dialog from "@radix-ui/react-dialog";
 import { BarChart3, Bell, BookOpen, Building2, CalendarDays, Compass, FileText, FolderOpen, Handshake, Headphones, Home, Images, Inbox, LifeBuoy, Link2, LogOut, Megaphone, Menu, Moon, Share2, Shield, ShoppingBag, Sparkles, Sun, Swords, UserRound, UsersRound, CalendarRange, CircleHelp, Star, Users, Workflow, X, Settings, LayoutTemplate, ClipboardList, Lightbulb } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -12,7 +13,7 @@ import { HelpButton, TourProvider } from "./tour";
 import type { PlanId, PlanLimits } from "@/lib/plans";
 
 export interface Me {
-  user: { id: string; name: string | null; email: string | null; emailVerified: string | null; platformRole: string; timezone: string; onboardedAt: string | null; notificationPreferences: Record<string, { inApp?: boolean; email?: boolean }>; hasPassword: boolean; mfa: boolean };
+  user: { id: string; name: string | null; email: string | null; emailVerified: string | null; platformRole: string; timezone: string; onboardedAt: string | null; notificationPreferences: Record<string, { inApp?: boolean; email?: boolean; push?: boolean }>; hasPassword: boolean; mfa: boolean };
   notificationCategories: { key: string; emailDefault: boolean }[];
   workspace: { id: string; name: string; niche: string | null; goals: string | null; audience: string | null; brandVoice: string | null; platforms: string[]; timezone: string; currency: string; weeklyPosts: number; requireApproval: boolean; ownerId: string };
   role: string; plan: PlanId; limits: PlanLimits; permissions: Record<"review" | "read" | "write" | "approve" | "manage" | "owner", boolean>;
@@ -52,7 +53,7 @@ function Navigation({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
         {NAV.map(([title, items]) => { const shown = items.filter((i) => me.permissions.read || i[3]); return shown.length > 0 && <div key={title ?? "top"}>{title && <p className="mb-1 px-3 text-xs font-medium text-zinc-500">{title}</p>}<ul className="space-y-0.5">{shown.map(link)}</ul></div>; })}
       </nav>
       <div className="space-y-0.5 border-t border-zinc-800 p-3"><ul>{me.user.platformRole !== "USER" && link(["/dashboard/admin", "Admin console", Shield])}{link(["/dashboard/settings", "Settings", Settings])}</ul>
-        <div className="flex items-center gap-2 px-3 pt-2"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-zinc-200">{me.user.name ?? "Your account"}</p><p className="truncate text-xs text-zinc-500">{me.user.email}</p></div><button onClick={() => signOut({ callbackUrl: "/" })} aria-label="Sign out" title="Sign out" className="rounded-md p-2 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"><LogOut size={16} /></button></div>
+        <div className="flex items-center gap-2 px-3 pt-2"><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-zinc-200">{me.user.name ?? "Your account"}</p><p className="truncate text-xs text-zinc-500">{me.user.email}</p></div><button onClick={async () => { await stopBrowserAlerts(); await signOut({ callbackUrl: "/" }); }} aria-label="Sign out" title="Sign out" className="rounded-md p-2 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"><LogOut size={16} /></button></div>
       </div>
     </div>
   );

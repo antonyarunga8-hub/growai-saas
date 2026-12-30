@@ -31,7 +31,7 @@ The migration moves every user into a workspace of their own and carries caption
 
 **Before you start**
 
-1. Create the bucket (Cloudflare R2, for example) and a key that can only use that bucket. Media uploads are off until this is done.
+1. Create the bucket (Cloudflare R2, for example) and a key that can only use that bucket. Add a lifecycle rule that deletes objects under `parts/` after one day, as a second net for abandoned uploads. Media uploads are off until this is done.
 2. If an existing database holds data you need, stop and plan the move first: Render starts with an empty one.
 
 **First release**

@@ -61,4 +61,4 @@ Phone ───┘                       └─ Worker ── social platforms, 
 - `src/lib/jobs/` is a queue in PostgreSQL. Publishing is attempted at most once; when the outcome is unknown a person is asked to check, because a duplicate post is worse than a late one.
 - `src/lib/social/` holds the capability table and one adapter per platform.
 
-More: [deployment](DEPLOYMENT.md), [operations](docs/OPERATIONS.md), [integrations](docs/INTEGRATIONS.md), [engineering report](docs/ENGINEERING_REPORT.md).
+More: [pre-launch audit](docs/PRE_LAUNCH_AUDIT.md), [deployment](DEPLOYMENT.md), [operations](docs/OPERATIONS.md), [integrations](docs/INTEGRATIONS.md), [engineering report](docs/ENGINEERING_REPORT.md).

@@ -21,6 +21,14 @@ import * as records from "@/app/api/v1/r/[resource]/route";
 import * as record from "@/app/api/v1/r/[resource]/[id]/route";
 import * as operations from "@/app/api/v1/admin/operations/route";
 import * as parts from "@/app/api/v1/media/parts/route";
+import * as media from "@/app/api/v1/media/route";
+import * as shared from "@/app/m/[key]/route";
+import * as go from "@/app/go/[code]/route";
+import * as publicPage from "@/app/api/v1/public/[surface]/[slug]/route";
+import * as reset from "@/app/api/v1/auth/reset/route";
+import { sha256 } from "@/lib/crypto";
+import { putFile } from "@/lib/storage";
+import { inTurn } from "@/lib/uploads";
 import { call, inHours, join, makeUser } from "../helpers";
 
 const actions = [{ type: "create_task", title: "Say hello", dueInDays: 1 }];
@@ -212,4 +220,81 @@ it("fills template placeholders, and keeps those left empty", () => {
   const text = "Hi {{name}}, {{ offer }} ends {{date}}. {{name}}!";
   expect(placeholders(text)).toEqual(["name", "offer", "date"]);
   expect(fillPlaceholders(text, { name: "Ada $&", offer: " 10% " })).toBe("Hi Ada $&, 10% ends {{date}}. Ada $&!");
+});
+
+describe("unfinished uploads", () => {
+  const send = (as: Awaited<ReturnType<typeof makeUser>>, id: string) => call(parts.POST, "POST", { as, query: `?uploadId=${id}&part=0`, form: new Uint8Array(20) });
+  it("are limited, and one sent again after its clean-up is cleaned up too", async () => {
+    const u = await makeUser(), ids = Array.from({ length: 6 }, () => crypto.randomUUID());
+    for (const id of ids.slice(0, 5)) expect((await send(u, id)).status).toBe(200);
+    expect((await send(u, ids[0])).status).toBe(200); // more of an upload already open
+    expect((await send(u, ids[5])).status).toBe(429);
+    const jobs = () => prisma.job.findMany({ where: { type: "clear_upload", dedupeKey: { contains: ids[0] } } });
+    // As if the first clean-up ran an hour ago.
+    const [first] = await jobs();
+    await prisma.job.update({ where: { id: first.id }, data: { status: "done", dedupeKey: first.dedupeKey!.replace(/\d+$/, (h) => String(Number(h) - 1)) } });
+    expect((await send(u, ids[0])).status).toBe(200);
+    expect((await jobs()).filter((j) => j.status === "queued")).toHaveLength(1);
+  });
+  it("hold little memory: one request carries one part, and two files are joined at a time", async () => {
+    const u = await makeUser(), form = new FormData();
+    form.set("file", new File([new Uint8Array(5 * 1024 * 1024)], "big.png"));
+    expect((await call(media.POST, "POST", { as: u, form })).status).toBe(413);
+    let now = 0, most = 0;
+    await Promise.allSettled(Array.from({ length: 6 }, (_, i) => inTurn(async () => { most = Math.max(most, ++now); await new Promise((r) => setTimeout(r, 10)); now--; if (i === 1) throw new Error("one fails"); })));
+    expect([most, now]).toEqual([2, 0]);
+  });
+});
+
+describe("a suspended workspace", () => {
+  it("disappears from the web, collects nothing and runs nothing", async () => {
+    const u = await makeUser(), workspaceId = u.workspace.id, tag = `s${Date.now()}`;
+    await putFile(tag, Buffer.from("x"), "image/png");
+    await prisma.mediaAsset.create({ data: { workspaceId, name: "a.png", kind: "image", mimeType: "image/png", sizeBytes: 1, storageKey: tag, publicKey: tag } });
+    await prisma.affiliateLink.create({ data: { workspaceId, name: "Shop", code: tag, destinationUrl: "https://shop.test/" } });
+    await prisma.landingPage.create({ data: { workspaceId, slug: tag, headline: "Page", body: "", published: true, leadCapture: true } });
+    await prisma.workflow.create({ data: { workspaceId, name: "Hello", trigger: "lead.created", enabled: true, conditions: [], actions } });
+    const visit = async (n: number) => [
+      (await call(shared.GET, "GET", { params: { key: tag } })).status, (await call(go.GET, "GET", { params: { code: tag } })).status,
+      (await call(publicPage.POST, "POST", { params: { surface: "landing", slug: tag }, body: { type: "lead", name: "Ada", email: `ada${n}-${tag}@example.test`, consent: true } })).status,
+    ];
+    expect(await visit(1)).toEqual([200, 302, 200]);
+    const run = await prisma.workflowRun.findFirstOrThrow({ where: { workspaceId } });
+    await prisma.user.update({ where: { id: u.user.id }, data: { suspendedAt: new Date() } });
+    expect(await visit(2)).toEqual([404, 404, 404]);
+    await executeRun(run.id, true);
+    expect(await prisma.workflowRun.findUniqueOrThrow({ where: { id: run.id } })).toMatchObject({ status: "skipped", error: expect.stringContaining("suspended") });
+    await emitEvent(workspaceId, "lead.created", "later", {});
+    expect(await prisma.workflowRun.count({ where: { workspaceId } })).toBe(1);
+    expect(await prisma.contact.count({ where: { workspaceId } })).toBe(1);
+  });
+});
+
+describe("other people's choices", () => {
+  it("a form filled in by anyone does not undo an unsubscribe", async () => {
+    const u = await makeUser(), slug = `u${Date.now()}`, email = `left-${slug}@example.test`;
+    await prisma.landingPage.create({ data: { workspaceId: u.workspace.id, slug, headline: "Page", body: "", published: true, leadCapture: true } });
+    const c = await prisma.contact.create({ data: { workspaceId: u.workspace.id, name: "Left", email, subscription: "unsubscribed" } });
+    await call(publicPage.POST, "POST", { params: { surface: "landing", slug }, body: { type: "lead", name: "x", email, consent: true } });
+    expect(await prisma.contact.findUniqueOrThrow({ where: { id: c.id } })).toMatchObject({ subscription: "unsubscribed", consentAt: null });
+  });
+  it("approval covers the post that was read, not a later edit", async () => {
+    const u = await makeUser(), editor = await join(u.workspace.id, "EDITOR");
+    await prisma.workspace.update({ where: { id: u.workspace.id }, data: { requireApproval: true } });
+    const p = (await call(posts.POST, "POST", { as: editor, body: { content: "Harmless", platform: "LinkedIn", scheduledAt: inHours(5) } })).data, params = { id: p.id };
+    await new Promise((r) => setTimeout(r, 5));
+    expect((await call(post.PATCH, "PATCH", { as: editor, params, body: { content: "Changed" } })).status).toBe(200);
+    const approve = (seen: string) => call(post.POST, "POST", { as: u, params, body: { action: "approve", seen } });
+    expect(await approve(p.updatedAt)).toMatchObject({ status: 409, data: { code: "conflict" } });
+    expect((await approve((await call(post.GET, "GET", { as: u, params })).data.updatedAt)).status).toBe(200);
+  });
+  it("a reset gives an unconfirmed address back to its owner, and keeps two-step sign-in on a confirmed one", async () => {
+    for (const [emailVerified, kept] of [[null, false], [new Date(), true]] as const) {
+      const u = await makeUser(), token = crypto.randomUUID();
+      await prisma.user.update({ where: { id: u.user.id }, data: { emailVerified, mfaEnabledAt: new Date(), mfaSecretEnc: "v1.x" } });
+      await prisma.verificationToken.create({ data: { identifier: `reset:${u.user.email}`, token: sha256(token), expires: inHours(1) } });
+      expect((await call(reset.POST, "POST", { body: { token, password: "a-new-long-password" } })).status).toBe(200);
+      expect(Boolean((await prisma.user.findUniqueOrThrow({ where: { id: u.user.id } })).mfaEnabledAt)).toBe(kept);
+    }
+  });
 });

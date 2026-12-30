@@ -8,15 +8,16 @@ Use this guide to read notifications and choose what reaches you, and how.
 - **Server.** Email needs an email service set up by the server operator. Time-based notices, such as due posts, need the background worker.
 - **Plan.** No limits.
 
-There are three channels:
+There are four channels:
 
 | Channel | Where | How it starts |
 |---|---|---|
 | In the app | The bell, on the web and phone | On for everything |
 | Email | Your account address | On for publishing, billing and security |
+| Browser alert | This browser, also when GrowAI is closed | Off until you turn it on |
 | Reminders on this phone | The phone's own notifications | Off until you turn it on |
 
-Push notifications are not available. The server cannot alert your phone or browser when GrowAI is closed.
+The server cannot alert the phone app. The phone makes its own reminders instead.
 
 ## Read your notifications
 
@@ -35,6 +36,7 @@ The page shows your latest 60. Read ones are deleted after 90 days. Announcement
 | Publishing and approvals | A social account must be reconnected | Owners, admins |
 | Campaigns and planning | A campaign ends soon, a plan review is ready | Owners, admins, editors |
 | Leads, orders and follow-ups | A new lead, an order request, a follow-up | Owners, admins, editors |
+| Automations | A run is waiting for approval | Owners, admins |
 | Automations | The "Notify the team" step of an automation | Owners, admins, editors |
 | Billing | A payment failed, your plan changed | The person who pays |
 | Security | Your password or two-step sign-in changed | You |
@@ -45,11 +47,18 @@ A reminder for a task that is assigned to someone goes only to that person. View
 ## Choose what you receive
 
 1. Open **Settings**, **Notifications**.
-2. Tick or clear **In the app** and **By email** for each line. Each change is saved at once.
+2. Tick or clear **In the app**, **By email** and **Browser alert** for each line. Each change is saved at once.
 
 Security is always sent, to protect your account. Your choices apply to all your workspaces.
 
 In the phone app, open **More**, **Settings**, **Email notifications**. Only email can be changed there. The Security switch has no effect.
+
+## Turn on alerts in your browser
+
+1. Open **Settings**, **Notifications**.
+2. Switch on **Alerts in this browser** and allow notifications when the browser asks.
+
+Do this in every browser where you want alerts, up to ten. An alert shows only the title, because others may see your screen. Select it to open GrowAI. Signing out turns alerts off in that browser. Some browsers show alerts only while the browser itself is running. On an iPhone, Safari allows this only after you add GrowAI to the Home Screen.
 
 ## Turn on reminders on your phone
 
@@ -77,7 +86,6 @@ Good to know:
 
 - There is no daily summary, SMS or chat message.
 - You cannot mute one workspace or one campaign.
-- No notification is sent when an automation run waits for approval. Check **Automations**.
 
 ## If something goes wrong
 

@@ -1,6 +1,6 @@
 # Completion matrix
 
-What is finished, module by module, on 29 December 2026 (branch `feat/growai-platform`, pull request 1). A module is not called complete when an outside service, a real phone or a person's decision is still missing.
+What is finished, module by module, on 30 December 2026 (branch `feat/growai-platform`, pull request 1). A module is not called complete when an outside service, a real phone or a person's decision is still missing.
 
 ## How to read it
 
@@ -39,16 +39,16 @@ Every module here stores its records in PostgreSQL through migrations, checks th
 | CMS: content, versions, approval | Complete and verified | Draft, submit, approve the exact version, restore | Two versions cannot be compared on the phone | Yes |
 | Templates | Complete and verified | Create, fill in the placeholders, start a draft, restore | | Yes |
 | Knowledge | Complete and verified | Write, choose what the AI reads | Long documents are cut at about 8,000 characters in total | Yes |
-| Media library | Implemented but not fully verified | Upload up to 25 MB, rights, folders, public link | Real cloud storage untested; tested against a local S3-compatible stand-in | Images only |
+| Media library | Implemented but not fully verified | Upload up to 25 MB, rights, folders, public link | Real cloud storage untested; tested against a local S3-compatible stand-in | Uploads images only; a video from the library can go in a post |
 | Bio page, lead forms, products | Complete and verified | A visitor's lead and order reach the CRM | Payments for products are recorded by hand | Yes |
 | Affiliate links | Complete and verified | Redirect and counted clicks | Commission is typed in, not reported by partners | Yes |
 | Automations and webhooks | Implemented but not fully verified | Trigger, approve, wait, retry, signed webhooks in and out | Email step untested with a real service; no branches; does not message contacts | Switch and approve only |
 | Analytics and objectives | Complete and verified | Manual and CSV figures; empty stays empty, never zero | Figures from networks: see next row | Yes, no CSV |
-| Connected social accounts | Blocked by external dependency | Connect, publish, sync and revoke, against simulated answers | Developer apps and their review at each network | Through the web |
+| Connected social accounts, with video on Instagram, Facebook Pages and Threads | Blocked by external dependency | Connect, publish text, images and video, sync and revoke, against simulated answers | Developer apps and their review at each network | Through the web |
 | Inbox | Partially implemented | Read and answer comments, against simulated answers | Comments on three networks only. No direct messages | Yes |
 | Competitors | Partially implemented | Notes, public YouTube figures | No trend feed: no permitted source | Yes |
 | Reports | Complete and verified | Every type, CSV, printing | | View and create |
-| Notifications | Implemented but not fully verified | In the app, by role and choice | Email untested with a real service; no push | In the app, and reminders made on the phone |
+| Notifications | Implemented but not fully verified | In the app, by role and choice. Browser alerts: one was delivered by Microsoft's real push service to Edge on Windows | Email untested with a real service; other browsers' services untried; no push to the phone apps | In the app, and reminders made on the phone |
 | Plans and billing | Blocked by external dependency | Webhook signature, repeated and late events | Stripe account, prices and a test purchase | Removed on purpose |
 | Administration | Complete and verified | Users, switches, announcements, retry, audit | No automatic alerts | Web only |
 | Legal pages, export, deletion | Implemented but not fully verified | Export without secrets, deletion | No lawyer has read the texts | Yes |
@@ -56,7 +56,7 @@ Every module here stores its records in PostgreSQL through migrations, checks th
 
 ## What this does not do
 
-Direct messages, automatic video publishing, push notifications, advertising purchases, custom domains and languages other than English are **not implemented**.
+Direct messages, push to the phone apps, automatic posting to TikTok and YouTube, advertising purchases, custom domains and languages other than English are **not implemented**. The [pre-launch audit](PRE_LAUNCH_AUDIT.md#what-is-not-built) says why, one by one.
 
 ## Evidence
 

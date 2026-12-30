@@ -2,6 +2,7 @@
 import { useState, type DragEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus, Repeat } from "lucide-react";
+import { isVideo } from "@/lib/social/capabilities";
 import { api, useApi } from "@/lib/client";
 import { cn } from "@/lib/utils";
 import { DAY, fromZonedInput, isoDay, toZonedInput } from "@/lib/dates";
@@ -99,7 +100,7 @@ function PostDetails({ id, onChanged, onClose }: { id: string; onChanged: () => 
   const { confirm, toast } = useFeedback();
   const [edit, setEdit] = useState(false), [note, setNote] = useState(""), [url, setUrl] = useState("");
   const [metrics, setMetrics] = useState<Record<string, string>>({});
-  const act = async (action: string, extra: object = {}, done?: string) => { if (await run(action, () => api(`posts/${id}`, "POST", { action, ...extra }), done)) { res.reload(); onChanged(); } };
+  const act = async (action: string, extra: object = {}, done?: string) => { if (await run(action, () => api(`posts/${id}`, "POST", { action, ...extra }), done)) { res.reload(); onChanged(); } else if (action === "approve") res.reload(); /* somebody may have changed it */ };
   const remove = async (p: Post, series: boolean) => { if (await confirm({ title: series ? "Delete the whole series?" : "Delete this post?", body: series ? "Every upcoming post in this series is removed. Posts already published stay." : p.status === "published" ? "This removes it from GrowAI only. The post on the platform stays up." : "This cannot be undone.", action: "Delete" })) { if (await run("delete", () => api(`posts/${id}?series=${series}`, "DELETE"), "Deleted")) { onChanged(); onClose(); } } };
   return <Async of={res}>{(p) => edit ? <PostEditor post={p} onCancel={() => setEdit(false)} onSaved={() => { setEdit(false); res.reload(); onChanged(); }} /> : (
     <div className="space-y-5">
@@ -109,10 +110,10 @@ function PostDetails({ id, onChanged, onClose }: { id: string; onChanged: () => 
       {p.title && <p className="font-medium text-zinc-50">{p.title}</p>}
       <p className="whitespace-pre-line rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-sm text-zinc-200">{p.content}{p.linkUrl && `\n\n${p.linkUrl}`}{p.hashtags && `\n\n${p.hashtags}`}</p>
       {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary user-supplied host */}
-      {p.mediaUrl && <img src={p.mediaUrl} alt="Attached" className="max-h-64 rounded-lg border border-zinc-800" />}
+      {p.mediaUrl && (isVideo(p.mediaUrl) ? <video src={p.mediaUrl} controls preload="metadata" aria-label="Attached video" className="max-h-64 rounded-lg border border-zinc-800" /> : <img src={p.mediaUrl} alt="Attached" className="max-h-64 rounded-lg border border-zinc-800" />)}
       {p.externalUrl && <a href={p.externalUrl} target="_blank" rel="noopener noreferrer" className="block break-all text-sm text-violet-400 hover:underline">View on {p.platform}</a>}
       <div className="flex flex-wrap gap-2">
-        {p.status === "pending_approval" && me.permissions.approve && <><BusyButton busy={busy === "approve"} onClick={() => act("approve", {}, "Approved and scheduled")}>Approve</BusyButton><BusyButton variant="outline" busy={busy === "reject"} onClick={() => act("reject", note ? { note } : {}, "Sent back to the author")}>Request changes</BusyButton></>}
+        {p.status === "pending_approval" && me.permissions.approve && <><BusyButton busy={busy === "approve"} onClick={() => act("approve", { seen: p.updatedAt }, "Approved and scheduled")}>Approve</BusyButton><BusyButton variant="outline" busy={busy === "reject"} onClick={() => act("reject", note ? { note } : {}, "Sent back to the author")}>Request changes</BusyButton></>}
         {me.permissions.write && <>
           {p.status === "failed" && p.mode === "auto" && <BusyButton busy={busy === "retry"} onClick={() => act("retry", {}, "Trying again now")}>Try again</BusyButton>}
           <Button variant="secondary" onClick={() => copy([p.content, p.linkUrl, p.hashtags].filter(Boolean).join("\n\n")).then(() => toast("Copied"))}>Copy text</Button>

@@ -79,9 +79,10 @@ async function perform(workspaceId: string, runId: string, index: number, a: Wor
 
 /** Resumes at the saved cursor, so a retry continues after the last completed action. */
 export async function executeRun(runId: string, lastAttempt: boolean) {
-  const run = await prisma.workflowRun.findUnique({ where: { id: runId }, include: { workflow: true } });
+  const run = await prisma.workflowRun.findUnique({ where: { id: runId }, include: { workflow: true, workspace: { select: { owner: { select: { suspendedAt: true } } } } } });
   if (!run || !["queued", "running", "waiting"].includes(run.status)) return;
-  if (!run.workflow.enabled) { await prisma.workflowRun.update({ where: { id: runId }, data: { status: "skipped", error: "The workflow was turned off", finishedAt: new Date() } }); return; }
+  const stopped = run.workspace.owner.suspendedAt ? "This workspace is suspended" : run.workflow.enabled ? null : "The workflow was turned off";
+  if (stopped) { await prisma.workflowRun.update({ where: { id: runId }, data: { status: "skipped", error: stopped, finishedAt: new Date() } }); return; }
   await prisma.workflowRun.update({ where: { id: runId }, data: { status: "running" } });
   const actions = (run.actions ?? run.workflow.actions) as unknown as WorkflowAction[];
   const log = [...(run.log as unknown as Step[])];

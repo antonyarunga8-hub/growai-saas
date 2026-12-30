@@ -39,7 +39,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 
 ### Not implemented
 
-- Push notifications from the server (the phone app can make its own reminders), automatic video publishing, direct messages, custom domains (the old pricing page sold these; the claim is gone), languages other than English
+- Push notifications to the phone apps (they make their own reminders; browser alerts are built), direct messages, advertising purchases, custom domains (the old pricing page sold these; the claim is gone), languages other than English
 
 ### Blocked by external access
 

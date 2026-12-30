@@ -281,3 +281,30 @@ test("contacts are imported from a file after a check, and a template's blanks a
   await page.waitForURL("**/cms/content?id=*");
   await expect(page.getByText("Meet the freezer guide, {{offer}}").first()).toBeVisible();
 });
+
+test("an alert appears in the browser with its title, and a video can be added to a post", async ({ page, context }) => {
+  await register(page, "Alerts");
+  await onboard(page);
+  await context.grantPermissions(["notifications"]);
+  await page.goto("/dashboard/settings/notifications");
+  await expect(page.getByRole("switch", { name: /Alerts in this browser/ })).not.toBeChecked();
+  await page.evaluate(async () => { await navigator.serviceWorker.register("/push-worker.js", { scope: "/" }); await navigator.serviceWorker.ready; });
+  // Subscribing needs the browser maker's own service, which test browsers do not have, so the browser is handed the message directly.
+  const cdp = await context.newCDPSession(page), found = new Promise<string>((done) => cdp.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => { if (registrations[0]) done(registrations[0].registrationId); }));
+  await cdp.send("ServiceWorker.enable");
+  await cdp.send("ServiceWorker.deliverPushMessage", { origin: new URL(page.url()).origin, registrationId: await found, data: JSON.stringify({ title: "New lead", href: "/dashboard/crm" }) });
+  const shown = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => ({ title: n.title, body: n.body, href: n.data.href })));
+  await expect.poll(shown).toEqual([{ title: "New lead", body: "", href: "/dashboard/crm" }]);
+
+  const video = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from("ftypisom"), Buffer.alloc(200)]);
+  await page.goto("/dashboard/calendar");
+  await page.getByRole("button", { name: "New post" }).first().click();
+  await page.getByRole("button", { name: "Add from media library" }).click();
+  await expect(page.getByText("No images or videos yet")).toBeVisible();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await (await chooser).setFiles({ name: "clip.mp4", mimeType: "video/mp4", buffer: video });
+  await expect(page.getByLabel("Selected video")).toHaveAttribute("src", /\/m\/[\w-]+\.mp4$/);
+  const file = await page.request.get((await page.getByLabel("Selected video").getAttribute("src"))!);
+  expect(file.headers()["content-type"]).toBe("video/mp4");
+});

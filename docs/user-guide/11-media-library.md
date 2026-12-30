@@ -66,7 +66,7 @@ Media is under **More**. The phone shows the newest 60 files. **Upload image** t
 
 ## Limits
 
-- Only images can be attached to posts. Post videos on the platform yourself, with a reminder from the [content calendar](06-content-calendar.md).
+- Images and MP4 videos can be attached to posts. Where a network does not take videos from GrowAI, you get a reminder from the [content calendar](06-content-calendar.md).
 - There is no image or video editing.
 - GrowAI does not notify you when the date in **Rights end on** passes. It refuses new posts after that date.
 - GrowAI does not make images.

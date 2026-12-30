@@ -148,8 +148,8 @@ Paths are under `/api/v1`. "Signed in" means any member, but not an API key. A l
 | POST `/posts` | write | Schedule. `mode` is `reminder` (default) or `auto`, which needs `socialAccountId` |
 | GET, PATCH, DELETE `/posts/[id]` | review; write; write | One post. `DELETE ?series=true` ends the series |
 | POST `/posts/[id]` | review, then by action | `approve`, `reject` need approve; `retry`, `mark_published`, `metrics` need write |
-| GET, POST `/media` | read; write, 60 per 10 min | Library (paged); upload a `file` as form data, up to 25 MB: JPEG, PNG, GIF, WebP, MP4, PDF |
-| POST `/media/parts` | write, 240 per 10 min | One part of up to 4 MB: `?uploadId=<32 hex>&part=0`. Then POST `/media` with form fields `uploadId`, `parts`, `name` |
+| GET, POST `/media` | read; write, 60 per 10 min | Library (paged); upload a `file` of up to 4 MB as form data; send bigger ones, up to 25 MB, in parts. JPEG, PNG, GIF, WebP, MP4, PDF |
+| POST `/media/parts` | write, 240 per 10 min | One part of up to 4 MB: `?uploadId=<32 hex>&part=0`. Then POST `/media` with form fields `uploadId`, `parts`, `name`. At most five unfinished uploads each |
 | GET, PATCH, DELETE `/media/[id]` | read; write; write | The file; details or `public`; delete |
 | GET, PUT `/bio` | read; write | Bio page and its links |
 

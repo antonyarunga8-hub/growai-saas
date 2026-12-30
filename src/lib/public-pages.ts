@@ -22,7 +22,8 @@ export async function captureLead(workspaceId: string, lead: { name: string; ema
     contact = await prisma.contact.create({ data: { workspaceId, name: lead.name, email: lead.email, source: lead.source, stage: "lead", consentAt: lead.consent ? new Date() : null, subscription: lead.consent ? "subscribed" : "none" } });
     // Never turn a real lead away at the plan limit; keep it and tell the owner.
     if (!withinLimit(PLAN_LIMITS[owner.plan].contacts, used)) await notifyWorkspace(workspaceId, { category: "crm", title: "You have passed your plan's contact limit", body: "New leads are still being saved. Upgrade to add contacts by hand.", href: "/pricing", key: `contact-limit:${workspaceId}:${isoDay(new Date())}` }, ["OWNER"]);
-  } else if (lead.consent && !contact.consentAt) await prisma.contact.update({ where: { id: contact.id }, data: { consentAt: new Date(), subscription: "subscribed" } });
+  } // Anyone can type anyone's address here, so it never undoes an unsubscribe.
+  else if (lead.consent && !contact.consentAt && contact.subscription !== "unsubscribed") await prisma.contact.update({ where: { id: contact.id }, data: { consentAt: new Date(), subscription: "subscribed" } });
   if (lead.message) await prisma.activity.create({ data: { workspaceId, contactId: contact.id, type: "message", body: lead.message } });
   if (isNew) {
     await notifyWorkspace(workspaceId, { category: "crm", title: `New lead: ${lead.name}`, body: `From ${lead.source}`, href: "/dashboard/crm/sales?view=leads" });

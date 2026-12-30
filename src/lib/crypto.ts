@@ -30,6 +30,9 @@ function encryptionKey() {
   return key;
 }
 
+/** A key for one other purpose, which reveals nothing about ENCRYPTION_KEY. */
+export const deriveKey = (purpose: string) => createHmac("sha256", encryptionKey()).update(purpose).digest();
+
 /** AES-256-GCM. `context` is authenticated, so a ciphertext cannot be moved to another record. */
 export function encrypt(plain: string, context: string) {
   const iv = randomBytes(12);

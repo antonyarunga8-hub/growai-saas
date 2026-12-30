@@ -39,6 +39,9 @@ export async function resolveUser(req: NextRequest): Promise<{ user: User; via: 
   return user && !user.suspendedAt && user.sessionVersion === jwt?.sv ? { user, via: "cookie" } : null;
 }
 
+/** For anything a workspace shows or does without its owner present. Suspending the owner takes it all offline. */
+export const ACTIVE_WORKSPACE = { owner: { suspendedAt: null } };
+
 /** Membership is the only way into a workspace. An explicit id the user is not a member of is refused, never swapped. */
 export async function resolveContext(user: User, via: Ctx["via"], requested?: string, strict = false): Promise<Ctx> {
   const include = { workspace: { include: { owner: { select: { plan: true } } } } } as const;

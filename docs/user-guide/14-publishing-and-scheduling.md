@@ -23,7 +23,7 @@ Pictures in this guide show example records.
 2. Choose the **Platform** and **When**. On the web, times use the workspace's time zone. The phone app uses your phone's time.
 3. Write the **Post** and any **Hashtags**. The counter shows how much of the network's limit you have used, including link and hashtags.
 4. Under **How it goes out**, choose a reminder or an account.
-5. Optional: select **Add from media library** and choose an image. It gets a public link so that the network can fetch it. Anyone with that link can see it.
+5. Optional: select **Add from media library** and choose an image or an MP4 video. It gets a public link so that the network can fetch it. Anyone with that link can see it.
 6. Optional: open **Link, repeat, reminder and campaign** to add a title, link, repeat, early reminder or campaign.
 7. Fix anything shown in a yellow note, then select **Schedule**. Or select **Save as draft**.
 
@@ -68,7 +68,7 @@ On the web, open the post to see **Publishing history**. After a temporary fault
 
 ## Limits
 
-- Video is never published automatically.
+- Video is published automatically only on Instagram, Facebook Pages and Threads. The network may need a few minutes to process it.
 - One image per post. Carousels and stories are not published automatically.
 - A post goes to one network. Create one for each.
 - A published post cannot be edited in GrowAI.

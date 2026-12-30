@@ -48,7 +48,7 @@ Social account tokens, two-step keys and outgoing webhook secrets are encrypted 
 
 ### Uploads
 
-Up to 25 MB. The type is decided from the bytes, not the name; only JPEG, PNG, GIF, WebP, MP4 and PDF are accepted. Files are served with a sandboxing policy, PDFs as downloads, and only to members unless someone shares the file (`src/lib/storage.ts`, `src/lib/uploads.ts`). Files are not scanned for malware.
+Up to 25 MB. The type is decided from the bytes, not the name; only JPEG, PNG, GIF, WebP, MP4 and PDF are accepted. Files are served with a sandboxing policy, PDFs as downloads, and only to members unless someone shares the file (`src/lib/storage.ts`, `src/lib/uploads.ts`). One request carries at most 4 MB, a person may have five unfinished uploads, and unfinished parts are deleted after about an hour. Files are not scanned for malware.
 
 ### Calls to addresses customers choose
 
@@ -80,12 +80,21 @@ Sign-ins, security changes, billing, exports, deletions, staff actions and appli
 - Reminder texts never contain a post, name or task title.
 - There is no certificate pinning, app lock or check for rooted phones.
 
+### Suspended accounts
+
+Suspending a workspace's owner stops sign-in, publishing and automations, and takes the public pages, shared files, short links and incoming webhook addresses offline (`ACTIVE_WORKSPACE` in `src/lib/context.ts`).
+
+### Browser alerts
+
+Sent only to the push services of Google, Mozilla, Microsoft and Apple. They carry a title, encrypted for that browser. Signing out, a password change or a suspension ends them (`src/lib/push.ts`).
+
 ## Known limits
 
 | Limit | What it means |
 |---|---|
 | Sign-in limits can still be used up | Someone with many network addresses can reach 200 tries on one account and block it for 15 minutes |
-| Email addresses need not be verified | An account can be used before its address is confirmed |
+| Email addresses need not be verified | An account can be used before its address is confirmed. The real owner of the address takes it over with a password reset, which also removes two-step sign-in set up before |
+| Clients can read earlier versions of content | A client who may review an item can also open its history |
 | Inline scripts are allowed by the content policy | Next.js needs them without per-request rendering |
 | Visitor addresses are stored briefly | Rate limit rows contain the network address until the hourly clean-up |
 | Rate limits behind Render are untested | They trust Cloudflare's header. Do the check in [DEPLOYMENT.md](../DEPLOYMENT.md#3a-render) step 7 |

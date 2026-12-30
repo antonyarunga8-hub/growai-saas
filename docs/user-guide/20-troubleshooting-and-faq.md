@@ -57,7 +57,7 @@ More is in [Publishing and scheduling](14-publishing-and-scheduling.md).
 A new workspace has no records. A dash means that nothing was measured. GrowAI does not make up figures.
 
 **Does GrowAI post for me?**
-Only through a connected account, on networks that allow it, and never video. Otherwise it reminds you.
+Only through a connected account, on networks that allow it. Video goes out by itself only on Instagram, Facebook Pages and Threads. Otherwise it reminds you.
 
 **Does "Published" mean that it is really online?**
 It means the network confirmed it, or that a person marked it as published. GrowAI does not check posts that you mark yourself.

@@ -73,7 +73,7 @@ The other way round, reminders shown by the phone itself exist only in the phone
 ## Limits
 
 - The web app needs a connection. It does not work offline.
-- It sends no browser notifications. The number on the bell updates while a page is open.
+- Browser alerts are off until you [turn them on](16-notifications-and-preferences.md#turn-on-alerts-in-your-browser).
 - It is in English only.
 - You stay signed in for up to 30 days. Changing your password signs you out everywhere.
 

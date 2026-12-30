@@ -1,6 +1,7 @@
 import type { Job } from "@prisma/client";
 import { prisma, json } from "../prisma";
 import { sendEmail, type Email } from "../email";
+import { sendPush, type PushJob } from "../push";
 import { publishPost } from "../publishing";
 import { executeRun } from "../automation/runner";
 import { notifyUser, notifyWorkspace } from "../notify";
@@ -10,7 +11,7 @@ import { markAccountError, openAccount } from "../social/accounts";
 import { syncInbox } from "../inbox";
 import type { Platform } from "../platforms";
 import { utcDay } from "../dates";
-import type { JobType } from "./queue";
+import { PermanentError, type JobType } from "./queue";
 import { clearParts } from "../uploads";
 import { saveReport, type ReportType } from "../reports";
 
@@ -35,6 +36,7 @@ export const HANDLERS: Record<JobType, (payload: never, job: Job) => Promise<voi
   run_workflow: ({ runId }: { runId: string }, job) => executeRun(runId, last(job)),
   clear_upload: async ({ keys }: { keys: string[] }) => { await clearParts(keys); },
   email: async (payload: Email, job) => { await sendEmail({ ...payload, idempotencyKey: job.id }); },
+  push: (payload: PushJob) => sendPush(payload),
   generate_report: async (p: { workspaceId: string; type: ReportType }) => { await saveReport(p.workspaceId, p.type); },
   sync_inbox: ({ accountId }: { accountId: string }) => withAccount(accountId, syncInbox),
   post_reminder: async (p: { kind: "post" | "task" | "conversation"; id: string }) => {
@@ -63,7 +65,10 @@ export const HANDLERS: Record<JobType, (payload: never, job: Job) => Promise<voi
     if (adapter.postStats) {
       const posts = await prisma.scheduledPost.findMany({ where: { socialAccountId: account.id, status: "published", externalId: { not: null }, publishedAt: { gte: new Date(Date.now() - 30 * 86_400_000) } }, take: 50 });
       for (const post of posts) {
-        const stats = { ...(await adapter.postStats(ref, post.externalId!)), source: "api", measuredAt: new Date() };
+        // One post deleted on the platform must not stop the figures of the others.
+        const found = await adapter.postStats(ref, post.externalId!).catch((e) => { if (e instanceof PermanentError && !(e instanceof AuthError)) return null; throw e; });
+        if (!found) continue;
+        const stats = { ...found, source: "api", measuredAt: new Date() };
         await prisma.postMetric.upsert({ where: { postId: post.id }, create: { postId: post.id, ...stats }, update: stats });
       }
     }

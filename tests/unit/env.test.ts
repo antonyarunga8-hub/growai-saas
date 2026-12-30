@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
+import { appUrl } from "@/lib/email";
+import { ADAPTERS } from "@/lib/social/adapters";
 import { checkEnv, databaseUrl } from "@/lib/env";
 
 const good = {
@@ -6,6 +11,24 @@ const good = {
   NEXTAUTH_URL: "https://app.test", NEXT_PUBLIC_APP_URL: "https://app.test", NEXTAUTH_SECRET: "s", ENCRYPTION_KEY: Buffer.alloc(32, 1).toString("base64"),
 };
 const errors = (extra: Record<string, string | undefined>, complete = true) => checkEnv({ ...good, ...extra }, { complete }).errors;
+
+describe("the launch address", () => {
+  const address = "https://growai-app.onrender.com";
+  afterEach(() => vi.unstubAllEnvs());
+  it("is the only one in the Render setup, and passes the settings check", () => {
+    const yaml = readFileSync("render.yaml", "utf8");
+    expect([...yaml.matchAll(/value: (https?:\S+)/g)].map((m) => m[1])).toEqual([address, address]);
+    expect(errors({ NEXTAUTH_URL: address, NEXT_PUBLIC_APP_URL: address })).toEqual([]);
+  });
+  it("is used for links, redirects back from social networks and search engines", async () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_URL", address); vi.stubEnv("LINKEDIN_CLIENT_ID", "id"); vi.stubEnv("LINKEDIN_CLIENT_SECRET", "secret");
+    expect(appUrl("/reset?token=x")).toBe(`${address}/reset?token=x`);
+    expect(robots().sitemap).toBe(`${address}/sitemap.xml`);
+    expect(sitemap().every((p) => p.url.startsWith(address))).toBe(true);
+    const back = `${address}/api/v1/social/callback/linkedin`;
+    expect(new URL(ADAPTERS.LinkedIn.authorizeUrl({ state: "s", redirectUri: appUrl("/api/v1/social/callback/linkedin"), challenge: "" })).searchParams.get("redirect_uri")).toBe(back);
+  });
+});
 
 describe("settings check", () => {
   it("accepts a complete setup, and a build with nothing set", () => {

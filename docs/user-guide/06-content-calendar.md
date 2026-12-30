@@ -58,12 +58,12 @@ Result: they are used in Analytics. If a connected account supplies the figures,
 
 | Network | Automatic | Otherwise |
 | --- | --- | --- |
-| Facebook Pages, Threads | Text, or text with an image | Reminder |
-| Instagram (professional account) | Posts with an image | Reminder |
+| Facebook Pages, Threads | Text, or text with an image or a video | Reminder |
+| Instagram (professional account) | Posts with an image or a video | Reminder |
 | LinkedIn (personal profile), X, Reddit (own profile, title needed) | Text only | Reminder |
 | TikTok, YouTube | Never | Reminder |
 
-Video is always a reminder.
+On every other network, video is a reminder.
 
 ## On the phone
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { publicRoute } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
+import { ACTIVE_WORKSPACE } from "@/lib/context";
 import { ApiError, notFound } from "@/lib/errors";
 import { captureLead, isBot, referrerHost, visitorHash } from "@/lib/public-pages";
 import { emitEvent } from "@/lib/automation/events";
@@ -17,8 +18,8 @@ const body = z.discriminatedUnion("type", [
 ]);
 
 async function resolvePage(surface: string, slug: string) {
-  if (surface === "bio") { const p = await prisma.bioPage.findUnique({ where: { username: slug } }); return p?.published ? { workspaceId: p.workspaceId, id: p.id, leads: p.leadCapture, products: p.showProducts } : null; }
-  if (surface === "landing") { const p = await prisma.landingPage.findUnique({ where: { slug } }); return p?.published ? { workspaceId: p.workspaceId, id: p.id, leads: p.leadCapture, products: false, campaignId: p.campaignId } : null; }
+  if (surface === "bio") { const p = await prisma.bioPage.findUnique({ where: { username: slug, workspace: ACTIVE_WORKSPACE } }); return p?.published ? { workspaceId: p.workspaceId, id: p.id, leads: p.leadCapture, products: p.showProducts } : null; }
+  if (surface === "landing") { const p = await prisma.landingPage.findUnique({ where: { slug, workspace: ACTIVE_WORKSPACE } }); return p?.published ? { workspaceId: p.workspaceId, id: p.id, leads: p.leadCapture, products: false, campaignId: p.campaignId } : null; }
   return null;
 }
 export const POST = publicRoute({ body, rate: [120, 60] }, async ({ req, params, body }) => {

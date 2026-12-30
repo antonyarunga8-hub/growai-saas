@@ -9,7 +9,7 @@ export class AuthError extends PermanentError {}
 export interface Tokens { accessToken: string; refreshToken?: string; expiresIn?: number; scopes?: string[] }
 export interface ConnectedProfile extends Tokens { externalId: string; handle: string; displayName?: string; avatarUrl?: string; meta?: Record<string, unknown> }
 export interface AccountRef { externalId: string; handle: string; accessToken: string; meta: Record<string, unknown> }
-export interface OutgoingPost { text: string; title?: string | null; mediaUrl?: string | null; linkUrl?: string | null }
+export interface OutgoingPost { text: string; title?: string | null; mediaUrl?: string | null; /** mediaUrl is a video, not an image. */ video?: boolean; linkUrl?: string | null }
 export interface Published { externalId: string; url?: string }
 export interface Metrics { followers?: number; reach?: number; impressions?: number; engagements?: number; watchMinutes?: number }
 export interface PostStats { reach?: number; impressions?: number; likes?: number; comments?: number; shares?: number }
@@ -72,6 +72,18 @@ async function call(url: string, { method, token, headers, form, json, commits }
 const oauthTokens = (d: Json): Tokens => ({ accessToken: d.access_token, refreshToken: d.refresh_token, expiresIn: d.expires_in, scopes: d.scope ? String(d.scope).split(/[ ,]+/) : undefined });
 const seg = encodeURIComponent;
 
+/** Meta fetches and converts media before it can be posted. Nothing is public yet, so waiting and starting again are both safe. */
+async function untilReady(url: string, field: "status" | "status_code", token: string, platform: string, video?: boolean) {
+  const [tries, pause] = video ? [18, 15_000] : [10, 2000]; // up to 4.5 minutes for a video, inside the ten a job may take
+  for (let i = 0; ; i++) {
+    const { data } = await call(`${url}?fields=${field}`, { token });
+    if (data[field] === "FINISHED") return;
+    if (data[field] === "ERROR" || data[field] === "EXPIRED") throw new PermanentError(`${platform} could not process the ${video ? "video. Use an MP4 (H.264, AAC sound) of 3 seconds or more" : "image. Use a JPEG"} at a public link.`);
+    if (i >= tries) throw new Error(`${platform} is still processing the ${video ? "video" : "image"}`);
+    await new Promise((r) => setTimeout(r, pause));
+  }
+}
+
 // ── Meta (Facebook Pages and Instagram share one sign-in) ──
 const META_SCOPES: Record<"Facebook" | "Instagram", string> = {
   Facebook: "pages_show_list,pages_manage_posts,pages_read_engagement,pages_read_user_content,pages_manage_engagement",
@@ -97,7 +109,9 @@ function meta(kind: "Facebook" | "Instagram"): Pick<Adapter, "authorizeUrl" | "e
 const facebook: Adapter = {
   ...meta("Facebook"),
   async publish(a, p) {
-    const { data } = p.mediaUrl
+    const { data } = p.video
+      ? await call(`${GRAPH()}/${seg(a.externalId)}/videos`, { token: a.accessToken, commits: true, json: { file_url: p.mediaUrl, description: p.text } })
+      : p.mediaUrl
       ? await call(`${GRAPH()}/${seg(a.externalId)}/photos`, { token: a.accessToken, commits: true, json: { url: p.mediaUrl, caption: p.text } })
       : await call(`${GRAPH()}/${seg(a.externalId)}/feed`, { token: a.accessToken, commits: true, json: { message: p.text, ...(p.linkUrl && { link: p.linkUrl }) } });
     const id = data.post_id ?? data.id;
@@ -118,14 +132,8 @@ const facebook: Adapter = {
 const instagram: Adapter = {
   ...meta("Instagram"),
   async publish(a, p) {
-    const container = (await call(`${GRAPH()}/${seg(a.externalId)}/media`, { token: a.accessToken, json: { image_url: p.mediaUrl, caption: p.text } })).data.id;
-    for (let i = 0; ; i++) {
-      const { data } = await call(`${GRAPH()}/${seg(container)}?fields=status_code`, { token: a.accessToken });
-      if (data.status_code === "FINISHED") break;
-      if (data.status_code === "ERROR" || data.status_code === "EXPIRED") throw new PermanentError("Instagram could not process the image. Use a JPEG at a public link.");
-      if (i >= 10) throw new Error("Instagram is still processing the image");
-      await new Promise((r) => setTimeout(r, 2000));
-    }
+    const container = (await call(`${GRAPH()}/${seg(a.externalId)}/media`, { token: a.accessToken, json: { ...(p.video ? { media_type: "REELS", video_url: p.mediaUrl } : { image_url: p.mediaUrl }), caption: p.text } })).data.id;
+    await untilReady(`${GRAPH()}/${seg(container)}`, "status_code", a.accessToken, "Instagram", p.video);
     const { data } = await call(`${GRAPH()}/${seg(a.externalId)}/media_publish`, { token: a.accessToken, commits: true, json: { creation_id: container } });
     // The post is live already; failing to read its link must not look like a failed publish.
     const link = await call(`${GRAPH()}/${seg(data.id)}?fields=permalink`, { token: a.accessToken }).catch(() => null);
@@ -198,7 +206,8 @@ const threads: Adapter = {
     return { ...t, refreshToken: t.accessToken };
   },
   async publish(a, p) {
-    const container = (await call(`${THREADS}/v1.0/me/threads`, { token: a.accessToken, form: { media_type: p.mediaUrl ? "IMAGE" : "TEXT", text: p.text, ...(p.mediaUrl && { image_url: p.mediaUrl }) } })).data.id;
+    const container = (await call(`${THREADS}/v1.0/me/threads`, { token: a.accessToken, form: { media_type: p.video ? "VIDEO" : p.mediaUrl ? "IMAGE" : "TEXT", text: p.text, ...(p.mediaUrl && { [p.video ? "video_url" : "image_url"]: p.mediaUrl }) } })).data.id;
+    if (p.video) await untilReady(`${THREADS}/v1.0/${seg(container)}`, "status", a.accessToken, "Threads", true);
     const { data } = await call(`${THREADS}/v1.0/me/threads_publish`, { token: a.accessToken, commits: true, form: { creation_id: container } });
     const link = await call(`${THREADS}/v1.0/${seg(data.id)}?fields=permalink`, { token: a.accessToken }).catch(() => null);
     return { externalId: data.id, url: link?.data.permalink };

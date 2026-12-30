@@ -39,7 +39,7 @@ async function duePost(actor: Actor, body: object) {
   await prisma.scheduledPost.update({ where: { id: res.data.id }, data: { scheduledAt: new Date(Date.now() - 1000) } });
   return res.data.id as string;
 }
-const connected = (actor: Actor, platform: "LinkedIn" | "X" | "Facebook" = "LinkedIn", extra = {}) => saveAccount(actor.workspace.id, platform, { externalId: "me", handle: "me", accessToken: "secret-token", ...extra });
+const connected = (actor: Actor, platform: "LinkedIn" | "X" | "Facebook" | "Instagram" | "Threads" = "LinkedIn", extra = {}) => saveAccount(actor.workspace.id, platform, { externalId: "me", handle: "me", accessToken: "secret-token", ...extra });
 const status = (id: string) => prisma.scheduledPost.findUniqueOrThrow({ where: { id }, include: { results: true } });
 
 describe("publishing", () => {
@@ -80,6 +80,36 @@ describe("publishing", () => {
     expect((await call(post.POST, "POST", { as: u, params: { id }, body: { action: "retry" } })).status).toBe(200);
     await drain("a");
     expect((await status(id)).status).toBe("published");
+  });
+  it("sends a video as a video, and a person posts it where that is not possible", async () => {
+    const key = `video${Date.now()}`;
+    await prisma.mediaAsset.create({ data: { workspaceId: u.workspace.id, name: "clip.mp4", kind: "video", mimeType: "video/mp4", sizeBytes: 1, storageKey: key, publicKey: key } });
+    // Without the ending, as an older phone app sends it.
+    const mediaUrl = `http://localhost:3000/m/${key}`, sent: Record<string, unknown>[] = [];
+    let state = "FINISHED";
+    mockFetch((url, init) => {
+      if (init?.method === "POST") sent.push({ url, ...(String(init.body).startsWith("{") ? JSON.parse(String(init.body)) : Object.fromEntries(new URLSearchParams(String(init.body)))) });
+      return json({ id: "c1", status: state, status_code: state, permalink: "https://post.test/1" });
+    });
+    const go = async (platform: "Instagram" | "Facebook" | "Threads") => {
+      sent.length = 0;
+      const id = await duePost(u, { platform, mode: "auto", mediaUrl, socialAccountId: (await connected(u, platform)).id });
+      await tick(); await drain("a");
+      return status(id);
+    };
+    expect(await go("Instagram")).toMatchObject({ status: "published", mediaUrl: `${mediaUrl}.mp4` });
+    expect(sent[0]).toMatchObject({ media_type: "REELS", video_url: `${mediaUrl}.mp4` });
+    expect(sent[0]).not.toHaveProperty("image_url");
+    expect((await go("Facebook")).status).toBe("published");
+    expect(sent[0]).toMatchObject({ file_url: `${mediaUrl}.mp4`, description: "Hello (world)" });
+    expect(String(sent[0].url)).toMatch(/\/me\/videos$/);
+    expect((await go("Threads")).status).toBe("published");
+    expect(sent[0]).toMatchObject({ media_type: "VIDEO", video_url: `${mediaUrl}.mp4` });
+    state = "ERROR";
+    expect(await go("Instagram")).toMatchObject({ status: "failed", lastError: expect.stringContaining("could not process the video") });
+    expect(sent).toHaveLength(1); // prepared, never made public
+    const refused = await call(posts.POST, "POST", { as: u, body: { content: "x", platform: "LinkedIn", scheduledAt: inHours(1), mode: "auto", mediaUrl, socialAccountId: (await connected(u)).id } });
+    expect(refused).toMatchObject({ status: 400, data: { code: "invalid_post" } });
   });
   it("asks a person to check when a worker died mid-publish", async () => {
     const acc = await connected(u);

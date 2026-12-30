@@ -4,7 +4,7 @@ import { appUrl } from "./email";
 
 export const NOTIFICATION_CATEGORIES = ["publishing", "campaign", "crm", "billing", "security", "automation", "system"] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
-type Preferences = Partial<Record<NotificationCategory, { inApp?: boolean; email?: boolean }>>;
+type Preferences = Partial<Record<NotificationCategory, { inApp?: boolean; email?: boolean; push?: boolean }>>;
 
 /** Email defaults on only where missing the message has a real cost. */
 export const DEFAULT_EMAIL: Record<NotificationCategory, boolean> = {
@@ -18,7 +18,7 @@ export interface NotificationInput {
 }
 
 export async function notifyUser(userId: string, n: NotificationInput, db: Db = prisma) {
-  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, notificationPreferences: true } });
+  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, notificationPreferences: true, pushSubscriptions: { select: { id: true } } } });
   if (!user) return;
   const pref = (user.notificationPreferences as Preferences)[n.category] ?? {};
   // Security notices cannot be silenced: they are how a user learns of a takeover.
@@ -32,6 +32,8 @@ export async function notifyUser(userId: string, n: NotificationInput, db: Db = 
       action: n.href ? { label: "Open GrowAI", url: appUrl(n.href) } : undefined,
     }, { dedupeKey: n.key ? `email:${userId}:${n.key}` : undefined }, db);
   }
+  // Turning alerts on in a browser is the choice to get them, so a category is on until it is switched off.
+  if (locked || pref.push !== false) for (const s of user.pushSubscriptions) await enqueue("push", { subscriptionId: s.id, title: n.title, href: n.href }, { maxAttempts: 3, dedupeKey: n.key ? `push:${s.id}:${n.key}` : undefined }, db);
 }
 
 /** Notifies everyone who can act on workspace events (not viewers or clients). */

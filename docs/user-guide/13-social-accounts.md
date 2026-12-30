@@ -16,24 +16,24 @@ Pictures in this guide show example records. No network is set up on the server 
 
 ## What each network allows
 
-"Automatic" means GrowAI can publish through a connected account. "Reminder" means it tells you when it is time, and you post by hand. Video is always a reminder.
+"Automatic" means GrowAI can publish through a connected account. "Reminder" means it tells you when it is time, and you post by hand.
 
-| Network | Text | Image | Figures collected | Comments in the inbox |
-|---|---|---|---|---|
-| Instagram | Reminder | Automatic | Followers, post results | Yes |
-| Facebook | Automatic | Automatic | Followers, post results | Yes |
-| Threads | Automatic | Automatic | Followers | No |
-| LinkedIn | Automatic | Reminder | None | No |
-| X | Automatic | Reminder | Followers, post results | No |
-| Reddit | Automatic | Reminder | None | No |
-| YouTube | Reminder | Reminder | Followers, watch time | Yes |
-| TikTok | Reminder | Reminder | Followers | No |
+| Network | Text | Image | Video | Figures collected | Comments in the inbox |
+|---|---|---|---|---|---|
+| Instagram | Reminder | Automatic | Automatic, as a reel | Followers, post results | Yes |
+| Facebook | Automatic | Automatic | Automatic | Followers, post results | Yes |
+| Threads | Automatic | Automatic | Automatic | Followers | No |
+| LinkedIn | Automatic | Reminder | Reminder | None | No |
+| X | Automatic | Reminder | Reminder | Followers, post results | No |
+| Reddit | Automatic | Reminder | Reminder | None | No |
+| YouTube | Reminder | Reminder | Reminder | Followers, watch time | Yes |
+| TikTok | Reminder | Reminder | Reminder | Followers | No |
 
 ## What each network needs first
 
 | Network | Conditions | Server settings |
 |---|---|---|
-| Instagram | Professional account linked to a Facebook Page. Meta App Review for public use. An image at a public link for every automatic post | `META_APP_ID`, `META_APP_SECRET` |
+| Instagram | Professional account linked to a Facebook Page. Meta App Review for public use. An image or video at a public link for every automatic post | `META_APP_ID`, `META_APP_SECRET` |
 | Facebook | A Page, not a personal profile. Meta App Review for public use | Same as Instagram |
 | Threads | A Threads app from Meta, with App Review for public use | `THREADS_APP_ID`, `THREADS_APP_SECRET` |
 | LinkedIn | "Share on LinkedIn" access. Posts go to your personal profile, not a company page | `LINKEDIN_CLIENT_ID`, `LINKEDIN_CLIENT_SECRET` |

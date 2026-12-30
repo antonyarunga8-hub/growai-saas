@@ -8,6 +8,7 @@ import { csvCell } from "@/lib/resources/engine";
 import { resourceSchema } from "@/lib/resources/schema";
 import { RESOURCES } from "@/lib/resources/definitions";
 import { validatePost } from "@/lib/social/capabilities";
+import { safeNext } from "@/lib/safe-next";
 import { fill, matches } from "@/lib/automation/definitions";
 import { finalizeOutput, TOOLS, toolInputSchema } from "@/lib/ai/tools";
 import { costMicros } from "@/lib/ai/provider";
@@ -108,6 +109,9 @@ describe("social validation", () => {
     expect(validatePost({ platform: "Instagram", content: "x", mode: "auto" }).length).toBeGreaterThan(0);
     expect(validatePost({ platform: "TikTok", content: "x", mode: "auto" }).length).toBeGreaterThan(0);
     expect(validatePost({ platform: "TikTok", content: "x", mode: "reminder" })).toEqual([]);
+    const video = { content: "x", mode: "auto", mediaUrl: "https://app.test/m/key.mp4" };
+    for (const platform of ["Instagram", "Facebook", "Threads"] as const) expect(validatePost({ ...video, platform })).toEqual([]);
+    for (const platform of ["LinkedIn", "X", "YouTube", "TikTok", "Reddit"] as const) expect(validatePost({ ...video, platform, title: "t" }).join()).toContain("video posts cannot be published automatically");
   });
 });
 describe("automation", () => {
@@ -136,3 +140,10 @@ describe("AI tools", () => {
 it("extracts topic words", () => expect(topicWords("How to Meal Prep for the Week 2026")).toEqual(["meal", "prep", "week"]));
 it("picks readable text on accents", () => { expect(onAccent("#ffff00")).toBe("#000000"); expect(onAccent("#4c1d95")).toBe("#ffffff"); });
 it("gives lessons unique ids", () => { const ids = COURSES.flatMap((c) => c.lessons.map((l) => l.id)); expect(new Set(ids).size).toBe(ids.length); });
+
+describe("where sign-in leads", () => {
+  it("is always a path on this site", () => {
+    for (const ok of ["/dashboard/crm?view=leads#top", "/invite?token=a/b"]) expect(safeNext(ok)).toBe(ok);
+    for (const bad of [null, "", "https://evil.test", "//evil.test", "/\\evil.test", "/\t/evil.test", "/\n/evil.test", "/\r\\evil.test", "/.//evil.test", "/a/..//evil.test", "javascript:alert(1)"]) expect(safeNext(bad), JSON.stringify(bad)).toBe("/dashboard");
+  });
+});

@@ -71,7 +71,7 @@ class PostScreen extends StatelessWidget {
           final metric = p['metric'] as Json?;
           final text = [p['content'], p['linkUrl'], p['hashtags']].whereType<String>().join('\n\n');
           Future<void> act(String action, {Json extra = const {}, String? done}) async {
-            if (await attempt(context, () => session.api.post('posts/$id', {'action': action, ...extra}), done: done) != null) await reload();
+            if (await attempt(context, () => session.api.post('posts/$id', {'action': action, ...extra}), done: done) != null || action == 'approve') await reload(); // also when somebody changed it meanwhile
           }
 
           return [
@@ -81,7 +81,7 @@ class PostScreen extends StatelessWidget {
             Panel(title: p['title'] as String?, children: [SelectableText(text)]),
             Wrap(spacing: 8, runSpacing: 8, children: [
               if (status == 'pending_approval' && approve) ...[
-                FilledButton(onPressed: () => act('approve', done: 'Approved'), child: const Text('Approve')),
+                FilledButton(onPressed: () => act('approve', extra: {'seen': p['updatedAt']}, done: 'Approved'), child: const Text('Approve')),
                 OutlinedButton(
                   onPressed: () async {
                     final note = await askText(context, 'What should change?', action: 'Send back');
@@ -138,22 +138,22 @@ class MediaChooser extends StatelessWidget {
   Widget build(BuildContext context) {
     final api = SessionScope.of(context).api;
     return LoadedPage(
-      title: 'Choose an image',
-      path: 'media?limit=60&kind=image',
+      title: 'Choose an image or a video',
+      path: 'media?limit=60&kind=image,video',
       children: (context, data, _) {
         final items = ((data as Json)['items'] as List).cast<Json>();
         return [
           const Muted('The one you choose gets a public link: anyone with the link can see it.'),
           const SizedBox(height: 12),
-          if (items.isEmpty) const EmptyNote('No images yet', body: 'Upload one under More, Media.'),
+          if (items.isEmpty) const EmptyNote('Nothing here yet', body: 'Upload one under More, Media.'),
           for (final a in items)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: ExcludeSemantics(child: Image.network('${api.uri('media/${a['id']}')}', headers: api.headers, width: 56, height: 56, fit: BoxFit.cover, cacheHeight: 168, errorBuilder: (_, __, ___) => const SizedBox(width: 56, child: Icon(Icons.image_not_supported_outlined)))),
+              leading: ExcludeSemantics(child: a['kind'] == 'video' ? const SizedBox(width: 56, child: Icon(Icons.movie_outlined)) : Image.network('${api.uri('media/${a['id']}')}', headers: api.headers, width: 56, height: 56, fit: BoxFit.cover, cacheHeight: 168, errorBuilder: (_, __, ___) => const SizedBox(width: 56, child: Icon(Icons.image_not_supported_outlined)))),
               title: Text(a['name'] as String),
               onTap: () async {
                 final open = a['publicKey'] != null ? a : await attempt(context, () => api.send('PATCH', 'media/${a['id']}', body: {'public': true}));
-                if (open is Map && context.mounted) Navigator.pop(context, '${api.baseUrl}/m/${open['publicKey']}');
+                if (open is Map && context.mounted) Navigator.pop(context, '${api.baseUrl}/m/${open['publicKey']}${a['kind'] == 'video' ? '.mp4' : ''}');
               },
             ),
         ];
@@ -290,7 +290,7 @@ class _PostEditorState extends State<PostEditor> {
           gap,
           TextField(controller: _link, keyboardType: TextInputType.url, decoration: const InputDecoration(labelText: 'Link')),
           gap,
-          TextField(controller: _media, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: cap['requiresImage'] == true ? 'Image link *' : 'Image link')),
+          TextField(controller: _media, keyboardType: TextInputType.url, decoration: InputDecoration(labelText: cap['requiresImage'] == true ? 'Image or video link *' : 'Image or video link')),
           Align(alignment: Alignment.centerLeft, child: TextButton.icon(icon: const Icon(Icons.photo_library_outlined), label: const Text('Choose from Media'), onPressed: _pickMedia)),
           gap,
           if (widget.post == null) ...[Choice(label: 'Repeat', value: _repeat, options: const {'': 'Does not repeat', 'daily': 'Every day', 'weekly': 'Every week', 'monthly': 'Every month'}, onChanged: (v) => setState(() => _repeat = v)), gap],

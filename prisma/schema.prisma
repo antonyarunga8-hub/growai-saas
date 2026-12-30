@@ -70,26 +70,27 @@ model User {
   timezone                String       @default("UTC")
   notificationPreferences Json         @default("{}")
 
-  accounts        Account[]
-  sessions        Session[]
-  captions        Caption[]
-  ideas           Idea[]
-  growthPlans     GrowthPlan[]
-  scheduledPosts  ScheduledPost[]
-  replyTemplates  ReplyTemplate[]
-  bioPages        BioPage[]
-  memberships     Membership[]
-  ownedWorkspaces Workspace[]        @relation("WorkspaceOwner")
-  apiTokens       ApiToken[]
-  notifications   Notification[]
-  generations     Generation[]
-  aiUsage         AiUsage[]
-  assignedTasks   Task[]             @relation("TaskAssignee")
-  lessonProgress  LessonProgress[]
-  tutorials       TutorialProgress[]
-  assignedBriefs  ContentBrief[]     @relation("BriefAssignee")
-  tickets         SupportTicket[]
-  payments        Payment[]
+  accounts          Account[]
+  sessions          Session[]
+  captions          Caption[]
+  ideas             Idea[]
+  growthPlans       GrowthPlan[]
+  scheduledPosts    ScheduledPost[]
+  replyTemplates    ReplyTemplate[]
+  bioPages          BioPage[]
+  memberships       Membership[]
+  ownedWorkspaces   Workspace[]        @relation("WorkspaceOwner")
+  apiTokens         ApiToken[]
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
+  generations       Generation[]
+  aiUsage           AiUsage[]
+  assignedTasks     Task[]             @relation("TaskAssignee")
+  lessonProgress    LessonProgress[]
+  tutorials         TutorialProgress[]
+  assignedBriefs    ContentBrief[]     @relation("BriefAssignee")
+  tickets           SupportTicket[]
+  payments          Payment[]
 }
 
 model VerificationToken {
@@ -1117,6 +1118,21 @@ model Notification {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt, createdAt])
+}
+
+/// One browser that shows alerts for this person, even when GrowAI is closed.
+model PushSubscription {
+  id             String   @id @default(cuid())
+  userId         String
+  endpoint       String   @unique
+  p256dh         String
+  auth           String
+  /// The sign-in it belongs to. Ends with it: see User.sessionVersion.
+  sessionVersion Int
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model LessonProgress {
