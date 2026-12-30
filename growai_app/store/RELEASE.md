@@ -25,7 +25,7 @@ Store rules were looked up on 29 December 2026. They change often, so open each 
 | Rule | What the app does |
 |---|---|
 | Play and Apple limit links to outside payment ([Play](https://support.google.com/googleplay/android-developer/answer/9858738), [Apple 3.1.3(f)](https://developer.apple.com/app-store/review/guidelines/)) † | No billing screen, no link to it, and limit messages say nothing about upgrading |
-| Play needs a deletion page that works without the app ([rule](https://support.google.com/googleplay/android-developer/answer/13327111)) | `https://<your-domain>/delete-account` |
+| Play needs a deletion page that works without the app ([rule](https://support.google.com/googleplay/android-developer/answer/13327111)) | `https://growai-app.onrender.com/delete-account` |
 | Apple 5.1.2(i): permission before personal data goes to outside AI ([news](https://developer.apple.com/news/?id=ey6d8onl)) † | The app names OpenAI and asks once, before the first AI request |
 | Play: report AI results from inside the app ([policy](https://support.google.com/googleplay/android-developer/answer/13985936)) | **Report** under Studio results and AI team work opens a support ticket |
 

@@ -1,6 +1,6 @@
 # Hosting decision
 
-Status: **Render chosen** on 29 December 2026; the production domain is still open. Prices and terms were read from the providers' own pages on 29 December 2026, in US dollars, before tax. Nothing has been bought, upgraded or deployed.
+Status: **Render chosen** on 29 December 2026. The first launch uses the free address `https://growai-app.onrender.com`, chosen on 30 December. The address is free; the hosting is not. Prices and terms were read from the providers' own pages on 29 December 2026, in US dollars, before tax. Nothing has been bought, upgraded or deployed.
 
 **Choice: Render**, with one web service, one worker and one database. GrowAI needs a process that publishes posts on time, and Render runs it as it is, from the Dockerfile this repository already has, at a predictable price. Vercel Pro is the runner-up.
 
@@ -22,7 +22,7 @@ Status: **Render chosen** on 29 December 2026; the production domain is still op
 | Working release | None | Static upload of 16 November, without an API |
 | Can it run GrowAI today? | No: invalid `NEXTAUTH_URL`, missing settings, and a plan that excludes commercial use | No: Spark cannot run a server |
 
-**No production domain has been confirmed.** The project mentioned `growai.app`, but that address redirects to a domain sales page, so it does not appear to belong to GrowAI. It has been removed from the legal pages.
+**No domain of its own yet.** The first launch uses `https://growai-app.onrender.com`. On 30 December nothing answered there, but the name is only secured when the service is created. The project mentioned `growai.app`, but that address redirects to a domain sales page, so it does not appear to belong to GrowAI. It has been removed from the legal pages.
 
 ## Can Firebase run the whole product?
 

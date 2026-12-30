@@ -52,7 +52,7 @@ Every module here stores its records in PostgreSQL through migrations, checks th
 | Plans and billing | Blocked by external dependency | Webhook signature, repeated and late events | Stripe account, prices and a test purchase | Removed on purpose |
 | Administration | Complete and verified | Users, switches, announcements, retry, audit | No automatic alerts | Web only |
 | Legal pages, export, deletion | Implemented but not fully verified | Export without secrets, deletion | No lawyer has read the texts | Yes |
-| Hosting on Render | Blocked by external dependency | Blueprint checked; images started and tried in CI | Account, payment, domain, approval | |
+| Hosting on Render | Blocked by external dependency | Blueprint checked; images started and tried in CI | Account, payment, approval. The address is chosen | |
 
 ## What this does not do
 

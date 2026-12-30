@@ -77,10 +77,10 @@ GOOD TO KNOW
 | Audience | 18 and over |
 | Ads | None |
 | Price | Free to download. Read about [in-app purchases](RELEASE.md#open-points-before-submission) first |
-| Support address | `https://<your-domain>/<support page>`, to be chosen |
+| Support address | `https://growai-app.onrender.com/<support page>`, to be chosen |
 | Support email | `<support mailbox>`, to be chosen |
-| Privacy notice | `https://<your-domain>/privacy` |
-| Account deletion page (Play) | `https://<your-domain>/delete-account` |
+| Privacy notice | `https://growai-app.onrender.com/privacy` |
+| Account deletion page (Play) | `https://growai-app.onrender.com/delete-account` |
 | Icon, feature graphic | `play-icon.png`, `play-feature.png` |
 | Screenshots | To be taken from the released version |
 

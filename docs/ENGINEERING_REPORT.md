@@ -108,7 +108,7 @@ Every route declares its role and is checked against membership; records of anot
 
 1. Take the old Firebase upload offline or replace it.
 2. Follow the [phone release guide](../growai_app/store/RELEASE.md), starting with its open points, and try the app on real phones.
-3. Confirm the production domain, then set up Render with `DEPLOYMENT.md` section 3a. Back up any existing production database before migrating it.
+3. Approve the cost, then set up Render with `DEPLOYMENT.md` section 3a. Back up any existing production database before migrating it.
 4. Create secrets and provider accounts, following `DEPLOYMENT.md`, and check each with a test account.
 5. Start the Meta, Google and TikTok reviews early: they take the longest and need a live privacy page.
 6. Have the legal pages reviewed, and set `NEXT_PUBLIC_SUPPORT_EMAIL` to a mailbox you receive mail at. The earlier `growai.app` addresses were removed because that domain is listed for sale.
