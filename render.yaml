@@ -1,0 +1,65 @@
+# GrowAI on Render: web app, worker and database. See DEPLOYMENT.md, section 3a.
+# Creating this blueprint starts paid services.
+previews:
+  generation: "off" # no pull request copies, so nothing can reach this database by accident
+
+databases:
+  - name: growai-db
+    region: frankfurt
+    plan: 0.5c-1g
+    diskSizeGB: 5
+    postgresMajorVersion: "17"
+    ipAllowList: [] # private network only
+
+envVarGroups:
+  # Add provider keys (storage, AI, email, payments) to this group in the dashboard, never here.
+  - name: growai-settings
+    envVars:
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: ENCRYPTION_KEY # copy it somewhere safe: losing it disconnects every social account
+        generateValue: true
+      - key: CLIENT_IP_HEADER # set by Cloudflare, which carries all public traffic to Render
+        value: cf-connecting-ip
+
+services:
+  - type: web
+    name: growai-app
+    runtime: docker
+    region: frankfurt
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/health # waits for the worker to finish migrating the database
+    envVars:
+      - fromGroup: growai-settings
+      # The public address. When a domain is chosen, change both and deploy again.
+      - key: NEXT_PUBLIC_APP_URL
+        value: https://growai-app.onrender.com
+      - key: NEXTAUTH_URL
+        value: https://growai-app.onrender.com
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        fromDatabase: { name: growai-db, property: connectionString }
+      - key: DIRECT_URL
+        fromDatabase: { name: growai-db, property: connectionString }
+
+  - type: worker
+    name: growai-worker
+    runtime: docker
+    dockerfilePath: ./Dockerfile.worker
+    region: frankfurt
+    plan: 0.5c-512mb
+    autoDeployTrigger: "off"
+    preDeployCommand: npm run release
+    maxShutdownDelaySeconds: 120
+    envVars:
+      - fromGroup: growai-settings
+      - key: NEXT_PUBLIC_APP_URL
+        fromService: { type: web, name: growai-app, envVarKey: NEXT_PUBLIC_APP_URL }
+      - key: NEXTAUTH_URL
+        fromService: { type: web, name: growai-app, envVarKey: NEXTAUTH_URL }
+      - key: DATABASE_URL
+        fromDatabase: { name: growai-db, property: connectionString }
+      - key: DIRECT_URL
+        fromDatabase: { name: growai-db, property: connectionString }

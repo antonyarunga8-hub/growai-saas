@@ -1,34 +1,27 @@
-import { prisma } from "@/lib/prisma";
+import { cache } from "react";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Zap } from "lucide-react";
-import Link from "next/link";
-export async function generateMetadata({ params }: { params: { username: string } }) {
-  const bio = await prisma.bioPage.findUnique({ where: { username: params.username } });
-  if (!bio) return { title: "Not found" };
-  return { title: `${bio.name || bio.username} | GrowAI`, description: bio.bio || `Check out ${bio.username}'s links` };
+import { prisma } from "@/lib/prisma";
+import { ACTIVE_WORKSPACE } from "@/lib/context";
+import { PLAN_LIMITS } from "@/lib/plans";
+import { BioRender } from "@/components/bio-render";
+import { TrackView } from "@/components/public-forms";
+
+type Props = { params: Promise<{ username: string }> };
+const load = cache(async (username: string) => {
+  const p = await prisma.bioPage.findUnique({ where: { username, workspace: ACTIVE_WORKSPACE }, include: { links: { orderBy: { order: "asc" } }, workspace: { select: { id: true, currency: true, owner: { select: { plan: true } } } } } });
+  return p?.published ? p : null;
+});
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await load((await params).username);
+  if (!p) return { title: "Page not found" };
+  const title = p.name || p.username, description = p.bio || `Links from ${title}`;
+  return { title: { absolute: title }, description, openGraph: { title, description, ...(p.avatar && { images: [p.avatar] }) } };
 }
-export default async function PublicBioPage({ params }: { params: { username: string } }) {
-  const bio = await prisma.bioPage.findUnique({ where: { username: params.username }, include: { links: { orderBy: { order: "asc" } } } });
-  if (!bio) notFound();
-  return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-start pt-16 px-4">
-      <div className="w-full max-w-sm">
-        <div className="text-center mb-8">
-          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center text-2xl font-bold text-white mx-auto mb-4">{(bio.name || bio.username)[0].toUpperCase()}</div>
-          <h1 className="text-xl font-bold text-white">{bio.name || bio.username}</h1>
-          {bio.bio && <p className="text-zinc-400 text-sm mt-2 leading-relaxed">{bio.bio}</p>}
-        </div>
-        <div className="space-y-3">
-          {bio.links.map((link) => (
-            <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 w-full bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 rounded-xl px-5 py-4 transition-all group">
-              {link.emoji && <span className="text-xl">{link.emoji}</span>}
-              <span className="flex-1 text-white font-medium text-sm">{link.title}</span>
-              <span className="text-zinc-500 group-hover:text-zinc-300 transition-colors">↗</span>
-            </a>
-          ))}
-        </div>
-        <div className="text-center mt-10"><Link href="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-600 hover:text-zinc-400 transition-colors"><Zap size={12} />Powered by GrowAI</Link></div>
-      </div>
-    </div>
-  );
+export default async function BioPage({ params }: Props) {
+  const p = await load((await params).username);
+  if (!p) notFound();
+  const products = p.showProducts ? await prisma.product.findMany({ where: { workspaceId: p.workspaceId, published: true }, orderBy: { createdAt: "asc" }, take: 50 }) : [];
+  const price = (cents: number) => new Intl.NumberFormat("en", { style: "currency", currency: p.workspace.currency }).format(cents / 100);
+  return <main><TrackView surface="bio" slug={p.username} /><BioRender data={{ username: p.username, name: p.name, bio: p.bio, avatar: p.avatar, theme: p.theme, accent: p.accent, leadCapture: p.leadCapture, leadPrompt: p.leadPrompt, links: p.links.map(({ id, title, url, emoji }) => ({ id, title, url, emoji })), branded: !PLAN_LIMITS[p.workspace.owner.plan].whiteLabel, products: products.map((x) => ({ id: x.id, name: x.name, description: x.description, price: price(x.priceCents), imageUrl: x.imageUrl, checkoutUrl: x.checkoutUrl })) }} /></main>;
 }

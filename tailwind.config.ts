@@ -1,20 +1,20 @@
 import type { Config } from "tailwindcss";
+
+const v = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
+const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+/** The zinc scale and the light accent steps are variables, so every component follows the theme. */
 const config: Config = {
-  content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-  ],
-  theme: { extend: {} },
-  safelist: [
-    "bg-violet-600/20","text-violet-400",
-    "bg-amber-600/20","text-amber-400",
-    "bg-emerald-600/20","text-emerald-400",
-    "bg-blue-600/20","text-blue-400",
-    "bg-rose-600/20","text-rose-400",
-    "bg-cyan-600/20","text-cyan-400",
-    "bg-pink-600/20","text-pink-400",
-  ],
+  content: ["./src/**/*.{ts,tsx}"],
+  darkMode: ["selector", '[data-theme="dark"]'],
+  theme: {
+    extend: {
+      colors: {
+        zinc: Object.fromEntries(steps.map((s) => [s, v(`z-${s}`)])),
+        ...Object.fromEntries(["violet", "amber", "emerald", "red"].map((c) => [c, { 300: v(`${c}-300`), 400: v(`${c}-400`) }])),
+      },
+      fontFamily: { sans: ['"Figtree Variable"', "system-ui", "sans-serif"], display: ['"Bricolage Grotesque Variable"', '"Figtree Variable"', "system-ui", "sans-serif"] },
+    },
+  },
   plugins: [],
 };
 export default config;

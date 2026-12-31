@@ -1,83 +1,38 @@
-# GrowAI Mobile App (Flutter) 📱
+# GrowAI for Android and iOS
 
-The cross-platform mobile application for **GrowAI – AI Social Media Growth & Monetization**, built with Flutter.
+A Flutter client for the same `/api/v1` the web app uses. Permissions, plan limits and publishing rules are decided by the server.
 
----
+> CI is set up to run `flutter analyze`, the 23 tests, a signed Android release build and an unsigned iOS build. The app has not been run on a physical phone: see [compatibility](store/COMPATIBILITY.md). The API requests it sends are covered by `tests/integration/mobile.test.ts`. To publish it, follow the [release guide](store/RELEASE.md).
 
-## 🎨 Design System
-- **Dark Theme:** Zinc base (`#09090B`) matching the Web SaaS design tokens.
-- **Accents:** Violet (`#7C3AED`), Rose (`#E11D48`), Amber (`#D97706`), Cyan (`#0891B2`), Pink (`#DB2777`), and Emerald (`#059669`).
+## Set up
 
----
-
-## 🛠️ Features Included
-
-1. ⚡ **Overview Dashboard**: High-level creator statistics and fast action shortcuts.
-2. ✍️ **AI Caption Generator**: Generates viral hooks, multi-line captions, and hashtags.
-3. 💡 **Content Ideas Engine**: Generates 10 viral video and post ideas tailored to your niche.
-4. 📈 **AI Growth Strategy Engine**: Actionable milestones, weekly content mix, and shadowban warnings.
-5. 📅 **Content Scheduler**: Calendar and queue management for scheduled social posts.
-6. 💬 **AI Reply Templates**: Quick copy-paste replies for community engagement scenarios.
-7. 🔗 **Bio Page Editor**: Manage monetization links, profile bio, and links preview.
-8. 📊 **Analytics Dashboard**: Tracks generation history and audience engagement metrics.
-
----
-
-## 📂 Architecture
-
-```
-growai_app/
-├── lib/
-│   ├── main.dart             # App entry point & theme initialization
-│   ├── theme/
-│   │   └── app_theme.dart    # Theme tokens (AppColors & AppTheme)
-│   ├── models/               # Strongly typed data models
-│   │   ├── caption_model.dart
-│   │   ├── idea_model.dart
-│   │   ├── growth_strategy_model.dart
-│   │   ├── scheduled_post_model.dart
-│   │   ├── reply_template_model.dart
-│   │   └── bio_page_model.dart
-│   ├── services/
-│   │   └── api_service.dart  # HTTP API client connecting to backend
-│   └── screens/              # Screen widgets for each tool
-│       ├── login_screen.dart
-│       ├── dashboard_screen.dart
-│       ├── captions_screen.dart
-│       ├── ideas_screen.dart
-│       ├── growth_screen.dart
-│       ├── scheduler_screen.dart
-│       ├── replies_screen.dart
-│       ├── bio_screen.dart
-│       └── analytics_screen.dart
-└── pubspec.yaml              # Dependencies & metadata
-```
-
----
-
-## 🚀 Getting Started
-
-### 1. Prerequisites
-- [Flutter SDK](https://flutter.dev/docs/get-started/install) (`>= 3.0.0`)
-- Android Studio / Xcode for simulator testing
-
-### 2. Install Dependencies
 ```bash
 cd growai_app
-flutter pub get
+sh tool/platforms.sh com.yourcompany   # adds android/ and ios/; on Windows use Git Bash
+flutter pub get && flutter analyze && flutter test
+flutter run                    # Android emulator, server on this machine at port 3000
+flutter run --dart-define=API_URL=https://app.example.com
 ```
 
-### 3. Generate Platform Runners (if running standalone)
+The script runs `flutter create` and adds what this app needs: internet access, no token backups, a local server over HTTP in debug builds only, and the photo library text for iOS. Choose a name you own, because it becomes the permanent store identifier.
+
+Git ignores both folders; the [release guide](store/RELEASE.md#1-identifier) says when to commit them. A release build refuses to start without an `https://` address:
+
 ```bash
-flutter create --platforms=android,ios,web .
+flutter build appbundle --release --dart-define=API_URL=https://app.example.com
 ```
 
-### 4. Configure Backend URL
-In `lib/services/api_service.dart`, set the API URL:
-- Local development: `http://localhost:3000/api` (or `http://10.0.2.2:3000/api` for Android Emulator)
-- Production: `https://growai-saas-app.web.app/api`
+## How it is built
 
-### 5. Run the Application
-```bash
-flutter run
-```
+| File | Role |
+|---|---|
+| `lib/api.dart` | Requests, token renewal (one at a time, because a refresh token works once), offline cache in memory |
+| `lib/session.dart` | Who is signed in, the open workspace, permissions, theme |
+| `lib/forms.dart`, `lib/screens/records.dart` | Every CRM and CMS list and form, drawn from `GET /api/v1/schema` |
+| `lib/screens/` | Home, calendar, studio, inbox, growth, account |
+
+Tokens are kept in the Keychain or Keystore. Nothing else is stored on the phone except the theme, the last open workspace and the reminder setting.
+
+## Only on the web
+
+Connecting social accounts, building an automation from scratch, billing, passwords, inviting people, comparing content versions, CSV import and export, the agency overview and the admin console. The app opens the web page for most of these. Push notifications from the server are not built; reminders are made on the phone.

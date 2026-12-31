@@ -1,0 +1,102 @@
+name: Evidence
+
+# Runs the real web, Android and iOS apps against the real server and stores what they show in docs/system-snapshots.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/growai-platform]
+    paths: [docs/system-snapshots/REQUEST, .github/workflows/evidence.yml, .github/workflows/iphone.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evidence-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://unused:unused@localhost:5432/unused
+  DIRECT_URL: postgresql://unused:unused@localhost:5432/unused
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npx prisma generate && npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: bash scripts/annotate.sh bash scripts/snapshots.sh web
+      - uses: actions/upload-artifact@v4
+        # Only what this job photographed: older copies in the checkout would overwrite the other jobs' new ones.
+        with: { name: web, path: "docs/system-snapshots/**/*.jpg\n!docs/system-snapshots/10-mobile/**\nsnapshot-web.json" }
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: npm ci && npx prisma generate && npm run build
+      - working-directory: growai_app
+        run: flutter pub get && sh tool/platforms.sh com.example && flutter build apk --debug
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env: { DEVICE_NAME: "Android 15 emulator, Pixel 7" }
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: true
+          script: bash scripts/annotate.sh bash scripts/snapshots.sh android
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: "docs/system-snapshots/10-mobile/android-*.jpg\nsnapshot-android.json" }
+
+  # GitHub drops a job when no Mac is free within 15 minutes. That is tried again on another kind of Mac; a real failure is not.
+  ios:
+    uses: ./.github/workflows/iphone.yml
+    with: { runner: macos-15-intel }
+  ios-second-try:
+    needs: ios
+    if: ${{ !cancelled() && needs.ios.result == 'cancelled' }}
+    uses: ./.github/workflows/iphone.yml
+    with: { runner: macos-15 }
+  ios-third-try:
+    needs: ios-second-try
+    if: ${{ !cancelled() && needs.ios-second-try.result == 'cancelled' }}
+    uses: ./.github/workflows/iphone.yml
+    with: { runner: macos-14 }
+
+  store:
+    needs: [web, android, ios, ios-second-try, ios-third-try]
+    # Keeps the pictures of the platforms that worked. A failed platform still shows as failed above.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with: { path: ., merge-multiple: true }
+      - run: node scripts/snapshot-index.mjs readme
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/system-snapshots
+          git diff --cached --quiet && exit 0
+          git commit -m "docs: pictures of the running web, Android and iOS apps"
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push

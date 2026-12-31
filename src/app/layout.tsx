@@ -1,49 +1,27 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
-import { Providers } from "./providers";
 
+const description = "Plan, write, schedule and measure your social content, look after the people it brings in, and turn attention into income.";
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://growai-saas-app.web.app"),
-  title: {
-    default: "GrowAI – AI Social Media Growth & Monetization",
-    template: "%s | GrowAI",
-  },
-  description:
-    "AI-powered SaaS and mobile app for creators: generate viral captions, discover content ideas, schedule posts, plan growth strategies, and monetize audience traffic.",
-  keywords: [
-    "AI social media",
-    "caption generator",
-    "content ideas",
-    "creator monetization",
-    "link in bio",
-    "growth strategy",
-    "social scheduler",
-    "creator economy",
-  ],
-  authors: [{ name: "Antony Arunga" }],
-  creator: "Antony Arunga",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://growai-saas-app.web.app",
-    title: "GrowAI – AI Social Media Growth & Monetization",
-    description:
-      "Generate viral captions, get content ideas, schedule posts, and monetize your audience with AI.",
-    siteName: "GrowAI",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "GrowAI – AI Social Media Growth & Monetization",
-    description: "AI assistant and monetization platform built for modern creators.",
-  },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  title: { default: "GrowAI: run your creator business in one place", template: "%s | GrowAI" },
+  description,
+  alternates: { canonical: "./" }, // each page names itself, without what follows a "?"
+  openGraph: { type: "website", siteName: "GrowAI", title: "GrowAI", description },
+  twitter: { card: "summary", title: "GrowAI", description },
 };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f9f9fb" }, { media: "(prefers-color-scheme: dark)", color: "#0c0c0f" }] };
+
+// Runs before first paint so the page never flashes the wrong theme.
+const theme = `try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.dataset.theme=t==="light"||t==="dark"?t:matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <body className="bg-zinc-950 text-zinc-100 antialiased font-sans">
-        <Providers>{children}</Providers>
-      </body>
+    <html lang="en" data-theme="dark" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: theme }} /></head>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   );
 }
