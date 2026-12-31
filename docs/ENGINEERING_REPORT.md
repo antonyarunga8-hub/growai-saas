@@ -1,6 +1,6 @@
 # Engineering report, 29 December 2026
 
-Branch `feat/growai-platform`, starting from `bb9dceb`. Open as [pull request 1](https://github.com/antonyarunga8-hub/growai-saas/pull/1); not merged or deployed. Guides: [architecture](ARCHITECTURE.md), [API](API.md), [operations](OPERATIONS.md), [security](SECURITY.md), [phone release](../growai_app/store/RELEASE.md).
+Branch `feat/growai-platform`, starting from `bb9dceb`. Merged as [pull request 1](https://github.com/antonyarunga8-hub/growai-saas/pull/1) on 31 December 2026; not deployed. Guides: [architecture](ARCHITECTURE.md), [API](API.md), [operations](OPERATIONS.md), [security](SECURITY.md), [phone release](../growai_app/store/RELEASE.md).
 
 ## Status
 

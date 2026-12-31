@@ -1,6 +1,6 @@
 # Completion matrix
 
-What is finished, module by module, on 30 December 2026 (branch `feat/growai-platform`, pull request 1). A module is not called complete when an outside service, a real phone or a person's decision is still missing.
+What is finished, module by module, on 30 December 2026 (pull request 1, merged on 31 December). A module is not called complete when an outside service, a real phone or a person's decision is still missing.
 
 ## How to read it
 
