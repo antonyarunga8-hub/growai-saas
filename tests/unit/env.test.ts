@@ -18,6 +18,7 @@ describe("the launch address", () => {
   it("is the only one in the Render setup, and passes the settings check", () => {
     const yaml = readFileSync("render.yaml", "utf8");
     expect([...yaml.matchAll(/value: (https?:\S+)/g)].map((m) => m[1])).toEqual([address, address]);
+    expect(yaml).toMatch(/key: NEXT_PUBLIC_SUPPORT_EMAIL.*\n\s+value: [^\s@]+@[^\s@]+\.\w+\n/);
     expect(errors({ NEXTAUTH_URL: address, NEXT_PUBLIC_APP_URL: address })).toEqual([]);
   });
   it("is used for links, redirects back from social networks and search engines", async () => {

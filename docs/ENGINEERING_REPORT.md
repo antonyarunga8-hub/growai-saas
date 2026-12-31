@@ -1,6 +1,6 @@
 # Engineering report, 29 December 2026
 
-Branch `feat/growai-platform`, starting from `bb9dceb`. Open as [pull request 1](https://github.com/antonyarunga8-hub/growai-saas/pull/1); not merged or deployed. Guides: [architecture](ARCHITECTURE.md), [API](API.md), [operations](OPERATIONS.md), [security](SECURITY.md), [phone release](../growai_app/store/RELEASE.md).
+Branch `feat/growai-platform`, starting from `bb9dceb`. Merged as [pull request 1](https://github.com/antonyarunga8-hub/growai-saas/pull/1) on 31 December 2026; not deployed. Guides: [architecture](ARCHITECTURE.md), [API](API.md), [operations](OPERATIONS.md), [security](SECURITY.md), [phone release](../growai_app/store/RELEASE.md).
 
 ## Status
 
@@ -111,5 +111,5 @@ Every route declares its role and is checked against membership; records of anot
 3. Approve the cost, then set up Render with `DEPLOYMENT.md` section 3a. Back up any existing production database before migrating it.
 4. Create secrets and provider accounts, following `DEPLOYMENT.md`, and check each with a test account.
 5. Start the Meta, Google and TikTok reviews early: they take the longest and need a live privacy page.
-6. Have the legal pages reviewed, and set `NEXT_PUBLIC_SUPPORT_EMAIL` to a mailbox you receive mail at. The earlier `growai.app` addresses were removed because that domain is listed for sale.
+6. Have the legal pages reviewed. They show the contact address arungastudio@gmail.com, set in `render.yaml`. The earlier `growai.app` addresses were removed because that domain is listed for sale.
 7. Set your git name and email. None was configured here, so these commits use the identity from the repository's history.
