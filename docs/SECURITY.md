@@ -4,9 +4,7 @@ What the code does, where, and what it does not do. GrowAI has had no penetratio
 
 ## Report a problem
 
-There is no public security address yet, because no mailbox has been chosen. Until there is one, use GitHub's private vulnerability reporting on this repository if the owner has turned it on, or tell the owner directly. Do not open a public issue with details of a weakness, and do not test against other people's data.
-
-**Owner:** choose a mailbox, set `NEXT_PUBLIC_SUPPORT_EMAIL`, and add the address here before launch.
+Write to arungastudio@gmail.com. Do not open a public issue with details of a weakness, and do not test against other people's data.
 
 ## Controls
 

@@ -12,7 +12,7 @@
 | Disable Firebase Hosting now? | Not yet. Do it after the new site is live | [Plan](#retiring-the-old-page) | Owner, later |
 | Delete the Firebase project? | No. It costs nothing, and phone push may need it | Spark plan | Nobody |
 | Address | `https://growai-app.onrender.com` everywhere | `render.yaml` and tests | |
-| Contact address | None shown. Help in the app is used | No mailbox was given | Owner names a mailbox |
+| Contact address | arungastudio@gmail.com | Given by the owner on 31 December 2026 | |
 | Deploy? | Not approved. About $35 a month | `render.yaml` | Owner |
 | Ready for the app stores? | **No** | [Blockers](#blockers) | Owner |
 
@@ -125,7 +125,6 @@ All 107 of 29 December were looked at. They were retaken on 30 December with one
 | Blocker | Stops | Who |
 |---|---|---|
 | Approval of about $35 a month, and a storage bucket | Going live | Owner |
-| A support mailbox | Legal pages, store listings | Owner |
 | Keys and reviews at OpenAI, Stripe, Resend, Google, Meta, TikTok and others | Every live provider check | Owner, then each provider |
 | Apple and Google Play accounts, a permanent app identifier, signing keys | Store builds | Owner |
 | Physical Android and iPhone tests | Store readiness | Owner, or a tester |
@@ -133,4 +132,4 @@ All 107 of 29 December were looked at. They were retaken on 30 December with one
 
 ## Next safe step
 
-Choose a support mailbox. It is free, and the legal pages and both store listings wait for it. Going live needs the approval of the hosting cost and a storage bucket.
+Have a lawyer read the terms and privacy pages; they no longer wait for anything. Going live needs the approval of the hosting cost and a storage bucket.

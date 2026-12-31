@@ -40,7 +40,7 @@ The migration moves every user into a workspace of their own and carries caption
 2. Check the list and the price, then apply. The worker prepares the database, and the web app goes live once that is done.
 3. If the web address is not `https://growai-app.onrender.com`, because that name was taken, correct both addresses in `render.yaml` and deploy again.
 4. Copy `ENCRYPTION_KEY` from the `growai-settings` group into a password manager. Database backups cannot restore it.
-5. Add provider keys to the `growai-settings` group, using the names in [.env.example](.env.example), then deploy both services again. Never put them in `render.yaml`. `NEXT_PUBLIC_SUPPORT_EMAIL` goes on `growai-app` itself, because it is needed while the app is built.
+5. Add provider keys to the `growai-settings` group, using the names in [.env.example](.env.example), then deploy both services again. Never put them in `render.yaml`. `NEXT_PUBLIC_SUPPORT_EMAIL` is already there: it is public, and needed while the app is built.
 6. Follow section 5.
 7. **Check rate limits.** They rely on the visitor address in Cloudflare's header, which has not been tested on Render itself. This pretends to be 12 different visitors, so it must end in `429`. If every answer is `400`, visitors can fake their address: remove `CLIENT_IP_HEADER` and ask for help before opening to the public.
 

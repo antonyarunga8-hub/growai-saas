@@ -78,7 +78,7 @@ GOOD TO KNOW
 | Ads | None |
 | Price | Free to download. Read about [in-app purchases](RELEASE.md#what-exists-and-what-is-missing) first |
 | Support address | `https://growai-app.onrender.com/<support page>`, to be chosen |
-| Support email | `<support mailbox>`, to be chosen |
+| Support email | arungastudio@gmail.com |
 | Privacy notice | `https://growai-app.onrender.com/privacy` |
 | Account deletion page (Play) | `https://growai-app.onrender.com/delete-account` |
 | Icon, feature graphic | `play-icon.png`, `play-feature.png` |

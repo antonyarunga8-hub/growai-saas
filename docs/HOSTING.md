@@ -70,5 +70,5 @@ Other hosts do not set `VERCEL_ENV`, so there each environment must simply have 
 
 1. ~~The host.~~ Render.
 2. The production domain. `NEXTAUTH_URL` and `NEXT_PUBLIC_APP_URL` must both be that address.
-3. A contact mailbox for the legal pages (`NEXT_PUBLIC_SUPPORT_EMAIL`).
+3. ~~A contact mailbox for the legal pages.~~ arungastudio@gmail.com.
 4. Whether any of the existing databases holds data that must be kept.
