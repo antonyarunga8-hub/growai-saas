@@ -6,8 +6,8 @@
 
 | Question | Answer | What it rests on | Who acts |
 |---|---|---|---|
-| Is there data in the old database? | **Unknown** | The dashboard needs the owner's sign-in | Owner signs in to the database provider |
-| May the old database be deleted? | **No**, not until it has been looked at and backed up | As above | Nobody |
+| Is there data in the old database? | **The owner says there is none** (31 December 2026). Not checked independently | The owner's answer; no deployment ever ran | |
+| Does anything need deleting? | No. The launch starts with an empty database and touches nothing old. If an old database turns up, look at it before removing it | As above | Nobody |
 | Does production depend on Firebase? | No. Its only used part, Hosting, shows three broken pages | Console, live requests, code search | |
 | Disable Firebase Hosting now? | Not yet. Do it after the new site is live | [Plan](#retiring-the-old-page) | Owner, later |
 | Delete the Firebase project? | No. It costs nothing, and phone push may need it | Spark plan | Nobody |
@@ -23,14 +23,14 @@
 | Provider | Not confirmed. Old documentation names Supabase; the address itself is a secret and was not opened |
 | Environments | `DATABASE_URL` and `DIRECT_URL` were set on 16 July 2026, once for Production **and** Preview. Both would write to the same database |
 | Reachable | Not tested: that needs the secret |
-| Data, tables, counts, real users | Unknown |
+| Data, tables, counts, real users | None, according to the owner. Not checked |
 | Did the website ever write to it? | No sign of it. All 17 deployments from 16 July to 28 December failed, and the address answers "deployment not found". Data could still come from someone running the old app on a computer, or from another project sharing the database |
 | Backups | Unknown. They depend on the provider and plan |
 | Works with the new version? | Yes, by design. The old schema equals the first migration, `0_init` (11 tables). Later migrations delete no table and no row. A test upgrades an old database with data in it |
 
-**Needed to finish:** the owner signs in to the provider. Its table list shows names and approximate counts without opening a row, and its backup page shows what can be restored.
+**Decision:** start fresh on Render. The steps below apply only if an old database turns up after all.
 
-**Recommendation**
+**If one turns up**
 
 1. Treat it as holding real data until someone has looked.
 2. Do not delete, pause or reuse it. Free databases at some providers are paused or removed when idle, so look soon.
@@ -124,7 +124,6 @@ All 107 of 29 December were looked at. They were retaken on 30 December with one
 
 | Blocker | Stops | Who |
 |---|---|---|
-| Sign-in at the old database's provider | Knowing whether there is data to keep | Owner |
 | Approval of about $35 a month, and a storage bucket | Going live | Owner |
 | A support mailbox | Legal pages, store listings | Owner |
 | Keys and reviews at OpenAI, Stripe, Resend, Google, Meta, TikTok and others | Every live provider check | Owner, then each provider |
@@ -134,4 +133,4 @@ All 107 of 29 December were looked at. They were retaken on 30 December with one
 
 ## Next safe step
 
-Sign in to the database provider so that the first unknown can be closed. It is free, changes nothing, and decides whether the launch is a fresh start or a move of existing data.
+Choose a support mailbox. It is free, and the legal pages and both store listings wait for it. Going live needs the approval of the hosting cost and a storage bucket.
