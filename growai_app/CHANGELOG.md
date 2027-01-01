@@ -2,6 +2,12 @@
 
 Taken from the git history. None of these versions has been released in a store.
 
+## Unreleased
+
+### Changed
+
+- The new GrowAI logo: app icon, dark and tinted iOS icons, launch screen, notification icon, sign-in, loading and the menu
+
 ## 2.1.0 (build 3), 29 December 2026
 
 ### Added

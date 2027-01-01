@@ -99,7 +99,7 @@ test("web pictures", async ({ browser }) => {
   await shoot(page, "11-admin-security", "two-step", "/dashboard/settings/security", "Two-step sign-in");
   await shoot(page, "11-admin-security", "notifications", "/dashboard/settings/notifications", "Choosing notifications, with alerts in this browser");
   await shoot(page, "11-admin-security", "activity", "/dashboard/settings/activity", "Workspace activity log");
-  await shoot(page, "11-admin-security", "team", "/dashboard/settings/team", "Roles and an open invitation");
+  await shoot(page, "11-admin-security", "team", "/dashboard/settings/team", "Team members and roles");
   await shoot(page, "11-admin-security", "privacy", "/dashboard/settings/privacy", "Data download and account deletion");
   await page.context().clearCookies();
   await enter(page, staff);

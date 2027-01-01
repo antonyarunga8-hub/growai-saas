@@ -70,7 +70,6 @@ async function main() {
   const { items: [draft] } = await call("r/content");
   await call(`content/${draft.id}`, "POST", { action: "submit" });
   const report = await call("reports", "POST", { type: "weekly" });
-  await call("members", "POST", { email: "example-client@example.test", role: "CLIENT" });
   const task = await call("team", "POST", { role: "copywriter", capability: "write_copy", assignment: "Example assignment: announce the freezer guide" });
   // The worker does this. Its text comes from the test stand-in for the AI provider.
   for (let i = 0; i < 60; i++) { const { status } = await call(`team/${task.id}`); if (!["queued", "working"].includes(status)) break; await new Promise((r) => setTimeout(r, 1000)); }

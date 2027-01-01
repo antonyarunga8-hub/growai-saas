@@ -13,7 +13,7 @@ Nothing is deployed. In this repository, words about testing mean:
 
 ## Local setup
 
-Needs Node.js 22 or newer. The commands are in the [README](../README.md#run-it-locally).
+Needs Node.js 22 or newer. The commands are in the [README](../README.md#get-started).
 
 - `npm run dev:db` starts a real PostgreSQL from an npm package on port 54329, with its data in `.data/pg`, and applies migrations.
 - `npm run dev` serves the web app and the API. `npm run worker` does everything that is scheduled or queued.
