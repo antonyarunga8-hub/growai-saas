@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../api.dart';
+import '../brand.dart';
 import '../format.dart';
 import '../reminders.dart';
 import '../session.dart';
@@ -189,6 +190,8 @@ class _Welcome extends StatelessWidget {
           await session.refresh();
         });
     return Panel(title: 'Welcome to GrowAI', children: [
+      const Align(alignment: Alignment.centerLeft, child: BrandMark(size: 40)),
+      const SizedBox(height: 12),
       const Text('Tell it about your niche and audience so suggestions fit you, then take a two-minute tour.'),
       const SizedBox(height: 8),
       Wrap(spacing: 8, children: [
@@ -209,7 +212,7 @@ class MoreScreen extends StatelessWidget {
     Widget heading(String text) => Padding(padding: const EdgeInsets.fromLTRB(16, 20, 16, 4), child: Text(text, style: Theme.of(context).textTheme.titleSmall));
     List<Widget> modules(String area) => [for (final m in (session.schema[area] as List).cast<Json>()) go(area == 'crm' ? Icons.people_outline : Icons.description_outlined, m['title'] as String, ModuleScreen(area: area, module: m['key'] as String))];
     return Scaffold(
-      appBar: AppBar(title: const Text('More'), actions: const [BellButton()]),
+      appBar: AppBar(title: const BrandLogo(height: 28), actions: const [BellButton()]),
       body: ListView(children: [
         if (team) ...[
           heading('Grow'),

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'api.dart';
+import 'brand.dart';
 import 'screens/auth.dart';
 import 'screens/shell.dart';
 import 'session.dart';
@@ -37,7 +38,7 @@ class GrowAIApp extends StatelessWidget {
             darkTheme: appTheme(Brightness.dark),
             themeMode: session.theme,
             home: switch (session.state) {
-              SessionState.loading => const Scaffold(body: Center(child: CircularProgressIndicator())),
+              SessionState.loading => const Scaffold(body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [BrandMark(size: 56), SizedBox(height: 32), CircularProgressIndicator()]))),
               SessionState.signedOut => const SignInScreen(),
               SessionState.ready => const Shell(),
               SessionState.failed => Scaffold(
@@ -45,6 +46,8 @@ class GrowAIApp extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const BrandMark(size: 48),
+                        const SizedBox(height: 24),
                         Text(session.error, textAlign: TextAlign.center),
                         const SizedBox(height: 16),
                         FilledButton(onPressed: session.load, child: const Text('Try again')),

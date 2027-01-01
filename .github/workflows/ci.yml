@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/growai-platform] # the branch too, so that it is checked before a pull request is merged
   pull_request:
     branches: [main]
 

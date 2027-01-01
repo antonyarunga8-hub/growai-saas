@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 
 import '../api.dart';
+import '../brand.dart';
 import '../session.dart';
 import '../widgets.dart';
 
@@ -86,7 +87,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 key: _form,
                 child: AutofillGroup(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('GrowAI', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                    const Align(alignment: Alignment.centerLeft, child: BrandLogo(height: 36)),
                     const SizedBox(height: 32),
                     Text(title, style: Theme.of(context).textTheme.headlineMedium),
                     if (notice != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(notice)),

@@ -3,6 +3,22 @@ import { call, onboard, PASSWORD, register, unique } from "./helpers";
 import { E2E_ORIGIN } from "../env";
 import { totp } from "../../src/lib/mfa";
 
+test("the logo and every icon load, and the logo is on the public and signed-in pages", async ({ page }) => {
+  for (const path of ["/", "/login", "/register", "/forgot", "/no-such-page"]) { await page.goto(path); await expect(page.getByRole("img", { name: "GrowAI" }).first(), path).toBeVisible(); }
+  await page.goto("/");
+  const addresses = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"], meta[property="og:image"], meta[name="twitter:image"]').evaluateAll((all) => all.map((e) => new URL(e.getAttribute("href") ?? e.getAttribute("content")!, location.href)).map((u) => u.pathname + u.search));
+  const { icons } = await (await page.request.get("/manifest.webmanifest")).json() as { icons: { src: string }[] };
+  expect(addresses.length).toBeGreaterThanOrEqual(6);
+  for (const a of [...addresses, ...icons.map((i) => i.src), "/icons/badge-96.png"]) {
+    const r = await page.request.get(a);
+    expect([r.status(), /^(image\/|application\/manifest)/.test(r.headers()["content-type"])], a).toEqual([200, true]);
+  }
+  await register(page, "Brand");
+  await expect(page.getByRole("img", { name: "GrowAI" })).toBeVisible();
+  await onboard(page);
+  await expect(page.getByRole("complementary").getByRole("img", { name: "GrowAI" })).toBeVisible();
+});
+
 test("a new creator signs up, generates a caption, schedules it and records that it was posted", async ({ page }) => {
   await register(page, "Amina");
   await onboard(page);

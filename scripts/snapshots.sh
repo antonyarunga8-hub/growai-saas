@@ -13,7 +13,12 @@ trap 'kill $stack 2>/dev/null || true' EXIT
 for _ in $(seq 120); do curl -fs "http://localhost:$port/api/health" > /dev/null && break; sleep 2; done
 curl -fs "http://localhost:$port/api/health" > /dev/null || { tail -50 stack.log; echo "Error: the server did not start"; exit 1; }
 npx tsx tests/snapshots/seed.ts > snapshot-accounts.json
-if [ "$target" = web ]; then npx playwright test -c tests/snapshots/playwright.config.ts; exit; fi
+if [ "$target" = web ]; then
+  # The database is the throwaway one of tests/e2e/stack.ts.
+  admin=$(node -p "JSON.parse(require('fs').readFileSync('snapshot-accounts.json')).staff.email")
+  db=postgresql://postgres:postgres@localhost:54331/growai_e2e
+  DATABASE_URL=$db DIRECT_URL=$db npx tsx scripts/grant-admin.ts "$admin"
+  npx playwright test -c tests/snapshots/playwright.config.ts; exit; fi
 field() { node -p "JSON.parse(require('fs').readFileSync('snapshot-accounts.json')).full.$1"; }
 host=localhost; [ "$target" = android ] && host=10.0.2.2
 device=${DEVICE:-emulator-5554} email=$(field email) password=$(field password)

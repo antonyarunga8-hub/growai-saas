@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { Logo, LogoMark } from "./logo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -44,7 +45,7 @@ function Navigation({ me, onNavigate }: { me: Me; onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="space-y-3 border-b border-zinc-800 p-4">
-        <Link href="/dashboard" onClick={onNavigate} className="block px-1 font-display text-xl font-bold text-zinc-50">GrowAI</Link>
+        <Link href="/dashboard" onClick={onNavigate} className="block w-fit rounded-md px-1"><Logo /></Link>
         <select data-tour="workspace" aria-label="Workspace" value={me.workspace.id} disabled={busy === "ws"} onChange={(e) => (e.target.value === "new" ? router.push("/dashboard/settings/workspace") : switchTo(e.target.value))} className="w-full truncate rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-sm text-zinc-100">
           {me.workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}<option value="new">Manage workspaces…</option>
         </select>
@@ -78,7 +79,7 @@ export function Shell({ me, children }: { me: Me; children: ReactNode }) {
       <div className="lg:pl-60">
         <div className="no-print sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-zinc-800 bg-zinc-950 px-4 sm:px-6">
           <Dialog.Root open={open} onOpenChange={setOpen}><Dialog.Trigger aria-label="Open menu" className="-ml-2 rounded-lg p-2 text-zinc-300 hover:bg-zinc-800 lg:hidden"><Menu size={20} /></Dialog.Trigger><Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" /><Dialog.Content aria-describedby={undefined} className="fixed inset-y-0 left-0 z-50 w-72 border-r border-zinc-800 bg-zinc-900"><Dialog.Title className="sr-only">Menu</Dialog.Title><Dialog.Close aria-label="Close menu" className="absolute right-3 top-3 rounded-md p-2 text-zinc-400"><X size={18} /></Dialog.Close><Navigation me={me} onNavigate={() => setOpen(false)} /></Dialog.Content></Dialog.Portal></Dialog.Root>
-          <span className="truncate font-medium text-zinc-200 lg:hidden">{me.workspace.name}</span><div className="flex-1" /><HelpButton /><ThemeButton /><BellLink />
+          <LogoMark className="mr-2 h-6 w-6 shrink-0 lg:hidden" /><span className="truncate font-medium text-zinc-200 lg:hidden">{me.workspace.name}</span><div className="flex-1" /><HelpButton /><ThemeButton /><BellLink />
         </div>
         <main id="main" className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">{children}</main>
       </div>

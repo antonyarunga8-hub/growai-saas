@@ -30,6 +30,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - brand/wordmark.png
 
 # Both are applied by tool/platforms.sh, which creates the android and ios folders.
 flutter_launcher_icons:
@@ -40,11 +42,14 @@ flutter_launcher_icons:
   adaptive_icon_foreground: brand/foreground.png
   adaptive_icon_monochrome: brand/foreground.png
   remove_alpha_ios: true
+  image_path_ios_dark_transparent: brand/icon-ios-dark.png
+  image_path_ios_tinted_grayscale: brand/icon-ios-tinted.png
 
 flutter_native_splash:
   color: "#F9F9FB"
   color_dark: "#0C0C0F"
   image: brand/splash.png
+  image_dark: brand/splash-dark.png
   android_12:
     color: "#F9F9FB"
     color_dark: "#0C0C0F"
