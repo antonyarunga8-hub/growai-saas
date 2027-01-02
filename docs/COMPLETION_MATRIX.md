@@ -65,7 +65,7 @@ Commit `71da437`, 2 January 2027, with the new logo. Checks, pictures, emulator 
 | Check | Where | Result |
 |---|---|---|
 | Unit and integration, 150 tests, real PostgreSQL | CI | Passed |
-| Browser, 17 tests on the production build, one of them for the logo and every icon, every screen on desktop and at 375 px | CI | Passed. The browser alert test failed on two commits of 30 December, because the cut-down test browser denies notifications; CI now uses the full Chromium. The large upload test failed twice on 29 December, cause not proven, and has passed in every CI run since it was changed |
+| Browser, 17 tests on the production build, one of them for the logo and every icon, every screen on desktop and at 375 px | CI | Passed. The browser alert test failed on two commits of 30 December, because the cut-down test browser denies notifications; CI now uses the full Chromium. It failed once more on 2 January, in one of two runs of the same commit: the test asked for the alert while the browser was still drawing it. It now waits a second first. The large upload test failed twice on 29 December, cause not proven, and has passed in every CI run since it was changed |
 | Types, lint, no high-risk known vulnerability in shipped packages | CI | Passed |
 | Both Docker images built, started and tried | CI | Passed |
 | Flutter analysis and 27 tests, including a small phone with large text and a tablet | CI | Passed |

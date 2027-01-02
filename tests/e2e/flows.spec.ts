@@ -314,6 +314,8 @@ test("an alert appears in the browser with its title, and a video can be added t
   cdp.on("ServiceWorker.workerErrorReported", ({ errorMessage }) => errors.push(errorMessage.errorMessage));
   await cdp.send("ServiceWorker.enable");
   await cdp.send("ServiceWorker.deliverPushMessage", { origin: new URL(page.url()).origin, registrationId: await found, data: JSON.stringify({ title: "New lead", href: "/dashboard/crm" }) });
+  // Asked for its alerts while it is still drawing one, Chromium forgets it: 7 of 252 tries, and none of 140 after a second. People never ask.
+  await page.waitForTimeout(1000);
   const shown = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => ({ title: n.title, body: n.body, href: n.data.href })));
   await expect.poll(shown, { message: `permission: ${await page.evaluate(() => Notification.permission)}`, timeout: 15_000 }).toEqual([{ title: "New lead", body: "", href: "/dashboard/crm" }]);
   expect(errors).toEqual([]);
