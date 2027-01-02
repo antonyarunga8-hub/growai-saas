@@ -23,6 +23,7 @@ for _ in $(seq 60); do [ "$(docker exec try-db psql -U postgres growai -Atc 'SEL
 [ "$(docker exec try-db psql -U postgres growai -Atc 'SELECT count(*) FROM "WorkerHeartbeat"')" = 1 ]; echo "worker is running"
 curl -sf http://localhost:8080/login >/dev/null
 curl -sf -X POST http://localhost:8080/api/v1/auth/register -H 'Content-Type: application/json' -d '{"name":"Try","email":"try@example.test","password":"correct-horse-battery"}' >/dev/null; echo "sign-up works"
+for f in favicon.ico icon.svg apple-icon.png opengraph-image.png manifest.webmanifest icons/icon-192.png icons/maskable-512.png; do curl -sf -o /dev/null "http://localhost:8080/$f" || { echo "missing: $f"; exit 1; }; done; echo "icons are served"
 # Behind the real address, sign-in must use secure cookies and send people back to that address.
 address=$(sed -n 's/^ *value: \(https:.*\)/\1/p' render.yaml | sort -u); [ "$(echo "$address" | wc -l)" = 1 ]
 docker run -d --name try-address -p 8081:8080 "${env[@]}" -e "NEXTAUTH_URL=$address" -e GOOGLE_CLIENT_ID=try -e GOOGLE_CLIENT_SECRET=try growai-web >/dev/null

@@ -60,18 +60,18 @@ Direct messages, push to the phone apps, automatic posting to TikTok and YouTube
 
 ## Evidence
 
-Commit `9de169e`, 30 December 2026. The pictures, the emulator and simulator runs come from `8b9f20d`; only tests and documents changed in between.
+Commit `71da437`, 2 January 2027, with the new logo. Checks, pictures, emulator and simulator runs are all from this commit.
 
 | Check | Where | Result |
 |---|---|---|
 | Unit and integration, 150 tests, real PostgreSQL | CI | Passed |
-| Browser, 16 tests on the production build, every screen on desktop and at 375 px | CI | Passed. The browser alert test failed on the two commits before, because the cut-down test browser denies notifications; CI now uses the full Chromium. The large upload test failed twice on 29 December, cause not proven, and has passed in every CI run since it was changed |
+| Browser, 17 tests on the production build, one of them for the logo and every icon, every screen on desktop and at 375 px | CI | Passed. The browser alert test failed on two commits of 30 December, because the cut-down test browser denies notifications; CI now uses the full Chromium. It failed once more on 2 January, in one of two runs of the same commit: the test asked for the alert while the browser was still drawing it. It now waits a second first. The large upload test failed twice on 29 December, cause not proven, and has passed in every CI run since it was changed |
 | Types, lint, no high-risk known vulnerability in shipped packages | CI | Passed |
 | Both Docker images built, started and tried | CI | Passed |
-| Flutter analysis and 24 tests, including a small phone with large text and a tablet | CI | Passed |
+| Flutter analysis and 27 tests, including a small phone with large text and a tablet | CI | Passed |
 | Android release APK and app bundle, signed with a throwaway key, inspected | CI | Passed |
 | Browser alert through a real push service | Locally, Edge on Windows | Arrived, once, by hand-run test |
-| Pictures: 66 of the web, 21 each of the Android and iPhone app | CI | Taken and committed |
+| Pictures: 84 of the web, 21 each of the Android and iPhone app | CI | Taken and committed |
 | Android emulator: the whole app against a real server | CI | Passed: sign-in, 15 screens, a new contact, a tour, dark mode, sign-out |
 | iPhone simulator: the same run | CI | Passed, the same steps |
 | iOS release compiled for a real iPhone, unsigned | CI | Passed |

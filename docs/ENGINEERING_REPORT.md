@@ -31,7 +31,7 @@ The code exists and is tested against simulated answers. It has never spoken to 
 
 ### Partially implemented
 
-- **Phone app.** Version 2.1.0, covering most of the web app; some tasks open the web instead. It has 24 tests. CI builds an Android release and an unsigned iOS release, and runs the whole app on an emulator and an iPhone simulator against a real server. It has **not been run on a physical phone**: see [compatibility](../growai_app/store/COMPATIBILITY.md). The requests it sends are verified by `tests/integration/mobile.test.ts`.
+- **Phone app.** Version 2.1.0, covering most of the web app; some tasks open the web instead. It has 27 tests. CI builds an Android release and an unsigned iOS release, and runs the whole app on an emulator and an iPhone simulator against a real server. It has **not been run on a physical phone**: see [compatibility](../growai_app/store/COMPATIBILITY.md). The requests it sends are verified by `tests/integration/mobile.test.ts`.
 - **Unified inbox.** Comments only, on three platforms. No direct messages.
 - **Social and trend intelligence.** Topic gaps from competitors' public YouTube titles. No trend feed, because no permitted source was available.
 - **Payments for products.** Order requests are captured; payment is recorded by hand. Stripe covers GrowAI plans only.
@@ -84,15 +84,15 @@ Sign in, register and reset; home; calendar, post, post editor; studio, tool, hi
 
 | Check | Result |
 |---|---|
-| Unit and integration (Vitest, real PostgreSQL) | 135 tests in 10 files; passed in CI |
-| Browser (Playwright, Chromium, production build) | 15 tests; the newest state is in the [completion matrix](COMPLETION_MATRIX.md#evidence); including every screen on desktop and at 375 px |
+| Unit and integration (Vitest, real PostgreSQL) | 150 tests in 11 files; passed in CI |
+| Browser (Playwright, Chromium, production build) | 17 tests; the newest state is in the [completion matrix](COMPLETION_MATRIX.md#evidence); including every screen on desktop and at 375 px |
 | Types, lint, production build | Clean |
-| Flutter analyze and tests (CI) | 24 tests; passed |
+| Flutter analyze and tests (CI) | 27 tests; passed |
 | Docker image builds (CI) | Both built, started and tried |
-| The web checks above, repeated on Linux with Chromium (CI) | Passed for 08f7236 |
+| The web checks above, repeated on Linux with Chromium (CI) | Passed for 71da437 |
 | Android build (CI) | Release APK and app bundle built, signed with a throwaway key |
-| Android emulator, whole app against a real server (CI) | Passed for 08f7236 |
-| iPhone simulator, whole app against a real server, and unsigned iOS release build (CI) | Passed for 5c5d6f0 |
+| Android emulator, whole app against a real server (CI) | Passed for 71da437 |
+| iPhone simulator, whole app against a real server, and unsigned iOS release build (CI) | Passed for 71da437 |
 | Running on a physical phone | **Not run** |
 | Load, penetration, screen reader | **Not run** |
 

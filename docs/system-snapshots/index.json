@@ -5,7 +5,7 @@
   "screen": "/",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "01-platform-overview/landing-mobile.jpg",
@@ -13,7 +13,7 @@
   "screen": "/",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "01-platform-overview/landing-tablet.jpg",
@@ -21,7 +21,23 @@
   "screen": "/",
   "size": "820 × 1180",
   "device": "Chromium, tablet",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "01-platform-overview/onboarding-desktop.jpg",
+  "about": "Setting up a workspace",
+  "screen": "/onboarding",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
+ },
+ {
+  "file": "01-platform-overview/onboarding-mobile.jpg",
+  "about": "Setting up a workspace",
+  "screen": "/onboarding",
+  "size": "390 × 844",
+  "device": "Chromium, mobile",
+  "date": "2027-01-02"
  },
  {
   "file": "01-platform-overview/pricing-desktop.jpg",
@@ -29,7 +45,7 @@
   "screen": "/pricing",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "02-dashboard/empty-desktop.jpg",
@@ -37,7 +53,7 @@
   "screen": "/dashboard",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "02-dashboard/home-desktop.jpg",
@@ -45,7 +61,15 @@
   "screen": "/dashboard",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "02-dashboard/home-light-desktop.jpg",
+  "about": "Home in the light theme",
+  "screen": "/dashboard",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "02-dashboard/home-mobile.jpg",
@@ -53,7 +77,7 @@
   "screen": "/dashboard",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "02-dashboard/home-tablet.jpg",
@@ -61,7 +85,15 @@
   "screen": "/dashboard",
   "size": "820 × 1180",
   "device": "Chromium, tablet",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "02-dashboard/menu-mobile.jpg",
+  "about": "The menu on a small screen",
+  "screen": "/dashboard",
+  "size": "390 × 844",
+  "device": "Chromium, mobile",
+  "date": "2027-01-02"
  },
  {
   "file": "02-dashboard/tour-desktop.jpg",
@@ -69,7 +101,7 @@
   "screen": "/dashboard/help",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "02-dashboard/tour-step-desktop.jpg",
@@ -77,7 +109,7 @@
   "screen": "/dashboard/help",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "03-marketing-team/approval-desktop.jpg",
@@ -85,7 +117,7 @@
   "screen": "/dashboard/team?tab=history&task=:id",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "03-marketing-team/approval-mobile.jpg",
@@ -93,7 +125,23 @@
   "screen": "/dashboard/team?tab=history&task=:id",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "03-marketing-team/caption-tool-desktop.jpg",
+  "about": "Writing a caption: what the AI is asked for",
+  "screen": "/dashboard/studio/caption",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
+ },
+ {
+  "file": "03-marketing-team/director-desktop.jpg",
+  "about": "The marketing director before its first plan",
+  "screen": "/dashboard/director",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "03-marketing-team/empty-history-desktop.jpg",
@@ -101,7 +149,7 @@
   "screen": "/dashboard/team?tab=history",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "03-marketing-team/roles-desktop.jpg",
@@ -109,7 +157,7 @@
   "screen": "/dashboard/team",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "03-marketing-team/roles-mobile.jpg",
@@ -117,7 +165,7 @@
   "screen": "/dashboard/team",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "03-marketing-team/roles-tablet.jpg",
@@ -125,7 +173,7 @@
   "screen": "/dashboard/team",
   "size": "820 × 1180",
   "device": "Chromium, tablet",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "03-marketing-team/settings-desktop.jpg",
@@ -133,7 +181,7 @@
   "screen": "/dashboard/team?tab=settings",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/brief-desktop.jpg",
@@ -141,7 +189,7 @@
   "screen": "/dashboard/plan?plan=:id&brief=:id",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/brief-mobile.jpg",
@@ -149,7 +197,7 @@
   "screen": "/dashboard/plan?plan=:id&brief=:id",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/calendar-desktop.jpg",
@@ -157,7 +205,7 @@
   "screen": "/dashboard/calendar",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/calendar-mobile.jpg",
@@ -165,7 +213,7 @@
   "screen": "/dashboard/calendar",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/calendar-tablet.jpg",
@@ -173,7 +221,7 @@
   "screen": "/dashboard/calendar",
   "size": "820 × 1180",
   "device": "Chromium, tablet",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/empty-plan-desktop.jpg",
@@ -181,7 +229,7 @@
   "screen": "/dashboard/plan",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/plan-month-desktop.jpg",
@@ -189,7 +237,7 @@
   "screen": "/dashboard/plan?plan=:id",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/plan-month-mobile.jpg",
@@ -197,7 +245,7 @@
   "screen": "/dashboard/plan?plan=:id",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/plan-month-tablet.jpg",
@@ -205,7 +253,7 @@
   "screen": "/dashboard/plan?plan=:id",
   "size": "820 × 1180",
   "device": "Chromium, tablet",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/plan-weeks-desktop.jpg",
@@ -213,7 +261,7 @@
   "screen": "/dashboard/plan?plan=:id",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/review-desktop.jpg",
@@ -221,7 +269,7 @@
   "screen": "/dashboard/plan?tab=reviews",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "04-content-calendar/strategy-desktop.jpg",
@@ -229,7 +277,7 @@
   "screen": "/dashboard/plan?tab=strategy",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "05-campaigns/budget-desktop.jpg",
@@ -237,7 +285,15 @@
   "screen": "/dashboard/plan?tab=targets",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "05-campaigns/create-desktop.jpg",
+  "about": "Creating a campaign",
+  "screen": "/dashboard/crm/campaigns",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "05-campaigns/detail-desktop.jpg",
@@ -245,7 +301,7 @@
   "screen": "/dashboard/crm/campaigns?id=:id",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "05-campaigns/empty-desktop.jpg",
@@ -253,7 +309,7 @@
   "screen": "/dashboard/crm/campaigns",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "05-campaigns/list-desktop.jpg",
@@ -261,7 +317,7 @@
   "screen": "/dashboard/crm/campaigns",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "05-campaigns/list-mobile.jpg",
@@ -269,7 +325,7 @@
   "screen": "/dashboard/crm/campaigns",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/contact-desktop.jpg",
@@ -277,7 +333,7 @@
   "screen": "/dashboard/crm/creator?id=:id",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/contacts-desktop.jpg",
@@ -285,7 +341,7 @@
   "screen": "/dashboard/crm/creator",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/contacts-mobile.jpg",
@@ -293,7 +349,7 @@
   "screen": "/dashboard/crm/creator",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/empty-desktop.jpg",
@@ -301,7 +357,7 @@
   "screen": "/dashboard/crm/creator",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/influencers-desktop.jpg",
@@ -309,7 +365,7 @@
   "screen": "/dashboard/crm/influencers",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/overview-desktop.jpg",
@@ -317,7 +373,7 @@
   "screen": "/dashboard/crm",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/overview-mobile.jpg",
@@ -325,7 +381,7 @@
   "screen": "/dashboard/crm",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/overview-tablet.jpg",
@@ -333,7 +389,7 @@
   "screen": "/dashboard/crm",
   "size": "820 × 1180",
   "device": "Chromium, tablet",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "06-crm/pipeline-desktop.jpg",
@@ -341,7 +397,15 @@
   "screen": "/dashboard/crm/partnerships",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "06-crm/tasks-desktop.jpg",
+  "about": "Tasks that belong to campaigns",
+  "screen": "/dashboard/crm/campaigns?view=tasks",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "07-cms/content-desktop.jpg",
@@ -349,7 +413,7 @@
   "screen": "/dashboard/cms/content",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "07-cms/content-mobile.jpg",
@@ -357,7 +421,15 @@
   "screen": "/dashboard/cms/content",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "07-cms/editor-desktop.jpg",
+  "about": "Writing a piece of content",
+  "screen": "/dashboard/cms/content",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "07-cms/empty-media-desktop.jpg",
@@ -365,7 +437,7 @@
   "screen": "/dashboard/media",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "07-cms/knowledge-desktop.jpg",
@@ -373,7 +445,23 @@
   "screen": "/dashboard/cms/knowledge",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "07-cms/media-desktop.jpg",
+  "about": "Media library with two GrowAI brand files",
+  "screen": "/dashboard/media",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
+ },
+ {
+  "file": "07-cms/review-desktop.jpg",
+  "about": "Content waiting for approval, with its versions",
+  "screen": "/dashboard/cms/content?id=:id",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "07-cms/studio-desktop.jpg",
@@ -381,7 +469,7 @@
   "screen": "/dashboard/studio",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "07-cms/studio-mobile.jpg",
@@ -389,7 +477,7 @@
   "screen": "/dashboard/studio",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "07-cms/templates-desktop.jpg",
@@ -397,7 +485,7 @@
   "screen": "/dashboard/cms/templates",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "08-automation/accounts-desktop.jpg",
@@ -405,7 +493,7 @@
   "screen": "/dashboard/social",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "08-automation/editor-desktop.jpg",
@@ -413,7 +501,15 @@
   "screen": "/dashboard/automations",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "08-automation/history-desktop.jpg",
+  "about": "A run that really happened: a visitor's form started it",
+  "screen": "/dashboard/automations",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "08-automation/list-desktop.jpg",
@@ -421,7 +517,7 @@
   "screen": "/dashboard/automations",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "08-automation/list-mobile.jpg",
@@ -429,7 +525,7 @@
   "screen": "/dashboard/automations",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "08-automation/webhooks-desktop.jpg",
@@ -437,7 +533,7 @@
   "screen": "/dashboard/settings/webhooks",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "09-analytics/empty-desktop.jpg",
@@ -445,7 +541,7 @@
   "screen": "/dashboard/analytics",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "09-analytics/overview-desktop.jpg",
@@ -453,7 +549,7 @@
   "screen": "/dashboard/analytics",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "09-analytics/overview-mobile.jpg",
@@ -461,7 +557,7 @@
   "screen": "/dashboard/analytics",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "09-analytics/overview-tablet.jpg",
@@ -469,7 +565,15 @@
   "screen": "/dashboard/analytics",
   "size": "820 × 1180",
   "device": "Chromium, tablet",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "09-analytics/report-desktop.jpg",
+  "about": "A weekly report",
+  "screen": "/dashboard/reports/:id",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "09-analytics/reports-desktop.jpg",
@@ -477,7 +581,7 @@
   "screen": "/dashboard/reports",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-ai-team.jpg",
@@ -485,7 +589,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-analytics.jpg",
@@ -493,7 +597,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-automations.jpg",
@@ -501,7 +605,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-calendar.jpg",
@@ -509,7 +613,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-campaigns.jpg",
@@ -517,7 +621,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-cms-content.jpg",
@@ -525,7 +629,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-contact-form.jpg",
@@ -533,7 +637,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-crm-contacts.jpg",
@@ -541,7 +645,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-crm-overview.jpg",
@@ -549,7 +653,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-dashboard-dark.jpg",
@@ -557,7 +661,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-dashboard.jpg",
@@ -565,7 +669,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-empty-state.jpg",
@@ -573,7 +677,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-media.jpg",
@@ -581,7 +685,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-navigation.jpg",
@@ -589,7 +693,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-plan-reviews.jpg",
@@ -597,7 +701,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-plan.jpg",
@@ -605,7 +709,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-security.jpg",
@@ -613,7 +717,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-settings.jpg",
@@ -621,7 +725,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-sign-in.jpg",
@@ -629,7 +733,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-tutorial-step.jpg",
@@ -637,7 +741,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/android-tutorials.jpg",
@@ -645,7 +749,7 @@
   "screen": "Flutter app",
   "size": "1080 × 2400 px",
   "device": "Android 15 emulator, Pixel 7",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-ai-team.jpg",
@@ -653,7 +757,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-analytics.jpg",
@@ -661,7 +765,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-automations.jpg",
@@ -669,7 +773,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-calendar.jpg",
@@ -677,7 +781,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-campaigns.jpg",
@@ -685,7 +789,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-cms-content.jpg",
@@ -693,7 +797,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-contact-form.jpg",
@@ -701,7 +805,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-crm-contacts.jpg",
@@ -709,7 +813,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-crm-overview.jpg",
@@ -717,7 +821,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-dashboard-dark.jpg",
@@ -725,7 +829,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-dashboard.jpg",
@@ -733,7 +837,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-empty-state.jpg",
@@ -741,7 +845,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-media.jpg",
@@ -749,7 +853,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-navigation.jpg",
@@ -757,7 +861,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-plan-reviews.jpg",
@@ -765,7 +869,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-plan.jpg",
@@ -773,7 +877,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-security.jpg",
@@ -781,7 +885,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-settings.jpg",
@@ -789,7 +893,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-sign-in.jpg",
@@ -797,7 +901,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-tutorial-step.jpg",
@@ -805,7 +909,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "10-mobile/ios-tutorials.jpg",
@@ -813,7 +917,7 @@
   "screen": "Flutter app",
   "size": "1206 × 2622 px",
   "device": "iOS simulator, iPhone 16 Pro",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "11-admin-security/activity-desktop.jpg",
@@ -821,7 +925,23 @@
   "screen": "/dashboard/settings/activity",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "11-admin-security/admin-operations-desktop.jpg",
+  "about": "Switches, announcements and failed jobs",
+  "screen": "/dashboard/admin/operations",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
+ },
+ {
+  "file": "11-admin-security/admin-overview-desktop.jpg",
+  "about": "Admin console on the test server",
+  "screen": "/dashboard/admin/overview",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "11-admin-security/notifications-desktop.jpg",
@@ -829,7 +949,15 @@
   "screen": "/dashboard/settings/notifications",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "11-admin-security/password-recovery-desktop.jpg",
+  "about": "Asking for a new password",
+  "screen": "/forgot",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "11-admin-security/privacy-desktop.jpg",
@@ -837,7 +965,15 @@
   "screen": "/dashboard/settings/privacy",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "11-admin-security/register-desktop.jpg",
+  "about": "Creating an account",
+  "screen": "/register",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "11-admin-security/sign-in-desktop.jpg",
@@ -845,7 +981,7 @@
   "screen": "/login",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  },
  {
   "file": "11-admin-security/sign-in-mobile.jpg",
@@ -853,7 +989,15 @@
   "screen": "/login",
   "size": "390 × 844",
   "device": "Chromium, mobile",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
+ },
+ {
+  "file": "11-admin-security/team-desktop.jpg",
+  "about": "Team members and roles",
+  "screen": "/dashboard/settings/team",
+  "size": "1440 × 900",
+  "device": "Chromium, desktop",
+  "date": "2027-01-02"
  },
  {
   "file": "11-admin-security/two-step-desktop.jpg",
@@ -861,6 +1005,6 @@
   "screen": "/dashboard/settings/security",
   "size": "1440 × 900",
   "device": "Chromium, desktop",
-  "date": "2026-12-30"
+  "date": "2027-01-02"
  }
 ]

@@ -9,7 +9,7 @@ type Props = { params: Promise<{ slug: string }> };
 const load = cache(async (slug: string) => { const p = await prisma.landingPage.findUnique({ where: { slug, workspace: ACTIVE_WORKSPACE }, include: { workspace: { select: { name: true } } } }); return p?.published ? p : null; });
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await load((await params).slug);
-  return p ? { title: { absolute: p.headline }, description: p.body.slice(0, 160) || p.headline } : { title: "Page not found" };
+  return p ? { title: { absolute: p.headline }, description: p.body.slice(0, 160) || p.headline, openGraph: { title: p.headline, siteName: p.workspace.name, images: [] }, twitter: { card: "summary", images: [] } } : { title: "Page not found" };
 }
 export default async function CampaignPage({ params }: Props) {
   const p = await load((await params).slug);

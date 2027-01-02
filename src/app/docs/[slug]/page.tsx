@@ -9,7 +9,7 @@ type Props = { params: Promise<{ slug: string }> };
 const load = cache(async (slug: string) => { const d = await prisma.knowledgeDoc.findUnique({ where: { slug, workspace: ACTIVE_WORKSPACE }, include: { workspace: { select: { name: true } } } }); return d?.published ? d : null; });
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const d = await load((await params).slug);
-  return d ? { title: { absolute: `${d.title} | ${d.workspace.name}` }, description: d.body.slice(0, 160) } : { title: "Page not found" };
+  return d ? { title: { absolute: `${d.title} | ${d.workspace.name}` }, description: d.body.slice(0, 160), openGraph: { title: d.title, siteName: d.workspace.name, images: [] }, twitter: { card: "summary", images: [] } } : { title: "Page not found" };
 }
 /** A help page a workspace chose to publish, with the others it published. */
 export default async function HelpPage({ params }: Props) {

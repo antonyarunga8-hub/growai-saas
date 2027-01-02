@@ -3,7 +3,7 @@ const worker = `
 self.addEventListener("push", (event) => {
   let n = {};
   try { n = event.data.json(); } catch { /* shown as a plain alert */ }
-  event.waitUntil(self.registration.showNotification(n.title || "GrowAI", { icon: "/icon.svg", data: { href: n.href } }));
+  event.waitUntil(self.registration.showNotification(n.title || "GrowAI", { icon: "/icons/icon-192.png", badge: "/icons/badge-96.png", data: { href: n.href } }));
 });
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();

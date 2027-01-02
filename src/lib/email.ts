@@ -12,6 +12,7 @@ export async function sendEmail({ to, subject, body, action, idempotencyKey }: E
     return false;
   }
   const html = `<div style="font-family:system-ui,sans-serif;max-width:520px;margin:auto;padding:24px;color:#18181b">
+<img src="${appUrl("/icons/icon-192.png")}" width="40" height="40" alt="GrowAI" style="display:block;margin-bottom:20px">
 <h2 style="margin:0 0 12px">${escape(subject)}</h2><p style="line-height:1.6;white-space:pre-line">${escape(body)}</p>${
     action ? `<p><a href="${escape(action.url)}" style="display:inline-block;background:#6d28d9;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">${escape(action.label)}</a></p>` : ""
   }<p style="color:#71717a;font-size:12px;margin-top:28px">GrowAI</p></div>`;
