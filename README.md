@@ -59,7 +59,7 @@ Real screens of the running software, taken by an automated test. The records ar
 
 | Android emulator | Android emulator | iPhone simulator | iPhone simulator |
 |---|---|---|---|
-| ![Sign-in on Android](docs/system-snapshots/10-mobile/android-sign-in.jpg) | ![Home on Android](docs/system-snapshots/10-mobile/android-dashboard.jpg) | ![90-day plan on iOS](docs/system-snapshots/10-mobile/ios-plan.jpg) | ![Home on iOS, dark](docs/system-snapshots/10-mobile/ios-dashboard-dark.jpg) |
+| ![Sign-in on Android](docs/system-snapshots/10-mobile/android-sign-in.jpg) | ![Home on Android](docs/system-snapshots/10-mobile/android-dashboard.jpg) | ![CRM overview on iOS](docs/system-snapshots/10-mobile/ios-crm-overview.jpg) | ![Home on iOS, dark](docs/system-snapshots/10-mobile/ios-dashboard-dark.jpg) |
 
 The AI text in these pictures comes from a stand-in used in tests, not from a real AI provider.
 

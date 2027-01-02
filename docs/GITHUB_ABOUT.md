@@ -1,6 +1,6 @@
 # GitHub "About" section
 
-What the repository page should say. GitHub keeps these outside the code, so they are written down here.
+What the repository page should say. GitHub keeps these outside the code, so they are written down here. The description and topics were set on 1 January 2027. The social preview has not been uploaded.
 
 | Field | Value |
 |---|---|

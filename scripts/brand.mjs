@@ -59,8 +59,6 @@ await raster(padded("-5 -5 74 74", LILAC), 1024, `${A}/icon-ios-dark.png`);
 await raster(padded("-5 -5 74 74", WHITE), 1024, `${A}/icon-ios-tinted.png`, { background: "#000000" });
 await raster(padded(MARK, VIOLET), 512, `${A}/splash.png`);
 await raster(padded(MARK, LILAC), 512, `${A}/splash-dark.png`);
-const word = svg(`68.5 7.5 ${logoBox[2] + 7.5 - 68.5} 49`, `<path d="${wordmark}" fill="${WHITE}"/>`);
-for (const n of [1, 2, 3, 4]) await raster(word, 76 * n, `${A}/${n === 1 ? "" : `${n}.0x/`}wordmark.png`); // tinted by the app
 const [r, d] = [mark.ring, mark.dot];
 write(`${A}/ic_stat_growai.xml`, `<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="64" android:viewportHeight="64">
     <path android:pathData="${r}" android:strokeColor="#FFFFFFFF" android:strokeWidth="${mark.stroke}" android:strokeLineCap="round" android:strokeLineJoin="round" />

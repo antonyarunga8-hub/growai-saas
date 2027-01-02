@@ -97,7 +97,7 @@ erDiagram
 ## Content, from plan to result
 
 ```mermaid
-flowchart LR
+flowchart TB
   G["90-day goal, pillars, channels"] --> L["Thirteen weeks of briefs"]
   L --> DR["Draft: written by a person, or proposed by AI"]
   DR --> RV{"Approved?"}
@@ -116,7 +116,7 @@ Approval is optional and set per workspace.
 ## Automations
 
 ```mermaid
-flowchart LR
+flowchart TB
   EV["Event: new lead, order, failed post, webhook..."] --> MA{"An enabled automation matches?"}
   MA -- "no" --> N["Nothing"]
   MA -- "yes, once per event" --> AP{"Needs approval?"}

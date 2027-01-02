@@ -30,8 +30,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - brand/wordmark.png
 
 # Both are applied by tool/platforms.sh, which creates the android and ios folders.
 flutter_launcher_icons:

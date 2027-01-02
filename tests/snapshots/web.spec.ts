@@ -89,7 +89,7 @@ test("web pictures", async ({ browser }) => {
   await shoot(page, "07-cms", "knowledge", "/dashboard/cms/knowledge", "Knowledge documents");
   await shoot(page, "07-cms", "studio", "/dashboard/studio", "Studio", ["desktop", "mobile"]);
   await shoot(page, "08-automation", "list", "/dashboard/automations", "Automations and ready-made ones", ["desktop", "mobile"]);
-  await shoot(page, "08-automation", "history", "/dashboard/automations", "A run that really happened: a visitor's form started it", ["desktop"], () => page.getByRole("heading", { name: "Recent runs" }).scrollIntoViewIfNeeded());
+  await shoot(page, "08-automation", "history", "/dashboard/automations", "A run that really happened: a visitor's form started it", ["desktop"], () => page.getByRole("table", { name: "Recent runs" }).evaluate((e) => e.scrollIntoView({ block: "end" })));
   await shoot(page, "08-automation", "editor", "/dashboard/automations", "Building an automation", ["desktop"], () => page.getByRole("button", { name: "New automation" }).click());
   await shoot(page, "08-automation", "webhooks", "/dashboard/settings/webhooks", "Webhooks");
   await shoot(page, "08-automation", "accounts", "/dashboard/social", "Social accounts. None is set up on the test server, and the page says so");
