@@ -118,7 +118,7 @@ An independent read of the code found no way from one workspace into another. It
 
 ## Pictures
 
-All 107 of 29 December were looked at. They were retaken on 30 December with one more, of the notification settings: 108 now. Every one is the running software with entries named "Example". 66 are the web app in a browser, 21 an Android emulator, 21 an iPhone simulator. **None is from a physical phone.** The [index](system-snapshots/README.md) now gives origin and records for each.
+All 107 of 29 December were looked at. They were retaken on 30 December with one more, of the notification settings: 108 then. On 2 January 2027 they were retaken with the new logo and 18 more screens: 126 now. Every one is the running software with entries named "Example". 84 are the web app in a browser, 21 an Android emulator, 21 an iPhone simulator. **None is from a physical phone.** The [index](system-snapshots/README.md) now gives origin and records for each.
 
 ## Blockers
 

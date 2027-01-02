@@ -182,7 +182,7 @@ No load test, penetration test, screen reader test or physical phone test has be
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pull requests to `main` and pushes to `main`:
+`.github/workflows/ci.yml` runs on pull requests to `main`, and on pushes to `main` and `feat/growai-platform`:
 
 | Job | Does |
 |---|---|
